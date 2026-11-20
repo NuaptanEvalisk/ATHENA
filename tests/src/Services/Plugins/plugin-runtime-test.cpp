@@ -162,6 +162,36 @@ int main (int argc, char** argv) {
     require (page->findChild<QTreeWidget*> ("plugin-list")->topLevelItemCount () == 1, "Preferences omitted plugin");
     manager->start ("fixture.plugin", true);
     until ([&] { return info (manager).connected; }, "Plugin did not authenticate");
+    if (argc == 2 && std::string (argv[1]) == "--maintenance-command") {
+      std::pair<std::uint64_t, std::uint64_t> received;
+      value result;
+      bool success= false, closed= false;
+      QObject::connect (manager, &QTMPluginManager::commandFinished, &app,
+        [&] (QString id, quint64 generation, quint64 request, bool ok, QString payload) {
+          require (id == "fixture.plugin", "Wrong response owner");
+          received= {generation, request}; success= ok;
+          result= value::parse (payload.toStdString ());
+        });
+      const auto ticket= manager->command ("fixture.plugin", "hello",
+        {{"maintenance", {{"path", "source.ath"}, {"revision", "before"}}}});
+      until ([&] { return received == ticket; }, "Context command did not receive its own reply");
+      require (success && result.at ("parameters").at ("x") == 42 &&
+        result.at ("parameters").at ("maintenance").at ("path") == "source.ath",
+        "Context command lost manifest parameters or source context");
+      QObject::connect (manager, &QTMPluginManager::commandChannelClosed, &app,
+        [&] (QString id, quint64 generation) {
+          if (id == "fixture.plugin" && generation == ticket.first) closed= true;
+        });
+      manager->restart ("fixture.plugin");
+      until ([&] { return closed && info (manager).connected; }, "Restart did not retire the command channel");
+      const auto next= manager->command ("fixture.plugin", "hello", value::object ());
+      require (next.first != ticket.first, "Restart reused a command generation");
+      until ([&] { return received == next; }, "New launch reply was confused with the old launch");
+      manager->stop ("fixture.plugin", true);
+      until ([&] { return !info (manager).running; }, "Fixture did not stop");
+      std::cout << "PASS maintenance command context, replies and launch isolation\n";
+      return 0;
+    }
     if (orphanHost) {
       const pid_t supervisor= info (manager).pid;
       const auto before= descendants (supervisor);

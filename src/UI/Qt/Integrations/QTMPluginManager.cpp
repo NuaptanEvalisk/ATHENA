@@ -210,6 +210,10 @@ struct QTMPluginManager::impl {
       for (auto& [id, e]: entries) if (e->channel) {
         const auto replies = e->channel->take_responses ();
         if (!replies.empty ()) { e->info.lastResult = replies.back (); changed = true; }
+        for (const auto& reply: replies)
+          emit this->owner->commandFinished (QString::fromStdString (id), e->generation,
+            reply.at ("id").get<std::uint64_t> (), reply.at ("status") == "OK",
+            QString::fromStdString (reply.at ("result").dump ()));
       }
       const auto vault_now= this->currentVaultRoot ? this->currentVaultRoot () :
                                                     std::optional<fs::path> {};
@@ -268,6 +272,7 @@ struct QTMPluginManager::impl {
   }
   void invalidate (entry& e) {
     if (e.channel) e.channel->close ();
+    emit owner->commandChannelClosed (QString::fromStdString (e.info.manifest.id), e.generation);
     if (!e.key.empty ()) revoke (e.key);
     e.info.connected = false;
   }
@@ -541,9 +546,17 @@ void QTMPluginManager::restart (const std::string& id, bool userInitiated) {
   implementation->at (id).restartUserInitiated = userInitiated;
 }
 std::uint64_t QTMPluginManager::command (const std::string& id, const std::string& name) {
+  return command (id, name, value::object ()).second;
+}
+std::pair<std::uint64_t, std::uint64_t> QTMPluginManager::command (
+    const std::string& id, const std::string& name, const value& context) {
   auto& e = implementation->at (id);
   if (!e.info.running || e.stopping || !e.channel) throw std::runtime_error ("Plugin is not running");
-  for (const auto& c: e.info.manifest.commands) if (c.id == name) return e.channel->enqueue (c.id, c.parameters);
+  for (const auto& c: e.info.manifest.commands) if (c.id == name) {
+    auto parameters= c.parameters;
+    parameters.update (context);
+    return {e.generation, e.channel->enqueue (c.id, parameters)};
+  }
   throw std::invalid_argument ("Unknown manifest command");
 }
 bool QTMPluginManager::authorize (const std::string& key, std::optional<connection_grant>& grant, std::string* display_name) {

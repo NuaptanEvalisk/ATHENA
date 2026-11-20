@@ -1900,6 +1900,12 @@
       }
     },
     {
+      "key": "vault realtime maintenance steps",
+      "type": "string",
+      "scope": "active",
+      "default": "[{\"builtin\":\"enunciations\"}]"
+    },
+    {
       "key": "vault maintenance continuous rag",
       "type": "boolean",
       "scope": "active",

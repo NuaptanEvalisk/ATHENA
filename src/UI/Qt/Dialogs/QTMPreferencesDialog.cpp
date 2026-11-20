@@ -15,6 +15,7 @@
 #include "athena_platform.hpp"
 #if ATHENA_ENABLE_PLUGINS
 #include "UI/Qt/Integrations/QTMPluginUi.hpp"
+#include "UI/Qt/Integrations/QTMPluginManager.hpp"
 #endif
 #include "UI/Qt/Integrations/QTMAudmap.hpp"
 #include "Materials/Model/materials_engine.hpp"
@@ -1883,6 +1884,99 @@ QTMPreferencesDialog::buildVaultCategories () {
   add_toggle (mt, "vault collect orphan assets");
   add_toggle (mt, "vault generate maintenance summary page");
   add_combo (mt, "vault maintenance summaries to keep");
+  auto* pipeline= new QListWidget (maintenance);
+  pipeline->setMinimumHeight (160);
+  pipeline->setDragDropMode (QAbstractItemView::InternalMove);
+  auto* pipelineDescription= new QLabel (
+    "Realtime source maintenance runs in this order for each changed document. "
+    "Hooks are commands of running plugins and must be idempotent. "
+    "UUID, ProofTrack and RAG indexes remain independent background services.", maintenance);
+  pipelineDescription->setWordWrap (true);
+  mt->addRow (pipelineDescription);
+  mt->addRow ("Realtime order:", pipeline);
+  auto appendStep= [pipeline] (QJsonObject step, QString title) {
+    auto* item= new QListWidgetItem (title, pipeline);
+    item->setData (Qt::UserRole, step);
+    item->setFlags (item->flags () | Qt::ItemIsUserCheckable);
+    item->setCheckState (step.value ("enabled").toBool (true) ? Qt::Checked : Qt::Unchecked);
+  };
+  QJsonParseError pipelineError;
+  const auto pipelineJson= QJsonDocument::fromJson (
+    pref ("vault realtime maintenance steps", "[{\"builtin\":\"enunciations\"}]").toUtf8 (), &pipelineError);
+  if (pipelineError.error == QJsonParseError::NoError && pipelineJson.isArray ()) {
+    for (const auto& value: pipelineJson.array ()) {
+      const auto step= value.toObject ();
+      appendStep (step, step.contains ("builtin") ? "Enunciation normalization" :
+        step.value ("plugin").toString () + " / " + step.value ("command").toString ());
+    }
+  }
+  else {
+    pipelineDescription->setText ("Invalid saved maintenance order: " + pipelineError.errorString ());
+    pipeline->setEnabled (false);
+  }
+  auto savePipeline= [pipeline] {
+    QJsonArray values;
+    for (int i=0; i<pipeline->count (); ++i) {
+      auto* item= pipeline->item (i);
+      auto value= item->data (Qt::UserRole).toJsonObject ();
+      value["enabled"]= item->checkState () == Qt::Checked;
+      values.append (value);
+    }
+    set_pref ("vault realtime maintenance steps",
+      QString::fromUtf8 (QJsonDocument (values).toJson (QJsonDocument::Compact)));
+  };
+  connect (pipeline, &QListWidget::itemChanged, pipeline, [savePipeline] { savePipeline (); });
+  connect (pipeline->model (), &QAbstractItemModel::rowsMoved, pipeline, [savePipeline] { savePipeline (); });
+  auto* pipelineButtons= new QWidget (maintenance);
+  auto* pipelineLayout= new QHBoxLayout (pipelineButtons);
+  pipelineLayout->setContentsMargins (0, 0, 0, 0);
+  auto* up= new QToolButton (pipelineButtons);
+  auto* down= new QToolButton (pipelineButtons);
+  auto* remove= new QToolButton (pipelineButtons);
+  up->setIcon (style ()->standardIcon (QStyle::SP_ArrowUp)); up->setToolTip ("Move earlier");
+  down->setIcon (style ()->standardIcon (QStyle::SP_ArrowDown)); down->setToolTip ("Move later");
+  remove->setIcon (style ()->standardIcon (QStyle::SP_TrashIcon)); remove->setToolTip ("Remove plugin hook");
+  for (auto* button: {up, down, remove}) pipelineLayout->addWidget (button);
+  auto moveStep= [pipeline, savePipeline] (int delta) {
+    const int row= pipeline->currentRow ();
+    if (row < 0 || row+delta < 0 || row+delta >= pipeline->count ()) return;
+    auto* item= pipeline->takeItem (row);
+    pipeline->insertItem (row+delta, item); pipeline->setCurrentItem (item); savePipeline ();
+  };
+  connect (up, &QToolButton::clicked, pipeline, [moveStep] { moveStep (-1); });
+  connect (down, &QToolButton::clicked, pipeline, [moveStep] { moveStep (1); });
+  connect (remove, &QToolButton::clicked, pipeline, [pipeline, savePipeline] {
+    auto* item= pipeline->currentItem ();
+    if (!item || item->data (Qt::UserRole).toJsonObject ().contains ("builtin")) return;
+    delete pipeline->takeItem (pipeline->row (item)); savePipeline ();
+  });
+#if ATHENA_ENABLE_PLUGINS
+  auto* hookCommands= new QComboBox (pipelineButtons);
+  auto* addHook= new QPushButton ("Add hook", pipelineButtons);
+  auto reloadHooks= [hookCommands, addHook] {
+    hookCommands->clear ();
+    if (auto* manager= qtm_plugin_manager ())
+      for (const auto& plugin: manager->plugins ())
+        for (const auto& command: plugin.manifest.commands) {
+          QJsonObject step {{"plugin", QString::fromStdString (plugin.manifest.id)},
+                            {"command", QString::fromStdString (command.id)}};
+          hookCommands->addItem (QString::fromStdString (plugin.manifest.name + " / " + command.title), step);
+        }
+    addHook->setEnabled (hookCommands->count () > 0);
+  };
+  reloadHooks ();
+  if (auto* manager= qtm_plugin_manager ())
+    connect (manager, &QTMPluginManager::managementFinished, hookCommands, [reloadHooks] { reloadHooks (); });
+  pipelineLayout->addWidget (hookCommands, 1); pipelineLayout->addWidget (addHook);
+  connect (addHook, &QPushButton::clicked, pipeline,
+    [hookCommands, appendStep, savePipeline] {
+      if (hookCommands->currentIndex () < 0) return;
+      appendStep (hookCommands->currentData ().toJsonObject (), hookCommands->currentText ()); savePipeline ();
+    });
+#else
+  pipelineLayout->addStretch ();
+#endif
+  mt->addRow (pipelineButtons);
   finish_page (maintenance);
 
   QWidget* backup= make_page ();

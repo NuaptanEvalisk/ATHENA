@@ -59,10 +59,16 @@ public:
   void stop (const std::string& id, bool force = false);
   void restart (const std::string& id, bool userInitiated = false);
   std::uint64_t command (const std::string& id, const std::string& command);
+  std::pair<std::uint64_t, std::uint64_t> command (
+    const std::string& id, const std::string& command,
+    const athena::interop::value& context);
   bool authorize (const std::string& key, std::optional<athena::interop::connection_grant>& grant,
                   std::string* display_name = nullptr);
   void disconnected (const std::string& key);
 signals:
+  void commandFinished (QString plugin, quint64 generation, quint64 request,
+                        bool success, QString result);
+  void commandChannelClosed (QString plugin, quint64 generation);
   void changed ();
   void installPrepared ();
   void managementFinished (QString error);
