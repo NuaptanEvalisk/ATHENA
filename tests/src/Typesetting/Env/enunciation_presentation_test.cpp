@@ -193,6 +193,20 @@ bool has_link_target (box b, const AthenaArtifactRecord& record) {
 class EnunciationPresentationTest: public QObject {
   Q_OBJECT
 private slots:
+  void sourceEntryNumberUsesStyleCounters () {
+    tree document (DOCUMENT,
+      compound ("style", tree (TUPLE, "generic")),
+      compound ("initial", tree (COLLECTION, tree (ASSOCIATE, "theorem-env-nr", "41"))),
+      compound ("body", tree (DOCUMENT, source (), source ("remark", false), source ("lemma"))));
+    auto prepare= prepare_offline_document_source_environments (document, url ("$PWD/source.ath"));
+    const auto first= prepare ({0, 0});
+    QVERIFY (first);
+    QCOMPARE (source_environment_number (*first, source (), url_none ()), tree ("42"));
+    const auto third= prepare ({2, 0});
+    QVERIFY (third);
+    QCOMPARE (source_environment_number (*third, source ("lemma"), url_none ()), tree ("43"));
+  }
+
   void inlineMathRootCacheSurvivesSamePathNestedConcat () {
     Environment context;
     const path where (21);

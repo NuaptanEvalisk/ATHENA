@@ -1689,6 +1689,22 @@ QTMPreferencesDialog::buildVaultCategories () {
   add_line_edit (wt, "vault wikilink display template file");
   add_line_edit (wt, "vault wikilink display template heading");
   add_line_edit (wt, "vault wikilink display template anchor");
+  auto* placeholders= new QLabel (
+    "%TYPE%: source type (for example, Theorem or Definition)\n"
+    "%NAME%: structured names or heading title\n"
+    "%ATTRIBUTION%: structured attribution\n"
+    "%YEAR%: structured year\n"
+    "%FILESTEM%: filename without its extension\n"
+    "%FILENAME%: filename including its extension\n"
+    "%FILEPATH%: vault-relative file path\n"
+    "%NUMBER%: number in the source document, using its style\n"
+    "%SUMMARY%: first body sentence, truncated after 160 characters\n"
+    "%%: a literal percent sign\n"
+    "Unavailable fields are empty. Existing short placeholders remain supported.", wikilinks);
+  placeholders->setWordWrap (true);
+  placeholders->setTextFormat (Qt::PlainText);
+  placeholders->setTextInteractionFlags (Qt::TextSelectableByMouse);
+  wt->addRow (placeholders);
   finish_page (wikilinks);
 
   QWidget* artifacts= make_page ();

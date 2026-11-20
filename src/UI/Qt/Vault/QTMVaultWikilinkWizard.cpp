@@ -21,6 +21,9 @@
 #include "UI/Qt/Vault/QTMVaultSearch.hpp"
 #include "UI/Qt/Vault/QTMVaultSearchWorker.hpp"
 #include "Domains/Knowledge/enunciation_model.hpp"
+#include "Domains/Vault/vault_node_location.hpp"
+#include "Document/Convert/Xml/document_file_codec.hpp"
+#include "Document/Model/heading_word_count.hpp"
 #include "namespaces.hpp"
 #include "new_buffer.hpp"
 #include "node_metadata.hpp"
@@ -35,6 +38,8 @@
 #include <QDir>
 #include <QEvent>
 #include <QFontMetrics>
+#include <QFileInfo>
+#include <QMap>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -52,6 +57,8 @@
 #include <QSplitter>
 #include <QTimer>
 #include <QVariant>
+#include <QTextBoundaryFinder>
+#include <QThreadPool>
 #include <QWizard>
 #include <QWizardPage>
 #include <algorithm>
@@ -104,6 +111,8 @@ struct WikilinkDisplayContext {
   QString relPath;
   QString stem;
   QString absolutePath;
+  QString name, attribution, year, summary, number;
+  bool numbered= false;
 };
 
 static int
@@ -174,14 +183,14 @@ wikilink_display_context (const QString& relPath, const QString& anchor) {
 static QString
 wikilink_display_template_for_kind (const QString& kind) {
   const char* key= wikilink_display_template_anchor_pref;
-  const char* fallback= "%c";
+  const char* fallback= "%NAME%";
   if (kind == "file") {
     key= wikilink_display_template_file_pref;
-    fallback= "%f";
+    fallback= "%FILESTEM%";
   }
   else if (kind == "heading") {
     key= wikilink_display_template_heading_pref;
-    fallback= "%c";
+    fallback= "%NAME%";
   }
   return to_qstring (get_preference (key, fallback));
 }
@@ -190,6 +199,11 @@ static QString
 apply_wikilink_display_template (const QString& templ,
                                  const WikilinkDisplayContext& c) {
   QString out;
+  const QMap<QString, QString> replacements {
+    {"TYPE", c.type}, {"NAME", c.name}, {"ATTRIBUTION", c.attribution},
+    {"YEAR", c.year}, {"FILESTEM", c.stem},
+    {"FILENAME", QFileInfo (c.relPath).fileName ()}, {"FILEPATH", c.relPath},
+    {"NUMBER", c.number}, {"SUMMARY", c.summary}};
   out.reserve (templ.size () + c.content.size ());
   for (int i=0; i<templ.size (); i++) {
     QChar ch= templ[i];
@@ -198,6 +212,24 @@ apply_wikilink_display_template (const QString& templ,
       continue;
     }
     QChar code= templ[++i];
+    if (code != '%') {
+      const int end= templ.indexOf ('%', i);
+      if (end >= 0) {
+        const auto token= templ.mid (i, end-i);
+        const auto found= replacements.constFind (token);
+        if (found != replacements.cend ()) {
+          out += *found;
+          i= end;
+          continue;
+        }
+        if (token.size () > 1 && std::all_of (token.begin (), token.end (),
+              [] (QChar ch) { return ch.isUpper () || ch == '_'; })) {
+          out += '%' + token + '%';
+          i= end;
+          continue;
+        }
+      }
+    }
     if (code == '%') out += '%';
     else if (code == 't') out += c.type;
     else if (code == 'T') out += titlecase_first (c.type);
@@ -219,12 +251,107 @@ static QString
 default_wikilink_display_text (const QString& relPath,
                                const QString& anchor) {
   WikilinkDisplayContext c= wikilink_display_context (relPath, anchor);
+  c.name= c.content;
   QString text= apply_wikilink_display_template (
     wikilink_display_template_for_kind (c.kind), c);
   if (!text.isEmpty ()) return text;
   if (c.kind == "file") return c.stem;
   if (!c.content.isEmpty ()) return c.content;
   return clean_anchor_display (anchor);
+}
+
+static QString first_sentence (QString text) {
+  text= text.simplified ();
+  QTextBoundaryFinder sentence (QTextBoundaryFinder::Sentence, text);
+  const int end= sentence.toNextBoundary ();
+  if (end > 0) text.truncate (end);
+  text= text.trimmed ();
+  QTextBoundaryFinder graphemes (QTextBoundaryFinder::Grapheme, text);
+  for (int i=0; i<160; ++i)
+    if (graphemes.toNextBoundary () < 0) return text;
+  if (graphemes.position () < text.size ()) text= text.left (graphemes.position ()) + "...";
+  return text;
+}
+
+static WikilinkDisplayContext source_display_context (const athena::node_location::item& item) {
+  namespace en= athena::enunciation;
+  const tree source= athena::document::decode_native_xml_bytes (
+    item.fragment_xml, athena::document::xml_kind::fragment).document;
+  auto c= wikilink_display_context (QString::fromStdString (item.candidates.front ().file), {});
+  c.kind= "anchor";
+  c.type= is_atomic (source) ? "Paragraph" : titlecase_first (to_qstring (as_string (L(source))));
+  tree body= source;
+  if (en::is_canonical (source)) {
+    c.type= QString::fromStdString (en::standard_registry ().display_name (source));
+    QStringList names, attributions;
+    for (const auto& field: en::title_fields (source, "name")) names << vault_source_text (field);
+    for (const auto& field: en::title_fields (source, "attribution")) attributions << vault_source_text (field);
+    c.name= names.join (", ");
+    c.attribution= attributions.join (", ");
+    const auto& properties= athena::node::get (source)->properties;
+    const auto field= [&] (const std::string& key) -> const athena::node::property* {
+      const auto found= properties.find (key);
+      return found == properties.end () ? nullptr : &found->second;
+    };
+    if (const auto* value= field ("year"))
+      if (const auto* text= std::get_if<std::string> (&value->data)) c.year= QString::fromStdString (*text);
+    if (const auto* value= field ("numbered"))
+      if (const auto* numbered= std::get_if<bool> (&value->data)) c.numbered= *numbered;
+    if (const auto* render= en::standard_registry ().rendering (source))
+      if (render->title_mode == "complete") c.numbered= false;
+    body= source[0];
+  }
+  else if (athena_heading_level (source) > 0) {
+    c.kind= "heading";
+    c.type= "Heading";
+    c.name= vault_source_text (source);
+    c.numbered= !to_qstring (as_string (L(source))).endsWith ('*');
+  }
+  else if (is_func (source, DOCUMENT) && item.candidates.front ().where.size () <= 2) {
+    c.kind= "file";
+    c.type= "Document";
+    c.name= c.stem;
+  }
+  c.summary= first_sentence (vault_source_text (body));
+  c.content= !c.name.isEmpty () ? c.name : c.type + ": " + c.summary;
+  return c;
+}
+
+static QObject* resolve_wikilink_display (QObject* owner, const QString& id,
+    std::function<void (QString, QString, QString)> completed) {
+  auto* request= new QObject (owner);
+  QPointer<QObject> guard (request);
+  auto cancelled= std::make_shared<std::atomic<bool>> (false);
+  QObject::connect (request, &QObject::destroyed, [cancelled] { *cancelled= true; });
+  auto finish= [guard, completed= std::move (completed)] (QString path, QString text, QString error) {
+    if (!guard) return;
+    completed (path, text, error);
+    if (guard) guard->deleteLater ();
+  };
+  vault_resolve_source_ids (request, {id}, [guard, cancelled, finish] (auto answer, QString error) {
+    if (!guard) return;
+    if (!error.isEmpty ()) { finish ({}, {}, error); return; }
+    try {
+      auto c= source_display_context (answer->items.front ());
+      const QString format= wikilink_display_template_for_kind (c.kind);
+      auto render= [c, format, finish] (const QString& number, const QString& error) mutable {
+        c.number= number;
+        QString text= apply_wikilink_display_template (format, c);
+        if (text.isEmpty ()) text= c.content;
+        finish (c.relPath, text, error);
+      };
+      if (!c.numbered || !format.contains ("%NUMBER%")) { render ({}, {}); return; }
+      auto vault= vault_capture_context ();
+      QThreadPool::globalInstance ()->start ([vault, target= answer->items.front (), cancelled, render] () mutable {
+        QString number, error;
+        try { number= QString::fromStdString (athena::node_location::source_number (vault, target, *cancelled)); }
+        catch (const std::exception& e) { error= QString::fromUtf8 (e.what ()); }
+        QMetaObject::invokeMethod (qApp, [render, number, error] () mutable { render (number, error); }, Qt::QueuedConnection);
+      });
+    }
+    catch (const std::exception& e) { finish ({}, {}, QString::fromUtf8 (e.what ())); }
+  });
+  return request;
 }
 
 static bool
@@ -340,6 +467,7 @@ public:
   std::vector<WikilinkAnchorEntry> anchors;
   std::vector<VaultSourceTarget> sourceTargets;
   tree        fileBody;
+  QPointer<QObject> displayRequest;
   bool        displayTouched;
 };
 
@@ -397,6 +525,7 @@ public:
   std::vector<WikilinkSearchResult> results;
   std::vector<WikilinkAnchorEntry> currentAnchors;
   QPointer<QObject> previewRequest;
+  QPointer<QObject> displayRequest;
   bool        displayTouched;
   std::shared_ptr<VaultSearchControl> searchTask;
   unsigned long searchGeneration= 0;
@@ -410,7 +539,7 @@ public:
 
   tree getResult () const;
   void setResult (const QString& relPath, const QString& anchor,
-                  const QString& displayText, const QString& sourceId= {});
+                  const QString& displayText, const QString& sourceId= {}, bool customDisplay= false);
   bool selectFileFromPage ();
   bool finishFileFirst ();
 
@@ -833,6 +962,7 @@ WikilinkAnchorPage::updateCurrentPreview () {
 
 void
 WikilinkAnchorPage::updateDefaultDisplayText () {
+  delete displayRequest.data ();
   if (displayTouched) return;
   QTMVaultWikilinkWizard* w=
     static_cast<QTMVaultWikilinkWizard*> (wizard ());
@@ -840,8 +970,14 @@ WikilinkAnchorPage::updateDefaultDisplayText () {
   QString anchor= item == nullptr ? QString () :
     item->data (WikilinkPayloadRole).toString ();
   if (vault_get_node_model_version () >= 1) {
-    displayEdit->setText (item && item->data (WikilinkIndexRole).toInt () >= 0 ?
-                           item->text () : file_display_stem (w->selectedRelPath));
+    if (anchor.isEmpty ()) { displayEdit->clear (); return; }
+    displayRequest= resolve_wikilink_display (this, anchor,
+      [this] (QString, QString text, QString error) {
+        if (!displayTouched) {
+          displayEdit->setText (error.isEmpty () ? text : QString ());
+          displayEdit->setToolTip (error);
+        }
+      });
     return;
   }
   displayEdit->setText (
@@ -1488,7 +1624,7 @@ WikilinkSearchPage::updatePreview (QListWidgetItem* current) {
           if (!targets.empty ()) vault_kind_badge (item, targets.front ().kind);
           item->setData (WikilinkPayloadRole, id);
           anchorList->setCurrentRow (0);
-          displayEdit->setText (title);
+          updateDefaultDisplayText ();
           previewTitle->setText (QString::fromStdString (answer->items.front ().candidates.front ().file));
         } catch (...) { previewTitle->setText ("Preview unavailable."); }
       });
@@ -1557,6 +1693,7 @@ WikilinkSearchPage::updatePreview (QListWidgetItem* current) {
 
 void
 WikilinkSearchPage::updateDefaultDisplayText () {
+  delete displayRequest.data ();
   if (displayTouched) return;
   QListWidgetItem* item= anchorList->currentItem ();
   if (item == nullptr || !(item->flags () & Qt::ItemIsEnabled)) {
@@ -1564,7 +1701,13 @@ WikilinkSearchPage::updateDefaultDisplayText () {
     return;
   }
   if (vault_get_node_model_version () >= 1) {
-    displayEdit->setText (item->text ());
+    displayRequest= resolve_wikilink_display (this, item->data (WikilinkPayloadRole).toString (),
+      [this] (QString, QString text, QString error) {
+        if (!displayTouched) {
+          displayEdit->setText (error.isEmpty () ? text : QString ());
+          displayEdit->setToolTip (error);
+        }
+      });
     return;
   }
   int anchorIndex= item->data (WikilinkIndexRole).toInt ();
@@ -1594,7 +1737,7 @@ WikilinkSearchPage::chooseAnchorItem (QListWidgetItem* item) {
     auto* w= static_cast<QTMVaultWikilinkWizard*> (wizard ());
     w->setResult (results[resultIndex].relPath, {},
                   displayEdit->text ().trimmed ().isEmpty () ? item->text () : displayEdit->text ().trimmed (),
-                  item->data (WikilinkPayloadRole).toString ());
+                  item->data (WikilinkPayloadRole).toString (), displayTouched);
     return w->resultAccepted;
   }
   if (resultIndex < 0 || resultIndex >= (int) results.size () ||
@@ -1713,7 +1856,7 @@ void
 QTMVaultWikilinkWizard::setResult (const QString& relPath,
                                    const QString& anchor,
                                    const QString& displayText2,
-                                   const QString& sourceId) {
+                                   const QString& sourceId, bool customDisplay) {
   selectedRelPath= relPath;
   selectedAnchor= anchor;
   displayText= displayText2;
@@ -1726,15 +1869,20 @@ QTMVaultWikilinkWizard::setResult (const QString& relPath,
       QMessageBox::warning (this, "Insert wikilink", "Select a source object with a persistent UUID.");
       return;
     }
-    sourceRequest= vault_resolve_source_ids (this, {id},
-      [this, id, page= currentId ()] (auto answer, QString error) {
+    auto finish= [this, id, page= currentId (), customDisplay] (QString path, QString text, QString error) {
         if (currentId () != page || !isVisible ()) return;
         if (!error.isEmpty ()) { QMessageBox::warning (this, "Insert wikilink", error); return; }
         sourceUuid= id;
-        selectedRelPath= QString::fromStdString (answer->items.front ().candidates.front ().file);
+        selectedRelPath= path;
+        if (!customDisplay) displayText= text;
         resultAccepted= true;
         accept ();
+      };
+    if (customDisplay)
+      sourceRequest= vault_resolve_source_ids (this, {id}, [finish] (auto answer, QString error) {
+        finish (answer && error.isEmpty () ? QString::fromStdString (answer->items.front ().candidates.front ().file) : QString (), {}, error);
       });
+    else sourceRequest= resolve_wikilink_display (this, id, std::move (finish));
     return;
   }
   resultAccepted= vault_get_node_model_version () < 1 || !sourceUuid.isEmpty ();
@@ -1776,7 +1924,7 @@ QTMVaultWikilinkWizard::finishFileFirst () {
   if (text.isEmpty ()) text= anchor;
 
   if (vault_get_node_model_version () >= 1)
-    setResult (selectedRelPath, {}, text, anchor);
+    setResult (selectedRelPath, {}, text, anchor, anchorPage->displayTouched && !text.isEmpty ());
   else setResult (selectedRelPath, anchor, text);
   return resultAccepted;
 }

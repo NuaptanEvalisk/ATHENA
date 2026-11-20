@@ -19,6 +19,7 @@
 // The body is an ARG, never a copied or reparented source subtree. Rich property
 // values are projected to inert presentation; unknown markup stays visible.
 tree native_enunciation_macro (edit_env_rep* env, const tree& source);
+tree native_enunciation_number (edit_env_rep* env, const tree& source);
 tree native_enunciation_rich_text (const tree& source);
 tree native_slide_macro (edit_env_rep* env, const tree& source);
 

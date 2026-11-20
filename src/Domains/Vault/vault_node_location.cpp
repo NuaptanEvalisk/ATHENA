@@ -16,6 +16,10 @@
 #include "App/Runtime/buffer_name_catalog.hpp"
 #include "file.hpp"
 #include "Document/Convert/Xml/athena_document_xml.hpp"
+#include "Document/Convert/Xml/document_file_codec.hpp"
+#include "Document/State/new_style.hpp"
+#include "Typesetting/Env/local_environment.hpp"
+#include "Document/Convert/Verbatim/verbatim.hpp"
 #include <QCoreApplication>
 #include <QThread>
 #include <chrono>
@@ -196,6 +200,48 @@ content_payload read_live (vault_context_handle vault, const item& target,
                               text (as_string (owner.current_buffer_url ())),
                               state->storage_version);
     });
+}
+
+std::string source_number (vault_context_handle vault, const item& target,
+                          const std::atomic<bool>& cancelled) {
+  require_background ();
+  check_context (vault);
+  const auto& location= target.candidates.at (0);
+  tree source;
+  if (location.actor) {
+    const auto sources= capture_endpoints (vault);
+    const auto found= sources.find (location.actor);
+    if (found == sources.end () || found->second.file != location.file)
+      throw std::runtime_error ("Numbering source has closed or moved");
+    const auto bytes= on_actor<std::string> (vault, found->second, cancelled,
+      [target] (buffer_actor& owner, std::uint64_t view) {
+        tree document= owner.current_source (view);
+        (void) lookup (document, target.candidates.front ().where, target.id);
+        return document::encode_native_xml_bytes (document, owner.current_state ()->storage_version);
+      });
+    source= document::decode_native_xml_bytes (bytes).document;
+  }
+  else source= read_disk (vault->root, target);
+  std::vector<int> where;
+  for (const auto& step: location.where) {
+    if (step.kind != step_kind::child) return {};
+    where.push_back (int (step.index));
+  }
+  if (where.size () < 2 || !is_compound (source[where[0]], "body", 1) || where[1] != 0)
+    return {};
+  tree selected= source;
+  for (int index: where) selected= selected[index];
+  where.erase (where.begin (), where.begin () + 2);
+  // Enter the selected node's content, after its title/counter prefix.
+  where.push_back (0);
+  const auto path= (vault->root / location.file).string ();
+  auto prepare= prepare_offline_document_source_environments (source, url_system (string (path.c_str ())));
+  const auto environment= prepare (where);
+  if (cancelled) throw std::runtime_error ("Numbering request cancelled");
+  if (!environment) throw std::runtime_error ("Could not prepare source numbering");
+  const auto label= source_environment_number (*environment, selected, url_system (string (path.c_str ())));
+  if (label == "?" || label == UNINIT) return {};
+  return text (source_text_excerpt (label));
 }
 
 content_payload read_online (vault_context_handle vault, const item& target,

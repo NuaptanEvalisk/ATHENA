@@ -49,6 +49,7 @@ QString strip_known_extension (QString s);
 bool is_autosave_document_path (const QString& relPath);
 QString current_vault_relative_document ();
 QString file_display_stem (const QString& relPath);
+QString vault_source_text (const tree& source);
 std::vector<WikilinkFileEntry> load_vault_link_files ();
 
 struct VaultSourceTarget {

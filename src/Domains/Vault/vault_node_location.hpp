@@ -23,4 +23,6 @@ content_payload read_live (vault_context_handle, const item&, const std::atomic<
 // Online reference consumption also refuses a disk candidate which has become
 // actor-owned since resolution. Callers retry resolution on stale locations.
 content_payload read_online (vault_context_handle, const item&, const std::atomic<bool>& cancelled);
+// Background-only source numbering, using the source style's evaluated counters.
+std::string source_number (vault_context_handle, const item&, const std::atomic<bool>& cancelled);
 } // namespace athena::node_location

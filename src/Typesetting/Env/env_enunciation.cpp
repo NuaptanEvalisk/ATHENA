@@ -167,6 +167,22 @@ tree native_slide_macro (edit_env_rep* env, const tree& source) {
   return tree (MACRO, "body", page);
 }
 
+static string enunciation_counter (edit_env_rep* env, const tree& source) {
+  const auto& registry= en::standard_registry ();
+  const auto* definition= registry.definition (source);
+  const auto* render= registry.rendering (source);
+  string counter= definition ? text (definition->kind) : string ("enunciation");
+  if (!env->provides ("next-" * counter) || !env->provides ("the-" * counter))
+    counter= render ? text (render->counter) : string ("theorem-env");
+  if (counter == "") counter= "theorem-env";
+  return counter;
+}
+
+tree native_enunciation_number (edit_env_rep* env, const tree& source) {
+  const string counter= enunciation_counter (env, source);
+  return env->provides ("the-" * counter) ? env->exec (compound ("the-" * counter)) : tree ("");
+}
+
 tree native_enunciation_macro (edit_env_rep* env, const tree& source) {
   if (!en::is_canonical (source)) return tree (_ERROR, "Malformed enunciation");
   const auto& properties= node::get (source)->properties;
@@ -193,10 +209,7 @@ tree native_enunciation_macro (edit_env_rep* env, const tree& source) {
   const string kind= definition ? text (definition->kind) : string ("enunciation");
   const bool numbered= *property<bool> (source, "numbered") && !complete;
   if (numbered) {
-    string counter= kind;
-    if (!env->provides ("next-" * counter) || !env->provides ("the-" * counter))
-      counter= render ? text (render->counter) : string ("theorem-env");
-    if (counter == "") counter= "theorem-env";
+    const string counter= enunciation_counter (env, source);
     if (counter != "" && env->provides ("next-" * counter) &&
         env->provides ("the-" * counter)) {
       advance= compound ("next-" * counter);

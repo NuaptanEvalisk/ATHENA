@@ -133,8 +133,12 @@ static tree source_excerpt_tree (const tree& value) {
   return result;
 }
 
+QString vault_source_text (const tree& value) {
+  return to_qstring (source_text_excerpt (source_excerpt_tree (value))).simplified ();
+}
+
 static QString source_excerpt (const tree& value) {
-  QString text= to_qstring (source_text_excerpt (source_excerpt_tree (value))).simplified ();
+  QString text= vault_source_text (value);
   const auto characters= utf8_graphemes (from_qstring (text));
   if (N(characters) <= 120) return text;
   string prefix;

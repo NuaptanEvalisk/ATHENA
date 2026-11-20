@@ -80,6 +80,10 @@ document_source_contract_preparation prepare_offline_document_source_contracts (
   tree doc, url source_name);
 document_source_environment_preparation prepare_document_source_environments (
   tree doc, url source_name= url ("$PWD/none"));
+document_source_environment_preparation prepare_offline_document_source_environments (
+  tree doc, url source_name);
+tree source_environment_number (const evaluation_environment_checkpoint& checkpoint,
+                                tree source, url source_name);
 
 array<string> get_style_names ();
 array<string> get_package_names ();

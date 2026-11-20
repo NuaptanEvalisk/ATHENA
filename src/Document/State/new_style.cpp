@@ -19,6 +19,8 @@
 #include "Document/Convert/Xml/athena_document_xml.hpp"
 #include "../../Typesetting/env.hpp"
 #include "Typesetting/Env/local_environment.hpp"
+#include "Typesetting/enunciation_presentation.hpp"
+#include "Domains/Knowledge/enunciation_model.hpp"
 #include <QFileInfo>
 #include <QSaveFile>
 #include <atomic>
@@ -522,6 +524,26 @@ document_source_environment_preparation
 prepare_document_source_environments (tree doc, url source_name) {
   return prepare_document_source_contexts<evaluation_environment_checkpoint> (
     doc, source_name, false, [] (const auto&, edit_env_rep& env) {
+      return std::make_shared<const evaluation_environment_checkpoint> (env);
+    });
+}
+
+tree source_environment_number (const evaluation_environment_checkpoint& checkpoint,
+                                tree source, url source_name) {
+  athena::contracts::evaluation_state local (checkpoint.contract_context ().snapshot ());
+  athena::contracts::evaluation_state_scope owner (&local);
+  hashmap<string,tree> refs, global_refs, attachments, global_attachments;
+  edit_env evaluation (local, source_name, refs, global_refs, attachments, global_attachments);
+  checkpoint.restore (*evaluation.operator-> ());
+  evaluation->update ();
+  return athena::enunciation::is_enunciation (source) ?
+    native_enunciation_number (evaluation.operator-> (), source) : evaluation->read ("the-label");
+}
+
+document_source_environment_preparation
+prepare_offline_document_source_environments (tree doc, url source_name) {
+  return prepare_document_source_contexts<evaluation_environment_checkpoint> (
+    doc, source_name, true, [] (const auto&, edit_env_rep& env) {
       return std::make_shared<const evaluation_environment_checkpoint> (env);
     });
 }

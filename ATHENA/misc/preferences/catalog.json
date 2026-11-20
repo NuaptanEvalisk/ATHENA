@@ -2995,7 +2995,7 @@
       "key": "vault wikilink display template file",
       "type": "string",
       "scope": "active",
-      "default": "%f",
+      "default": "%FILESTEM%",
       "ui": {
         "category": "Knowledge",
         "tab": "Wikilinks and Transclusion",
@@ -3012,7 +3012,7 @@
       "key": "vault wikilink display template heading",
       "type": "string",
       "scope": "active",
-      "default": "%c",
+      "default": "%NAME%",
       "ui": {
         "category": "Knowledge",
         "tab": "Wikilinks and Transclusion",
@@ -3029,13 +3029,13 @@
       "key": "vault wikilink display template anchor",
       "type": "string",
       "scope": "active",
-      "default": "%c",
+      "default": "%NAME%",
       "ui": {
         "category": "Knowledge",
         "tab": "Wikilinks and Transclusion",
         "section": "Wikilinks and Transclusion",
         "order": 6,
-        "label": "Wikilink default display text for anchors",
+        "label": "Wikilink default display text for source objects",
         "control": "text",
         "category_order": 6,
         "tab_order": 2,
