@@ -50,6 +50,7 @@
 #include "Editor/Commands/auto_close.hpp"
 #include "UI/Qt/Editor/QTMFormulaAstViewer.hpp"
 #include "native_interfaces.hpp"
+#include "App/Commands/native_dispatch.hpp"
 #include "UI/Qt/Document/QTMParagraphPropertiesPane.hpp"
 #include "UI/Qt/Document/QTMPagePropertiesPane.hpp"
 #include "UI/Qt/Editor/QTMReverseHierarchyGraph.hpp"
@@ -490,6 +491,9 @@ native_editor_action_validate (const QJsonObject& action, QString* error) {
   const QString op= opValue.toString ();
 
   if (op == "select-all") return true;
+  if (op == "invoke-native-command")
+    return has_string (action, "name") && !action.value ("name").toString ().isEmpty () ?
+      true : fail_validation (error, "invoke-native-command requires name");
 
   if (op == "insert-tree")
     return valid_action_tree (action.value ("value")) ? true :
@@ -836,6 +840,11 @@ native_editor_action_execute (editor ed, const QJsonObject& action) {
   const string op= native_action_string (action.value ("op"));
 
   if (op == "select-all") ed->select_all ();
+  else if (op == "invoke-native-command") {
+    command_value result;
+    if (!native_dispatch_call (native_action_string (action.value ("name")), {}, result))
+      throw std::invalid_argument ("Unknown native command");
+  }
   else if (op == "insert-tree")
     ed->insert_tree (native_action_tree (action.value ("value")));
   else if (op == "make") {
@@ -1241,6 +1250,9 @@ native_editor_action_execute (editor ed, const QJsonObject& action) {
   }
   else if (op == "focus-hidden-field") {
     actor_focus_toolbar_snapshot state= ed->focus_toolbar_state_snapshot ();
+    if (action.contains ("image-identity") &&
+        action.value ("image-identity").toString ().toStdString () != state.image_identity)
+      return;
     path focus= ed->focus_get ();
     if (!state.valid () || !ed->test_subtree (focus) ||
         state.pure_alternate_context)
@@ -1348,6 +1360,9 @@ native_editor_action_execute (editor ed, const QJsonObject& action) {
   }
   else if (op == "focus-embedded-image") {
     actor_focus_toolbar_snapshot state= ed->focus_toolbar_state_snapshot ();
+    if (action.contains ("image-identity") &&
+        action.value ("image-identity").toString ().toStdString () != state.image_identity)
+      return;
     path focus= ed->focus_get ();
     if (!state.valid () || !ed->test_subtree (focus)) return;
     tree target= ed->the_subtree (focus);

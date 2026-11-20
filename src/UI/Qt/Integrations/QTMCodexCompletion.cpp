@@ -6,6 +6,9 @@
 #include "App/Runtime/actor_transport.hpp"
 #include "boot.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
+#include "UI/Qt/Vault/QTMVaultPreviewWidget.hpp"
+#include "Document/Convert/Generic/conversion_executor.hpp"
+#include "Document/Convert/Xml/document_file_codec.hpp"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -13,6 +16,11 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QFile>
+#include <QPlainTextEdit>
+#include <QPointer>
+#include <QTemporaryDir>
+#include <QThreadPool>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -112,7 +120,7 @@ modelFastTier (const QJsonObject& model) {
   return QString ();
 }
 
-class QTMCodexCompletionDialog final: public QDialog {
+class QTMCodexCompletionDialog: public QDialog {
 public:
   QTMCodexCompletionDialog (const QString& bridge, const QString& home,
                             QWidget* parent)
@@ -226,7 +234,7 @@ public:
     save_user_preferences ();
   }
 
-private:
+protected:
   QString bridgePath;
   QString homePath;
   QComboBox* modelCombo;
@@ -330,21 +338,12 @@ private:
   }
 };
 
-array<string>
-runCompletionOptionsDialog (const QString& bridge, const QString& home) {
-  loadModels (bridge, home, false);
-  QTMCodexCompletionDialog dialog (bridge, home, QApplication::activeWindow ());
-  if (dialog.exec () != QDialog::Accepted) return array<string> ();
-  dialog.saveChoices ();
-  return dialog.options ();
-}
-
-void
+QProcess*
 startCompletionProcess (
     const QString& bridge, const QString& home, const QString& input,
     const QString& output, const QString& model, const QString& effort,
     const QString& serviceTier, const QString& webSearch,
-    const QStringList& imagePaths, std::shared_ptr<command> callback) {
+    const QStringList& imagePaths, std::function<void (bool, QString)> callback) {
   QProcess* process= new QProcess (QApplication::instance ());
   process->setProcessChannelMode (QProcess::MergedChannels);
   auto completed= std::make_shared<bool> (false);
@@ -357,7 +356,10 @@ startCompletionProcess (
          process->exitCode () != 0))
       std_warning << "Codex completion bridge: "
                   << from_qstring (QString::fromUtf8 (diagnostics)) << LF;
-    if (callback != nullptr) (*callback) ();
+    if (callback) callback (process->error () != QProcess::FailedToStart &&
+                           process->exitStatus () == QProcess::NormalExit &&
+                           process->exitCode () == 0,
+                           QString::fromUtf8 (diagnostics));
     process->deleteLater ();
   };
   QObject::connect (
@@ -378,9 +380,135 @@ startCompletionProcess (
   for (const QString& imagePath: imagePaths)
     arguments << "--image" << imagePath;
   process->start (bridge, arguments);
+  return process;
 }
 
+class AskAiDialog final: public QTMCodexCompletionDialog {
+  QPlainTextEdit* prompt_;
+  QPushButton* insert_;
+  WikilinkPreview preview_;
+  QTemporaryDir files_;
+  QString selection_;
+  QStringList images_;
+  QPointer<QProcess> process_;
+  std::function<void (std::string)> completed_;
+  std::string answer_;
+  bool running_= false;
+
+  void run () {
+    if (running_ || prompt_->toPlainText ().trimmed ().isEmpty ()) return;
+    QFile input (files_.filePath ("prompt.txt"));
+    const QByteArray bytes= (selection_ + "\n\nUser request:\n" + prompt_->toPlainText ()).toUtf8 ();
+    if (!files_.isValid () || !input.open (QIODevice::WriteOnly) || input.write (bytes) != bytes.size ()) {
+      statusLabel->setText (tr ("Could not create the AI request."));
+      return;
+    }
+    input.close ();
+    QFile::remove (files_.filePath ("answer.tex"));
+    answer_.clear ();
+    insert_->setEnabled (false);
+    running_= true;
+    buttons->button (QDialogButtonBox::Ok)->setEnabled (false);
+    statusLabel->setText (tr ("Generating answer..."));
+    saveChoices ();
+    const auto values= options ();
+    QPointer<AskAiDialog> guard (this);
+    process_= startCompletionProcess (bridgePath, homePath, input.fileName (),
+      files_.filePath ("answer.tex"), to_qstring (values[0]), to_qstring (values[1]),
+      to_qstring (values[2]), values[3] == "on" ? "live" : "disabled", images_,
+      [guard] (bool success, QString diagnostic) {
+        if (!guard) return;
+        QFile output (guard->files_.filePath ("answer.tex"));
+        if (!success || !output.open (QIODevice::ReadOnly)) {
+          guard->ready ({}, diagnostic.isEmpty () ? QObject::tr ("AI request failed.") : diagnostic);
+          return;
+        }
+        const QByteArray latex= output.readAll ();
+        QThreadPool::globalInstance ()->start ([guard, latex] {
+          std::string xml;
+          QString error;
+          try {
+            if (latex.trimmed ().isEmpty ()) throw std::runtime_error ("AI returned an empty answer.");
+            tree body= std::get<tree> (conversion_dispatch (
+              string (latex.constData (), latex.size ()), "latex-snippet", "texmacs-tree"));
+            xml= athena::document::encode_native_xml_bytes (body,
+              athena::document::xml_format_version::v3, athena::document::xml_kind::fragment);
+          }
+          catch (const std::exception& e) { error= QString::fromUtf8 (e.what ()); }
+          QMetaObject::invokeMethod (qApp, [guard, xml= std::move (xml), error] {
+            if (guard) guard->ready (xml, error);
+          }, Qt::QueuedConnection);
+        });
+      });
+  }
+
+  void ready (const std::string& xml, const QString& error) {
+    running_= false;
+    buttons->button (QDialogButtonBox::Ok)->setEnabled (catalogState == CatalogState::Ready);
+    if (!error.isEmpty ()) { statusLabel->setText (error); return; }
+    try {
+      preview_.setBody (athena::document::decode_native_xml_bytes (
+        xml, athena::document::xml_kind::fragment).document);
+      answer_= xml;
+      insert_->setEnabled (true);
+      statusLabel->setText (tr ("Answer ready."));
+    }
+    catch (const std::exception& e) { statusLabel->setText (QString::fromUtf8 (e.what ())); }
+  }
+public:
+  AskAiDialog (const QString& bridge, const QString& home, QString selection,
+               QStringList images, std::function<void (std::string)> completed):
+    QTMCodexCompletionDialog (bridge, home, QApplication::activeWindow ()),
+    preview_ (this), selection_ (std::move (selection)), images_ (std::move (images)),
+    completed_ (std::move (completed)) {
+    setWindowTitle (tr ("Ask AI"));
+    resize (820, 820);
+    temporaryBufferCheck->hide ();
+    auto* layout= static_cast<QVBoxLayout*> (this->layout ());
+    prompt_= new QPlainTextEdit (this);
+    prompt_->setAccessibleName (tr ("Prompt"));
+    prompt_->setPlaceholderText (tr ("Prompt"));
+    prompt_->setMaximumHeight (160);
+    layout->insertWidget (1, prompt_);
+    auto* host= new QWidget (this);
+    host->setMinimumHeight (260);
+    auto* previewLayout= new QVBoxLayout (host);
+    previewLayout->setContentsMargins (0, 0, 0, 0);
+    layout->insertWidget (layout->count () - 1, host, 1);
+    preview_.ensureCreated (host);
+    disconnect (buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+    buttons->button (QDialogButtonBox::Ok)->setText (tr ("Ask"));
+    connect (buttons, &QDialogButtonBox::accepted, this, [this] { run (); });
+    insert_= buttons->addButton (tr ("Insert into document"), QDialogButtonBox::ActionRole);
+    insert_->setEnabled (false);
+    connect (insert_, &QPushButton::clicked, this, [this] {
+      auto done= std::move (completed_);
+      if (done) done (answer_);
+      accept ();
+    });
+    prompt_->setFocus ();
+  }
+  ~AskAiDialog () override {
+    if (process_) process_->kill ();
+    if (completed_) completed_ ({});
+  }
+};
+
 } // namespace
+
+void qtm_ask_ai (std::string bridge, std::string home, std::string selection,
+    std::vector<std::string> images, std::function<void (std::string)> completed) {
+  QMetaObject::invokeMethod (qApp,
+    [bridge= std::move (bridge), home= std::move (home), selection= std::move (selection),
+     images= std::move (images), completed= std::move (completed)] () mutable {
+      QStringList paths;
+      for (const auto& image: images) paths << QString::fromStdString (image);
+      auto* dialog= new AskAiDialog (QString::fromStdString (bridge), QString::fromStdString (home),
+        QString::fromStdString (selection), paths, std::move (completed));
+      dialog->setAttribute (Qt::WA_DeleteOnClose);
+      dialog->open ();
+    }, Qt::QueuedConnection);
+}
 
 void
 qtm_codex_initialize_models (string bridge, string home) {
@@ -409,30 +537,31 @@ qtm_codex_initialize_models (string bridge, string home) {
   loadModels (to_qstring (bridge), to_qstring (home), false);
 }
 
-array<string>
-qtm_codex_completion_options (const string& bridge, const string& home) {
+void
+qtm_codex_completion_options (const string& bridge, const string& home,
+  std::function<void (std::vector<std::string>)> completed) {
   QCoreApplication* app= QCoreApplication::instance ();
-  if (app == nullptr) return array<string> ();
+  if (app == nullptr) { completed ({}); return; }
   QString qBridge= to_qstring (bridge);
   QString qHome= to_qstring (home);
-  if (QThread::currentThread () == app->thread ())
-    return runCompletionOptionsDialog (qBridge, qHome);
-
-  struct Request {
-    QString bridge;
-    QString home;
-    array<string> result;
+  auto show= [qBridge, qHome, completed= std::move (completed)] {
+    loadModels (qBridge, qHome, false);
+    auto* dialog= new QTMCodexCompletionDialog (qBridge, qHome, QApplication::activeWindow ());
+    dialog->setAttribute (Qt::WA_DeleteOnClose);
+    QObject::connect (dialog, &QDialog::finished, dialog, [dialog, completed] (int result) {
+      std::vector<std::string> values;
+      if (result == QDialog::Accepted) {
+        dialog->saveChoices ();
+        const auto options= dialog->options ();
+        for (int i=0; i<N(options); ++i)
+          values.emplace_back (options[i].data (), N(options[i]));
+      }
+      completed (std::move (values));
+    });
+    dialog->open ();
   };
-  auto request= std::make_shared<Request> (Request {qBridge, qHome, {}});
-  bool invoked= QMetaObject::invokeMethod (
-    app,
-    [request] {
-      request->result=
-        runCompletionOptionsDialog (request->bridge, request->home);
-    },
-    Qt::BlockingQueuedConnection);
-  if (!invoked) return array<string> ();
-  return request->result;
+  if (QThread::currentThread () == app->thread ()) show ();
+  else QMetaObject::invokeMethod (app, std::move (show), Qt::QueuedConnection);
 }
 
 void
@@ -464,7 +593,8 @@ qtm_codex_run_completion_async (
                 completion] () mutable {
     startCompletionProcess (
       qBridge, qHome, qInput, qOutput, qModel, qEffort,
-      qServiceTier, qWebSearch, qImagePaths, completion);
+      qServiceTier, qWebSearch, qImagePaths,
+      [completion] (bool, QString) { (*completion) (); });
   };
   if (QThread::currentThread () == app->thread ()) {
     launch ();
@@ -477,8 +607,13 @@ qtm_codex_run_completion_async (
 #include "tm_ostream.hpp"
 
 void qtm_codex_initialize_models (string, string) {}
-array<string> qtm_codex_completion_options (const string&, const string&) {
-  return {};
+void qtm_ask_ai (std::string, std::string, std::string,
+  std::vector<std::string>, std::function<void (std::string)> completed) {
+  completed ({});
+}
+void qtm_codex_completion_options (const string&, const string&,
+  std::function<void (std::vector<std::string>)> completed) {
+  completed ({});
 }
 void qtm_codex_run_completion_async (
     string, string, string, string, string, string, string, string,

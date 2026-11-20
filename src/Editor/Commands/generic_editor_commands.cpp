@@ -1266,7 +1266,7 @@ generic_focus_set_hidden_child (tree t, int i, string value,
   const string type= scoped_child_type (t, i, query);
   if (!generic_inputter_active (t[i], type)) return false;
   tree encoded= scheme_tree_to_tree (generic_inputter_encode (value, type));
-  (void) tree_set (t, i, encoded);
+  (void) tree_assign (t[i], encoded);
   return true;
 }
 

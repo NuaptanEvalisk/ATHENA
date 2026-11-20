@@ -11,6 +11,8 @@
 #include "UI/Qt/Commands/QTMCommandRegistry.hpp"
 #include "UI/Qt/Commands/QTMCommandRegistryInternal.hpp"
 #include "native_interfaces.hpp"
+#include "UI/Qt/Shell/QTMMainTabWindow.hpp"
+#include <DockWidget.h>
 
 #include <QColor>
 #include <QColorDialog>
@@ -19,6 +21,13 @@
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QSet>
+#include <QFormLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QTimer>
+#include <QVBoxLayout>
+#include <map>
 
 using namespace qtm_command_registry_detail;
 
@@ -74,6 +83,97 @@ state_if (const QTMCommandContext& context, bool available) {
   state.available= true;
   state.enabled= !editor.read_only ();
   return state;
+}
+
+class ImageProperties final: public QWidget {
+  QTMCommandContext context_;
+  QFormLayout* form_;
+  QLabel* status_;
+  QPushButton* remove_;
+  QString identity_;
+  std::map<int, QLineEdit*> fields_;
+
+  void refresh () {
+    auto* proxy= editor_proxy_for_context (context_);
+    const auto state= proxy ? proxy->focus_toolbar_state () : actor_focus_toolbar_snapshot {};
+    const bool image= state.valid () && !state.image_identity.empty ();
+    const bool writable= image && !proxy->editor_command_state ().read_only ();
+    status_->setText (image ? state.embedded_image_context ? tr ("Embedded image") :
+                          tr ("Linked image") : tr ("No image selected"));
+    remove_->setEnabled (writable && state.linked_image_context);
+    const QString identity= qstring (state.image_identity);
+    bool rebuild= identity != identity_ || state.hidden_fields.size () != fields_.size ();
+    for (const auto& field: state.hidden_fields)
+      rebuild= rebuild || fields_.find (field.index) == fields_.end ();
+    if (rebuild) {
+      while (form_->rowCount ()) form_->removeRow (0);
+      fields_.clear ();
+      identity_= identity;
+      for (const auto& field: state.hidden_fields) {
+        if (!image) break;
+        auto* input= new QLineEdit (qstring (field.value), this);
+        input->setPlaceholderText (field.index == 1 || field.index == 2 ? tr ("Automatic") : QString ());
+        fields_.emplace (field.index, input);
+        const QStringList labels {tr ("Source"), tr ("Width"), tr ("Height"),
+                                  tr ("Horizontal offset"), tr ("Vertical offset")};
+        form_->addRow (labels.value (field.index, qstring (field.name)) + ":", input);
+        connect (input, &QLineEdit::editingFinished, this,
+          [this, input, index= field.index, identity] {
+            if (!input->isModified ()) return;
+            const QJsonObject action {{"op", "focus-hidden-field"},
+              {"index", index}, {"value", input->text ()}, {"image-identity", identity}};
+            if (submit_inline_editor_action (context_, action, 0, ACTOR_EDITOR_COMMAND_STATE_READ_ONLY))
+              input->setModified (false);
+          });
+      }
+    }
+    for (const auto& field: state.hidden_fields) {
+      const auto found= fields_.find (field.index);
+      if (found == fields_.end ()) continue;
+      auto* input= found->second;
+      input->setEnabled (writable);
+      if (!input->hasFocus () && !input->isModified ())
+        input->setText (qstring (field.value));
+    }
+  }
+public:
+  explicit ImageProperties (QTMCommandContext context): context_ (std::move (context)) {
+    auto* layout= new QVBoxLayout (this);
+    status_= new QLabel (this);
+    layout->addWidget (status_);
+    auto* content= new QWidget (this);
+    form_= new QFormLayout (content);
+    form_->setFieldGrowthPolicy (QFormLayout::AllNonFixedFieldsGrow);
+    layout->addWidget (content);
+    remove_= new QPushButton (tr ("Remove background"), this);
+    layout->addWidget (remove_);
+    layout->addStretch ();
+    connect (remove_, &QPushButton::clicked, this, [this] {
+      submit_inline_editor_action (context_, QJsonObject {
+        {"op", "focus-embedded-image"}, {"kind", "remove-background"},
+        {"image-identity", identity_}}, 0, ACTOR_EDITOR_COMMAND_STATE_READ_ONLY);
+    });
+    auto* timer= new QTimer (this);
+    connect (timer, &QTimer::timeout, this, [this] { if (isVisible ()) refresh (); });
+    timer->start (200);
+    refresh ();
+  }
+};
+
+bool show_image_properties (const QTMCommandContext& context) {
+  auto* window= QTMMainTabWindow::topTabWindow ();
+  if (!window || !window->dockManager ()) return false;
+  static QPointer<ads::CDockWidget> dock;
+  if (dock) delete dock.data ();
+  dock= new ads::CDockWidget (QObject::tr ("Image properties"));
+  dock->setObjectName ("athena-image-properties");
+  dock->setFeature (ads::CDockWidget::DockWidgetDeleteOnClose, true);
+  auto* scroll= new QScrollArea;
+  scroll->setWidgetResizable (true);
+  scroll->setWidget (new ImageProperties (context));
+  dock->setWidget (scroll);
+  window->showAdsDockWidget (dock, ads::RightDockWidgetArea);
+  return true;
 }
 
 } // namespace
@@ -331,7 +431,8 @@ QTMCommandRegistry::registerFocusSpecialCommands () {
       if (proxy == nullptr) return out;
       actor_focus_toolbar_snapshot focus= proxy->focus_toolbar_state ();
       actor_editor_command_snapshot editor= proxy->editor_command_state ();
-      if (!focus.valid () || !editor.valid ()) return out;
+      if (!focus.valid () || !editor.valid () ||
+          focus.embedded_image_context || focus.linked_image_context) return out;
       for (const auto& field: focus.hidden_fields) {
         QString name= qstring (field.name);
         if (name.isEmpty ()) name= qstring (field.type);
@@ -390,7 +491,8 @@ QTMCommandRegistry::registerFocusSpecialCommands () {
       if (proxy == nullptr) return QTMCommandState {};
       actor_focus_toolbar_snapshot focus= proxy->focus_toolbar_state ();
       return state_if (
-        context, focus.valid () && !focus.hidden_fields.empty ());
+        context, focus.valid () && !focus.hidden_fields.empty () &&
+                 !focus.embedded_image_context && !focus.linked_image_context);
     });
 
   registerProvider (
@@ -500,6 +602,8 @@ QTMCommandRegistry::registerFocusSpecialCommands () {
         item.state.enabled= enabled;
         out.append (std::move (item));
       };
+      if (focus.embedded_image_context || focus.linked_image_context)
+        append (QStringLiteral ("properties"), QObject::tr ("Image properties..."));
       if (focus.embedded_image_context) {
         append (QStringLiteral ("save-as"), QObject::tr ("Save image as..."));
         append (QStringLiteral ("link-as"), QObject::tr ("Link image as..."));
@@ -525,6 +629,7 @@ QTMCommandRegistry::registerFocusSpecialCommands () {
     [] (const QString& key, const QTMCommandContext& context) {
       actor_focus_toolbar_snapshot focus;
       if (!writable_focus (context, &focus)) return false;
+      if (key == QStringLiteral ("properties")) return show_image_properties (context);
       static const QSet<QString> pathActions {
         QStringLiteral ("save-as"), QStringLiteral ("link-as"),
         QStringLiteral ("link-copies-as")

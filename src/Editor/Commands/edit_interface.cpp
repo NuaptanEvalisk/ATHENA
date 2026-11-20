@@ -11,6 +11,7 @@
 
 #include "Editor/Commands/link_markup.hpp"
 #include "Editor/Commands/edit_interface.hpp"
+#include "node_metadata.hpp"
 #include "Editor/Commands/native_input_events.hpp"
 #include "Editor/Commands/tree_commands.hpp"
 #include "QTMNativeDialogs.hpp"
@@ -1268,6 +1269,11 @@ editor_rep::focus_toolbar_state_snapshot () {
 
   snapshot.embedded_image_context= generic_embedded_image_context (t);
   snapshot.linked_image_context= generic_linked_image_context (t);
+  if (snapshot.embedded_image_context || snapshot.linked_image_context) {
+    const string address= as_string (focus);
+    snapshot.image_identity= std::string (address.data (), N(address)) + ":" +
+      athena::node::id (t);
+  }
   if (snapshot.embedded_image_context) {
     const auto proposal= generic_embedded_propose (t, 1);
     if (proposal) {

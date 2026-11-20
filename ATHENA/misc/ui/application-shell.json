@@ -492,6 +492,15 @@
       "editor_action": {"op":"business","id":"editor-clear-undo-history"}
     },
     {
+      "id": "editor.ask-ai",
+      "label": "Ask AI...",
+      "category": "Edit",
+      "icon": "system-run",
+      "help": "Ask about the selection and preview the answer before inserting it",
+      "requires": ["selection"],
+      "editor_action": {"op":"invoke-native-command","name":"ask-ai"}
+    },
+    {
       "id": "editor.ai-completion",
       "label": "AI completion",
       "category": "Edit",
@@ -1516,13 +1525,7 @@
             { "provider": "editor-focus-effect-pen" }
           ]
         },
-        {
-          "submenu": "focus-image",
-          "label": "Image",
-          "items": [
-            { "provider": "editor-focus-embedded-image" }
-          ]
-        },
+        { "provider": "editor-focus-embedded-image" },
         {
           "submenu": "focus-variant",
           "label": "Structured variant",
@@ -1934,6 +1937,7 @@
     {
       "id": "editor-context",
       "items": [
+        { "command": "editor.ask-ai", "requires": ["selection"] },
         { "provider": "popup-presentation" },
         { "separator": true },
         { "provider": "popup-artifact" },
@@ -1949,6 +1953,7 @@
     {
       "id": "editor-context-alternative",
       "items": [
+        { "command": "editor.ask-ai", "requires": ["selection"] },
         { "provider": "popup-artifact" },
         { "provider": "popup-reject-artifact" },
         { "separator": true },

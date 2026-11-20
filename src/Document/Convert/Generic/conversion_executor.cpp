@@ -9,6 +9,7 @@
 #include "convert.hpp"
 #include "Document/Convert/Xml/html_import.hpp"
 #include "Document/Convert/Xml/html_export.hpp"
+#include "Document/Convert/Xml/math_source_normalization.hpp"
 #include "Document/Convert/Verbatim/verbatim.hpp"
 #include "new_style.hpp"
 #include "file.hpp"
@@ -264,7 +265,8 @@ static conversion_payload execute_step (const conversion_payload& input,
   if (action == "import-latex-document") return latex_native_document_to_texmacs (
     std::get<string> (input), option ("latex->texmacs:fallback-on-pictures", "off") == "on");
   if (action == "import-latex-class") return latex_class_document_to_tree (std::get<string> (input));
-  if (action == "import-latex-tree") return latex_to_tree (native (input));
+  if (action == "import-latex-tree")
+    return athena::document::normalize_imported_math (latex_to_tree (native (input)));
   if (action == "import-mathml-xml") return mathml_xml_to_tree_v3 (std::get<string> (input));
   if (action == "import-mathml-stree") return mathml_to_tree_v3 (serialized (input));
   if (action == "import-markdown") return aofm_markdown_to_tree (std::get<string> (input));

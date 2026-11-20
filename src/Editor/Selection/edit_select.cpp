@@ -1577,7 +1577,8 @@ edit_select_rep::focus_try_search (path p, bool skip_flag, bool up_flag, path& r
   if (!(rp < p)) { result= rp; return true; }
   tree st= subtree (et, p);
   if (!skip_flag) { result= p; return true; }
-  if (is_compound (st) && p == path_up (tp) && last_item (tp) != 0) {
+  if (is_compound (st) && p == path_up (tp) &&
+      (last_item (tp) != 0 || is_func (st, IMAGE, 5))) {
     const auto entry= editor_rep::cursor_context_at (p * 0);
     if (!entry) return false;
     if (athena::contracts::editing_query {entry->contract_context ()}.no_fields_editable (L(st))) {

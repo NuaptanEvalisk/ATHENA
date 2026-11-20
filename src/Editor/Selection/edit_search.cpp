@@ -56,6 +56,7 @@ edit_replace_rep::inside (tree_label l) {
 path
 edit_replace_rep::search_upwards (tree_label l) {
   path p= path_up (tp, 2);
+  if (!(rp <= p)) return path ();
   while (!is_func (subtree (et, p), l)) {
     if (p == rp) return path ();
     p= path_up (p);
@@ -66,6 +67,7 @@ edit_replace_rep::search_upwards (tree_label l) {
 path
 edit_replace_rep::search_parent_upwards (tree_label l, int& last) {
   path p= path_up (tp);
+  if (!(rp < p)) { last= -1; return path (); }
   while (!is_func (subtree (et, path_up (p)), l)) {
     p= path_up (p);
     if (p == rp) {
@@ -94,7 +96,7 @@ edit_replace_rep::search_upwards_with (string var, string val) {
   path p= path_up (tp);
   while (true) {
     p= path_up (p);
-    if (p == rp) return path ();
+    if (!(rp < p)) return path ();
     tree st= subtree (et, p);
     if (is_func (st, WITH) && (st[0] == var) && (st[1] == val)) return p;
   }
@@ -116,7 +118,7 @@ edit_replace_rep::search_upwards_in_set (tree t) {
   path p= path_up (tp);
   while (true) {
     p= path_up (p);
-    if (p == rp) return path ();
+    if (!(rp < p)) return path ();
     tree st= subtree (et, p);
     for (i=0; i<n; i++) {
       if (is_atomic (t[i])) {

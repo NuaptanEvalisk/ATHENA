@@ -1458,6 +1458,7 @@
   <binding name="codex-ai-completion" native="native_codex_completion" returns="void" />
   <binding name="codex-ai-completion-new-buffer" native="native_codex_completion_new_buffer" returns="void" />
   <binding name="codex-ai-completion-custom" native="native_codex_completion_custom" returns="void" />
+  <binding name="ask-ai" native="native_ask_ai" returns="void" />
   <binding name="document-search-open" native="document_search_open" returns="void" dispatch="ui" />
   <binding name="document-replace-open" native="document_replace_open" returns="void" dispatch="ui" />
   <binding name="document-search-next" native="document_search_next" returns="void">

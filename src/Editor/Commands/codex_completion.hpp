@@ -4,5 +4,6 @@
 void native_codex_completion ();
 void native_codex_completion_new_buffer ();
 void native_codex_completion_custom ();
+void native_ask_ai ();
 
 #endif
