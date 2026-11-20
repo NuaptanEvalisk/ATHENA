@@ -51,12 +51,14 @@ class QTMProofTrack: public QObject {
   QPointF pointer_position_;
   bool pointer_inside_= false;
   bool handle_pressed_= false;
+  bool context_pressed_= false;
   QString hovered_, pressed_;
   std::map<QString, bool> next_;
   bool shown_= true, transclusions_= false;
   int hit (QPointF) const;
   int handleHit (QPointF) const;
   int dropHit (QPointF, const QTMProofEndpoint&) const;
+  bool contextMenu (QPointF, QPoint);
   bool eventFilter (QObject*, QEvent*) override;
 public:
   athena_actor_id actor= 0;

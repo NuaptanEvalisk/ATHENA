@@ -255,7 +255,8 @@ bool relink_source (tree scope, const std::string& proof_id,
   if (actual_previous != previous)
     throw std::invalid_argument ("ProofTrack: proof target changed during the drag");
   model::property_edit change;
-  change.set.emplace ("target", node::property (node::reference {target_id}));
+  if (target_id.empty ()) change.remove.push_back ("target");
+  else change.set.emplace ("target", node::property (node::reference {target_id}));
   const auto prepared= model::prepare_property_edit (scope, where, change);
   if (!prepared.ok ()) throw std::invalid_argument (prepared.diagnostics.front ().detail);
   if (!prepared.change) return false;

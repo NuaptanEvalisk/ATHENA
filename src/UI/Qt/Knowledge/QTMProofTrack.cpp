@@ -20,6 +20,8 @@
 #include <QMimeData>
 #include <QPointer>
 #include <QMouseEvent>
+#include <QContextMenuEvent>
+#include <QMenu>
 #include <QPainter>
 #include <QMessageBox>
 #include <QThreadPool>
@@ -377,7 +379,41 @@ int QTMProofTrack::dropHit (QPointF p, const QTMProofEndpoint& source) const {
   return best;
 }
 
+bool QTMProofTrack::contextMenu (QPointF position, QPoint global) {
+    const int index= hit (position);
+    if (index < 0) return false;
+    const Track track= tracks_[index];
+    auto* menu= new QMenu (surface_);
+    menu->setAttribute (Qt::WA_DeleteOnClose);
+    auto navigateTo= [this] (const QTMProofEndpoint& endpoint) {
+      if (endpoint.member >= 0 && navigate) navigate (endpoint);
+      else athena_node_reference_open (string (("tmfs://wikilink/" + endpoint.id).toUtf8 ().constData ()));
+    };
+    menu->addAction (tr ("Go to provable"), this, [navigateTo, track] { navigateTo (track.first); });
+    menu->addAction (tr ("Go to proof"), this, [navigateTo, track] { navigateTo (track.second); });
+    menu->addSeparator ();
+    auto* remove= menu->addAction (tr ("Delete ProofTrack connection"), this, [this, track] {
+      const auto& proof= track.second;
+      const auto bytes= nlohmann::json {{"op", "prooftrack-link"},
+        {"proof", proof.id.toStdString ()}, {"target", ""},
+        {"previous", track.first.id.toStdString ()}}.dump ();
+      if (proof.transclusion || !proof.actor)
+        relink_transcluded_proof (surface_, proof, bytes, QString ());
+      else if (!submit_prooftrack_link (proof.actor, proof.view, bytes))
+        prooftrack_error (surface_, tr ("Proof source is busy or closed; retry the operation"));
+    });
+    remove->setEnabled (track.second.writable || !track.second.actor);
+    menu->popup (global);
+    return true;
+}
+
 bool QTMProofTrack::eventFilter (QObject*, QEvent* event) {
+  if (shown_ && event->type () == QEvent::ContextMenu) {
+    auto* context= static_cast<QContextMenuEvent*> (event);
+    if (context->reason () == QContextMenuEvent::Mouse)
+      return hit (context->pos ()) >= 0;
+    return contextMenu (context->pos (), context->globalPos ());
+  }
   if (event->type () == QEvent::DragLeave) {
     incoming_.reset (); drag_scroll_.stop ();
     drop_= -1; surface_->update (); return false;
@@ -437,6 +473,16 @@ int QTMProofTrack::hit (QPointF p) const {
 
 bool QTMProofTrack::mouse (QMouseEvent* event) {
   if (!shown_) return false;
+  if (event->button () == Qt::RightButton) {
+    if (event->type () == QEvent::MouseButtonPress) {
+      context_pressed_= contextMenu (event->position (), event->globalPosition ().toPoint ());
+      if (context_pressed_) return true;
+    }
+    else if (event->type () == QEvent::MouseButtonRelease && context_pressed_) {
+      context_pressed_= false;
+      return true;
+    }
+  }
   pointer_position_= event->position ();
   pointer_inside_= true;
   if (handle_pressed_ && event->type () == QEvent::MouseMove) {
