@@ -14,7 +14,6 @@
 #include "Editor/Commands/application_preferences.hpp"
 #include "App/Window/interactive_commands.hpp"
 #include "Editor/Commands/document_print.hpp"
-#include "global_transformation_frontend.hpp"
 #include "recent_files.hpp"
 #include "application_lifecycle.hpp"
 #include "vault_frontend.hpp"
@@ -663,17 +662,6 @@ QTMCommandRegistry::registerApplicationCommands () {
     [] (const QTMCommandContext&) {
       qtm_configure_font_for_vault ();
       return true;
-    });
-  registerBehavior (
-    "workspace.global-transformation", QTMCommandScope::Workspace,
-    [] (const QTMCommandContext&) {
-      try {
-        run_global_transformation ();
-        return true;
-      }
-      catch (...) {
-        return false;
-      }
     });
   registerBehavior (
     "workspace.vault-maintenance", QTMCommandScope::Workspace,

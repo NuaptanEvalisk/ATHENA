@@ -234,9 +234,8 @@ its handles and proposals; unknown/expired results return `NOT_FOUND`.
 
 The queue admits up to eight waiting proposals, with a shared 64 MiB payload
 budget including the current review. Headless instances return `UNAVAILABLE`;
-full queues return `BUSY`. Normal AUDMAP authorization still applies. The
-Global transformation menu displays pending work and the submission instructions;
-it no longer selects or executes `.scm` files.
+full queues return `BUSY`. Normal AUDMAP authorization still applies.
+Submitting a proposal automatically schedules interactive review.
 
 Namespaces expose `get`, full-definition `set`, `rename`, `delete`, `members`,
 `relations`, `set_relation`, `remove_relation`, `template_fields`, `create_file`,

@@ -167,18 +167,3 @@ operation_result global_transformation_status (
   return {"OK", found->second.result};
 }
 } // namespace athena::interop
-
-void run_global_transformation () {
-  if (qt_defer_to_main_thread (run_global_transformation)) return;
-  if (reviewing) return;
-  bool available;
-  {
-    std::lock_guard<std::mutex> lock (proposals_mutex);
-    available= !proposals.empty ();
-  }
-  if (available) review_next ();
-  else QMessageBox::information (qApp->activeWindow (), "Global transformation",
-    "No transformation is awaiting review. External tools can submit a Vault "
-    "transformation through AUDMAP. Proposed changes are reviewed here before "
-    "they are applied, with backups retained in the Vault.");
-}

@@ -179,7 +179,6 @@
   <binding name="notify-vault-explorer-track" native="application_notify_explorer_track" returns="void"><arg type="string" /><arg type="string" /></binding>
   <binding name="ext-render-exercises-smaller?" native="application_exercises_smaller" returns="string" />
   <binding name="ext-number-solutions?" native="application_number_solutions" returns="string" />
-  <binding name="run-global-transformation" native="run_global_transformation" returns="void" dispatch="ui" />
   <binding name="init-page-rendering" native="view_init_page_rendering" returns="void"><arg type="string" /></binding>
   <binding name="toggle-panorama-mode" native="view_toggle_panorama" returns="void" />
   <binding name="toggle-slideshow-mode" native="view_toggle_slideshow" returns="void" />

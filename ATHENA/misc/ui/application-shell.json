@@ -377,13 +377,6 @@
       "help": "Manage caches and build resumable Vault shaping caches"
     },
     {
-      "id": "workspace.global-transformation",
-      "label": "Run global transformation",
-      "category": "Workspace",
-      "icon": "system-run",
-      "help": "Run a transformation across the active vault"
-    },
-    {
       "id": "workspace.vault-maintenance",
       "label": "Vault Maintenance",
       "category": "Workspace",
@@ -1890,7 +1883,6 @@
         { "command": "workspace.pane-to-window" },
         { "command": "workspace.return-pane" },
         { "command": "workspace.configure-vault-font" },
-        { "command": "workspace.global-transformation" },
         { "separator": true },
         { "command": "workspace.vault-explorer" },
         { "command": "workspace.namespace-explorer" },
