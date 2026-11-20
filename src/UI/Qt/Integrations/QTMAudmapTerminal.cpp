@@ -8,10 +8,14 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 #include "UI/Qt/Integrations/QTMAudmapTerminal.hpp"
+#include "boot.hpp"
+#include "UI/Qt/Toolkit/qt_utilities.hpp"
 #include <qtermwidget.h>
 #include <QApplication>
 #include <QFileInfo>
 #include <QFontDatabase>
+#include <QFontDialog>
+#include <QComboBox>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
@@ -35,6 +39,30 @@ QTMAudmapTerminal::QTMAudmapTerminal (QString executable, QString endpoint,
   status_->setTextFormat (Qt::PlainText);
   status_->setWordWrap (true);
   toolbar->addWidget (status_, 1);
+  auto* themes= new QComboBox (this);
+  themes->setToolTip ("Terminal color scheme");
+  themes->setAccessibleName (themes->toolTip ());
+  themes->addItems (QTermWidget::availableColorSchemes ());
+  themes->setCurrentText (to_qstring (get_preference ("audmap terminal theme", "Linux")));
+  connect (themes, &QComboBox::currentTextChanged, this, [this] (const QString& theme) {
+    set_preference ("audmap terminal theme", from_qstring (theme));
+    if (terminal_) terminal_->setColorScheme (theme);
+  });
+  toolbar->addWidget (themes);
+  auto* font= new QToolButton (this);
+  font->setIcon (QIcon::fromTheme ("preferences-desktop-font"));
+  font->setToolTip ("Terminal font");
+  font->setAccessibleName (font->toolTip ());
+  connect (font, &QToolButton::clicked, this, [this] {
+    if (!terminal_) return;
+    bool accepted= false;
+    const QFont chosen= QFontDialog::getFont (&accepted, terminal_->getTerminalFont (),
+      this, "Terminal font", QFontDialog::MonospacedFonts);
+    if (!accepted) return;
+    set_preference ("audmap terminal font", from_qstring (chosen.toString ()));
+    terminal_->setTerminalFont (chosen);
+  });
+  toolbar->addWidget (font);
   restart_= new QToolButton (this);
   restart_->setObjectName ("audmap-repl-restart");
   restart_->setIcon (QIcon::fromTheme ("view-refresh"));
@@ -66,7 +94,11 @@ void QTMAudmapTerminal::start () {
   auto* terminal= new QTermWidget (0, this);
   terminal_= terminal;
   terminal->setObjectName ("audmap-repl-pty");
-  terminal->setTerminalFont (QFontDatabase::systemFont (QFontDatabase::FixedFont));
+  QFont font= QFontDatabase::systemFont (QFontDatabase::FixedFont);
+  const QString savedFont= to_qstring (get_preference ("audmap terminal font", ""));
+  if (!savedFont.isEmpty ()) font.fromString (savedFont);
+  terminal->setTerminalFont (font);
+  terminal->setColorScheme (to_qstring (get_preference ("audmap terminal theme", "Linux")));
   terminal->setHistorySize (5000);
   terminal->setScrollBarPosition (QTermWidget::ScrollBarRight);
   terminal->setFlowControlEnabled (false);

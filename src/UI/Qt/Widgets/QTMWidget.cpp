@@ -239,6 +239,26 @@ QTMWidget::QTMWidget (QWidget* _parent, qt_widget _tmwid)
   setAttribute (Qt::WA_InputMethodEnabled);
   setInputMethodHints (Qt::ImhMultiLine);
   surface ()->setMouseTracking (true);
+  for (auto* bar: {verticalScrollBar (), horizontalScrollBar ()}) {
+    bar->setContextMenuPolicy (Qt::CustomContextMenu);
+    connect (bar, &QWidget::customContextMenuRequested, this, [this, bar] (QPoint at) {
+      QMenu* menu= bar->createStandardContextMenu (at);
+      if (!menu) return;
+      menu->setAttribute (Qt::WA_DeleteOnClose);
+      menu->setCursor (Qt::ArrowCursor);
+      auto* actor= dynamic_cast<qt_actor_widget_rep*> (tm_widget ());
+      if (actor && actor->document_menu_state ().page_rendering == "automatic") {
+        const QString up= QCoreApplication::translate ("QScrollBar", "Page up");
+        const QString down= QCoreApplication::translate ("QScrollBar", "Page down");
+        for (auto* action: menu->actions ())
+          if (action->text () == up || action->text () == down) {
+            menu->removeAction (action);
+            delete action;
+          }
+      }
+      menu->popup (bar->mapToGlobal (at));
+    });
+  }
   proofTrack= std::make_unique<QTMProofTrack> (surface ());
   if (auto* proxy= dynamic_cast<qt_actor_widget_rep*> (tm_widget ())) {
     proofTrack->actor= proxy->actor_id ();

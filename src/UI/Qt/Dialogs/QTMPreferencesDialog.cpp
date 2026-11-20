@@ -85,6 +85,7 @@
 #endif
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSaveFile>
 #include <QSet>
 #include <QSignalBlocker>
 #include <QShortcut>
@@ -388,18 +389,11 @@ static void
 button_set_color (QPushButton* button, const QString& value) {
   QString shown= value.isEmpty ()? QString ("default"): value;
   button->setText (shown);
-  if (value.isEmpty () || value == "none" || value == "default") {
-    button->setStyleSheet ("");
-    return;
-  }
   QColor c (value);
-  if (!c.isValid ()) {
-    button->setStyleSheet ("");
-    return;
-  }
-  button->setStyleSheet (
-    QString ("QPushButton { background: %1; color: %2; }")
-      .arg (c.name (), c.lightness () < 128? "white": "black"));
+  QPixmap swatch (32, 20);
+  swatch.fill (c.isValid () ? c : Qt::transparent);
+  button->setIcon (QIcon (swatch));
+  button->setIconSize (swatch.size ());
 }
 
 static QIcon
@@ -618,6 +612,7 @@ add_color_button (QFormLayout* form, const char* key) {
   if (definition.control != "color" && !optional)
     qFatal ("Preference %s is not declared as a color control", key);
   QPushButton* button= new QPushButton;
+  button->setProperty ("colorPreference", key);
   button_set_color (button, pref (key, optional? "none": ""));
   QObject::connect (button, &QPushButton::clicked, [button, key, optional] () {
     QString old= pref (key, optional? "none": "");
@@ -699,8 +694,7 @@ warn_enunciation_presets (const QString& message) {
 }
 
 static std::vector<EnunciationPreset>
-load_enunciation_presets () {
-  const url source= enunciation_presets_url ();
+load_enunciation_presets (url source) {
   string text;
   if (!exists (source) || load_string (source, text, false)) {
     warn_enunciation_presets (
@@ -788,11 +782,21 @@ load_enunciation_presets () {
   return result;
 }
 
-static const std::vector<EnunciationPreset>&
+static url
+custom_enunciation_presets_url () {
+  return url ("$ATHENA_HOME_PATH/system/enunciation-presets.json");
+}
+
+static std::vector<EnunciationPreset>
 enunciation_presets () {
   static const std::vector<EnunciationPreset> presets=
-    load_enunciation_presets ();
-  return presets;
+    load_enunciation_presets (enunciation_presets_url ());
+  auto result= presets;
+  if (exists (custom_enunciation_presets_url ())) {
+    auto custom= load_enunciation_presets (custom_enunciation_presets_url ());
+    result.insert (result.end (), custom.begin (), custom.end ());
+  }
+  return result;
 }
 
 static QStringList
@@ -1456,8 +1460,51 @@ QTMPreferencesDialog::buildRenderingPage () {
                               presetCombo->itemText (index));
   });
   QPushButton* apply= new QPushButton ("Apply");
-  QObject::connect (apply, &QPushButton::clicked, [presetCombo] () {
+  QObject::connect (apply, &QPushButton::clicked, colors, [presetCombo, colors] () {
     apply_enunciation_preset (presetCombo->currentText ());
+    for (auto* button: colors->findChildren<QPushButton*> ()) {
+      const QByteArray key= button->property ("colorPreference").toByteArray ();
+      if (!key.isEmpty ()) button_set_color (button, pref (key.constData ()));
+    }
+  });
+  auto* save= new QPushButton ("Save as...", colors);
+  QObject::connect (save, &QPushButton::clicked, colors, [colors, presetCombo] {
+    bool accepted= false;
+    const QString name= QInputDialog::getText (colors, "Save color scheme",
+      "Name:", QLineEdit::Normal, QString (), &accepted).trimmed ();
+    if (!accepted || name.isEmpty ()) return;
+    for (const auto& builtin: load_enunciation_presets (enunciation_presets_url ()))
+      if (builtin.name == name) {
+        QMessageBox::warning (colors, "Save color scheme", "Choose a name different from a built-in preset.");
+        return;
+      }
+    QJsonArray saved;
+    const url location= custom_enunciation_presets_url ();
+    if (exists (location))
+      for (const auto& item: load_enunciation_presets (location)) {
+        if (item.name == name) {
+          if (QMessageBox::question (colors, "Save color scheme", "Replace the existing custom scheme?") != QMessageBox::Yes)
+            return;
+          continue;
+        }
+        QJsonObject values;
+        for (const auto& [key, value]: item.preferences) values.insert (key, value);
+        saved.append (QJsonObject {{"name", item.name}, {"preferences", values}});
+      }
+    QJsonObject values;
+    for (auto* button: colors->findChildren<QPushButton*> ()) {
+      const QByteArray key= button->property ("colorPreference").toByteArray ();
+      if (!key.isEmpty ()) values.insert (QString::fromUtf8 (key), pref (key.constData ()));
+    }
+    saved.append (QJsonObject {{"name", name}, {"preferences", values}});
+    QSaveFile file (to_qstring_pref (concretize (location)));
+    const QByteArray bytes= QJsonDocument (QJsonObject {{"version", 1}, {"presets", saved}}).toJson ();
+    if (!file.open (QIODevice::WriteOnly) || file.write (bytes) != bytes.size () || !file.commit ()) {
+      QMessageBox::warning (colors, "Save color scheme", file.errorString ());
+      return;
+    }
+    if (presetCombo->findText (name) < 0) presetCombo->addItem (name);
+    presetCombo->setCurrentText (name);
   });
   QWidget* presetRow= new QWidget;
   mark_preference_control (presetRow, "enunciation color preset");
@@ -1465,6 +1512,7 @@ QTMPreferencesDialog::buildRenderingPage () {
   presetLayout->setContentsMargins (0, 0, 0, 0);
   presetLayout->addWidget (presetCombo, 1);
   presetLayout->addWidget (apply);
+  presetLayout->addWidget (save);
   preset->addRow (label ("Preset:"), presetRow);
 
   QFormLayout* en= add_section (colors, "Enunciations");

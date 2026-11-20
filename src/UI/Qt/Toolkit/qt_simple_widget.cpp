@@ -415,8 +415,8 @@ qt_simple_widget_rep::send (slot s, blackbox val) {
         shape= Qt::SizeFDiagCursor;
       else if (contents.x1 == "XC_bottom_left_corner")
         shape= Qt::SizeBDiagCursor;
-      if (canvas () != nullptr && canvas ()->cursor ().shape () != shape)
-        canvas ()->setCursor (QCursor (shape));
+      if (canvas () != nullptr && canvas ()->surface ()->cursor ().shape () != shape)
+        canvas ()->surface ()->setCursor (QCursor (shape));
     }
       break;
 

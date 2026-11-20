@@ -33,6 +33,8 @@
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QStyle>
+#include <QStyledItemDelegate>
+#include <QTextLayout>
 #include <QTableWidget>
 #include <QTabWidget>
 #include <QToolButton>
@@ -42,6 +44,39 @@
 #include <set>
 
 namespace {
+class PermissionDelegate final: public QStyledItemDelegate {
+  QTreeWidget* view_;
+public:
+  explicit PermissionDelegate (QTreeWidget* view):
+    QStyledItemDelegate (view), view_ (view) {}
+  QSize sizeHint (const QStyleOptionViewItem& option,
+                  const QModelIndex& index) const override {
+    QStyleOptionViewItem wrapped= option;
+    initStyleOption (&wrapped, index);
+    wrapped.rect.setWidth (view_->columnWidth (index.column ()));
+    const int margin= view_->style ()->pixelMetric (QStyle::PM_FocusFrameHMargin,
+                                                   &wrapped, view_) + 1;
+    const QRect textRect= view_->style ()->subElementRect (
+      QStyle::SE_ItemViewItemText, &wrapped, view_);
+    QTextLayout text (wrapped.text, wrapped.font);
+    QTextOption textOption;
+    textOption.setWrapMode (QTextOption::WrapAtWordBoundaryOrAnywhere);
+    text.setTextOption (textOption);
+    qreal height= 0;
+    text.beginLayout ();
+    while (true) {
+      auto line= text.createLine ();
+      if (!line.isValid ()) break;
+      line.setLineWidth (qMax (1, textRect.width () - 2 * margin));
+      height += line.height ();
+    }
+    text.endLayout ();
+    QSize result= QStyledItemDelegate::sizeHint (wrapped, index);
+    result.setHeight (qMax (result.height (), qCeil (height) + 2));
+    return result;
+  }
+};
+
 QString qs (const std::string& text) { return QString::fromUtf8 (text.data (), text.size ()); }
 QString menu_text (const std::string& text) { return qs (text).replace ('&', "&&"); }
 void execute (QWidget* parent, const std::function<void ()>& action) {
@@ -341,6 +376,7 @@ public:
     jailRules->setWordWrap (true);
     jailRules->setTextElideMode (Qt::ElideNone);
     jailRules->setUniformRowHeights (false);
+    jailRules->setItemDelegate (new PermissionDelegate (jailRules));
     connect (jailRules->header (), &QHeaderView::sectionResized,
              jailRules, [this] { jailRules->doItemsLayout (); });
     jailRules->header ()->setSectionResizeMode (0, QHeaderView::Stretch);
