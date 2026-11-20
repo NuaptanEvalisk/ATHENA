@@ -5,6 +5,7 @@
 int tools_count_characters (tree document);
 int tools_count_words (tree document);
 int tools_count_lines (tree document);
+void tools_show_statistics ();
 tree tools_selection_or_document ();
 void tools_show_character_count ();
 void tools_show_word_count ();

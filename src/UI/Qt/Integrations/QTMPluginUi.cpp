@@ -338,6 +338,11 @@ public:
     trust->addItems ({"No confirmation", "Confirm operations", "Confirm every request"}); form->addRow ("Confirmation", trust);
     jailRules= new QTreeWidget; jailRules->setObjectName ("plugin-jail-permissions");
     jailRules->setHeaderLabels ({"System permission", "Request"});
+    jailRules->setWordWrap (true);
+    jailRules->setTextElideMode (Qt::ElideNone);
+    jailRules->setUniformRowHeights (false);
+    connect (jailRules->header (), &QHeaderView::sectionResized,
+             jailRules, [this] { jailRules->doItemsLayout (); });
     jailRules->header ()->setSectionResizeMode (0, QHeaderView::Stretch);
     jailRules->setRootIsDecorated (false); jailRules->setMaximumHeight (150);
     form->addRow ("System access", jailRules);

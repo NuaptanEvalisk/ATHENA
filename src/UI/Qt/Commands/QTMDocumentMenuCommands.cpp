@@ -197,14 +197,8 @@ QTMCommandRegistry::registerDocumentMenuCommands () {
         out, "aux/pictures", QObject::tr ("Pictures"),
         QObject::tr ("Refresh resources"), true);
       append_item (
-        out, "stats/characters", QObject::tr ("Characters"),
-        QObject::tr ("Statistics"), true);
-      append_item (
-        out, "stats/words", QObject::tr ("Words"),
-        QObject::tr ("Statistics"), true);
-      append_item (
-        out, "stats/lines", QObject::tr ("Lines"),
-        QObject::tr ("Statistics"), true);
+        out, "statistics", QObject::tr ("Statistics..."),
+        QString (), true);
 
       append_item (out, "font", QObject::tr ("Font..."), QString (), writable);
       append_item (
@@ -358,12 +352,8 @@ QTMCommandRegistry::registerDocumentMenuCommands () {
         return submit_business (context, "document-refresh-inclusions", false);
       if (key == QStringLiteral ("aux/pictures"))
         return submit_business (context, "document-refresh-pictures", false);
-      if (key == QStringLiteral ("stats/characters"))
-        return submit_business (context, "document-character-count", false);
-      if (key == QStringLiteral ("stats/words"))
-        return submit_business (context, "document-word-count", false);
-      if (key == QStringLiteral ("stats/lines"))
-        return submit_business (context, "document-line-count", false);
+      if (key == QStringLiteral ("statistics"))
+        return submit_business (context, "document-statistics", false);
       if (key == QStringLiteral ("font"))
         return submit_business (context, "open-document-font-selector");
       if (key == QStringLiteral ("paragraph"))

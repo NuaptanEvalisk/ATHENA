@@ -182,7 +182,10 @@ selection_menu_items (
     string name= scm_unquote (conversion_format_name (id)->label);
     QTMCommandDynamicItem item= enabled_dynamic_item (
       QStringLiteral ("format/") + to_qstring (id), to_qstring (name));
-    item.group= QObject::tr ("Formats");
+    if (kind == selection_menu_kind::copy ||
+        kind == selection_menu_kind::cut ||
+        kind == selection_menu_kind::paste)
+      item.group= QObject::tr ("Formats");
     item.state.enabled= state.enabled;
     out.append (std::move (item));
   }

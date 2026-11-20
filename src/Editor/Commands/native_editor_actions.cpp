@@ -225,9 +225,7 @@ valid_business_id (const QString& id) {
     "document-extract-style-package",
     "document-refresh-inclusions",
     "document-refresh-pictures",
-    "document-character-count",
-    "document-word-count",
-    "document-line-count",
+    "document-statistics",
     "open-document-paragraph-format",
     "open-document-page-format",
     "view-toggle-full-screen-edit",
@@ -394,12 +392,8 @@ execute_business_id (editor ed, const QString& id) {
     get_server ()->inclusions_gc ();
   else if (id == "document-refresh-pictures")
     tools_picture_gc ();
-  else if (id == "document-character-count")
-    tools_show_character_count ();
-  else if (id == "document-word-count")
-    tools_show_word_count ();
-  else if (id == "document-line-count")
-    tools_show_line_count ();
+  else if (id == "document-statistics")
+    tools_show_statistics ();
   else if (id == "open-document-paragraph-format")
     athena_dispatch_ui (paragraph_properties_pane_show);
   else if (id == "open-document-page-format")

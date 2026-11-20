@@ -72,6 +72,30 @@ void tools_show_line_count () {
     as_string (tools_count_lines (tools_selection_or_document ())), "Statistics");
 }
 
+void tools_show_statistics () {
+  editor ed= get_current_editor ();
+  auto summary= [] (tree document) {
+    const auto text= statistics_text (document);
+    if (!text) return string ("Text conversion unavailable");
+    int words= 0, lines= N(*text) ? 1 : 0;
+    bool in_word= false;
+    for (int i=0; i<N(*text); ++i) {
+      const char c= (*text)[i];
+      const bool space= c == ' ' || c == '\n' || c == '\t' || c == '\r';
+      if (!space && !in_word) ++words;
+      in_word= !space;
+      if (c == '\n') ++lines;
+    }
+    return string ("Characters: ") *
+      as_string (utf8_byte_to_character (*text, N(*text))) *
+      "\nWords: " * as_string (words) * "\nLines: " * as_string (lines);
+  };
+  string message= "Document\n" * summary (ed->the_buffer ());
+  if (ed->selection_active_any ())
+    message= message * "\n\nSelection\n" * summary (ed->selection_get ());
+  athena_native_info_dialog (message, "Document statistics");
+}
+
 void tools_toggle_show_keyboard () { set_show_kbd (!get_show_kbd ()); }
 
 void tools_clear_font_cache () {

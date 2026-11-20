@@ -213,6 +213,7 @@
   <binding name="show-character-count" native="tools_show_character_count" returns="void" />
   <binding name="show-word-count" native="tools_show_word_count" returns="void" />
   <binding name="show-line-count" native="tools_show_line_count" returns="void" />
+  <binding name="show-document-statistics" native="tools_show_statistics" returns="void" />
   <binding name="toggle-show-kbd" native="tools_toggle_show_keyboard" returns="void" />
   <binding name="clear-font-cache" native="tools_clear_font_cache" returns="void" />
   <binding name="scan-disk-for-fonts" native="tools_scan_fonts" returns="void" dispatch="ui" />
