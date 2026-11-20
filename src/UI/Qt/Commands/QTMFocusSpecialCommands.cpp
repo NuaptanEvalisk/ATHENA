@@ -144,6 +144,7 @@ public:
     auto* content= new QWidget (this);
     form_= new QFormLayout (content);
     form_->setFieldGrowthPolicy (QFormLayout::AllNonFixedFieldsGrow);
+    form_->setRowWrapPolicy (QFormLayout::WrapAllRows);
     layout->addWidget (content);
     remove_= new QPushButton (tr ("Remove background"), this);
     layout->addWidget (remove_);

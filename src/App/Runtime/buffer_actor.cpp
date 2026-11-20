@@ -1355,6 +1355,12 @@ buffer_actor::dispatch (actor_command_record& command) {
       // frame has selection_rects populated with the configured highlight.
       if (document.object ().value ("op") == QStringLiteral ("select-all"))
         editor->apply_changes ();
+      if (document.object ().contains ("image-identity")) {
+        // A dock owns keyboard focus here, so idle menu refresh cannot publish
+        // the new image fields. Complete the edit's snapshot on its owner.
+        editor->apply_changes ();
+        editor->publish_focus_toolbar_state ();
+      }
       editor->publish_editor_command_state ();
       command.argument[0]= 1;
     }
