@@ -56,6 +56,7 @@ public:
   using editor_rep::eb;
   using editor_rep::contract_state;
   using edit_typeset_rep::get_typesetter;
+  using edit_main_rep::layout_print_document;
   RadioactiveEditor (server_rep* server, buffer_document_state* buffer):
     editor_rep (server, buffer), edit_main_rep (server, buffer) {}
   void* derived_this () override { return this; }
@@ -193,6 +194,39 @@ bool has_link_target (box b, const AthenaArtifactRecord& record) {
 class EnunciationPresentationTest: public QObject {
   Q_OBJECT
 private slots:
+  void printLayoutPreservesCursorContext () {
+    auto* buffer= tm_new<buffer_document_state> (
+      nullptr, "tmfs://print-cursor-test", "", "UTF-8", false, 0);
+    swap_current_document_tree (&buffer->document);
+    set_document (buffer->document, buffer->root_path,
+                  tree (DOCUMENT, "Cursor survives PDF layout"));
+    auto* ed= tm_new<RadioactiveEditor> (test_server, buffer);
+    struct Cleanup {
+      ::editor owner;
+      buffer_document_state* buffer;
+      ~Cleanup () {
+        owner= ::editor ();
+        swap_current_document_tree (nullptr);
+        tm_delete (buffer);
+      }
+    } cleanup {::editor (ed), buffer};
+    ed->init_style ("generic");
+    ed->typeset_preamble ();
+    ExecutionContext context (nullptr, ed, &ed->contract_state,
+      &buffer->document, 0, 0, 0, EXECUTION_CAPABILITY_BUFFER);
+    ExecutionScope execution (context);
+    ed->go_to_end (buffer->root_path * path (0));
+    ed->typeset_forced ();
+    const auto before= ed->editor_rep::cursor_context_at (ed->the_path ());
+    QVERIFY (before);
+    const auto screen= ed->get_typesetter ()->execution_base;
+    bool conform= false;
+    box pages= ed->layout_print_document (conform);
+    QVERIFY (N (pages[0]) > 0);
+    QVERIFY (ed->get_typesetter ()->execution_base == screen);
+    QVERIFY (ed->editor_rep::cursor_context_at (ed->the_path ()));
+  }
+
   void sourceEntryNumberUsesStyleCounters () {
     tree document (DOCUMENT,
       compound ("style", tree (TUPLE, "generic")),

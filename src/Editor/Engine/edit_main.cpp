@@ -348,12 +348,11 @@ edit_main_rep::layout_print_document (bool& conform, int first_page) {
   if (conform && (medium != "paper")) conform= false;
     // FIXME: better command for conform printing
 
-  typeset_preamble ();
-    // FIXME: when printing several files via aux buffers,
-    // it seems that the style can be corrupted.  Why?
-
   // Set environment variables for printing
 
+  // Reuse this editor's prepared preamble. Rebuilding it here invalidates
+  // the screen typesetter's cursor checkpoints without scheduling a screen
+  // layout, leaving cursor rendering unavailable after preview/export.
   typeset_prepare ();
   if (first_page >= 0) {
     env->write (PAGE_FIRST, as_string (first_page));
