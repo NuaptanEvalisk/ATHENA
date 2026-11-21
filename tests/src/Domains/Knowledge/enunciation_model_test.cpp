@@ -56,6 +56,7 @@ private slots:
   void source_classification ();
   void filters_and_colors ();
   void body_statistics ();
+  void prooftrack_relinks_source_only_data ();
   void prooftrack_relinks_source_only ();
 };
 
@@ -329,11 +330,18 @@ void TestEnunciationModel::body_statistics () {
   }
 }
 
+void TestEnunciationModel::prooftrack_relinks_source_only_data () {
+  QTest::addColumn<QString> ("kind");
+  QTest::newRow ("proof") << QString ("proof");
+  QTest::newRow ("solution") << QString ("solution");
+}
+
 void TestEnunciationModel::prooftrack_relinks_source_only () {
+  QFETCH (QString, kind);
   tree proof (en::label (), tree (DOCUMENT, "Original proof"));
   node::metadata metadata;
   metadata.id= source_id;
-  metadata.properties["kind"]= node::property (std::string ("proof"));
+  metadata.properties["kind"]= node::property (kind.toStdString ());
   metadata.properties["numbered"]= node::property (false);
   metadata.properties["name"]= node::property (node::rich_text {tree ("")});
   node::set (proof, metadata);
@@ -353,6 +361,8 @@ void TestEnunciationModel::prooftrack_relinks_source_only () {
   QCOMPARE (value<node::reference> (source[0], "target").id, target_id);
   QVERIFY (athena::prooftrack::relink_source (source, source_id, next, target_id));
   QCOMPARE (value<node::reference> (source[0], "target").id, next);
+  QVERIFY (athena::prooftrack::relink_source (source, source_id, "", next));
+  QVERIFY (node::get (source[0])->properties.count ("target") == 0);
 }
 
 QTEST_MAIN (TestEnunciationModel)

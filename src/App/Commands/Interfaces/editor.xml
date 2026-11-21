@@ -370,6 +370,7 @@
     <arg type="bool" />
   </binding>
   <binding name="make-fraction" native="make_fraction" returns="void" />
+  <binding name="math-evaluation-bar" native="math_evaluation_bar" returns="void" />
   <binding name="make-sqrt" native="make_sqrt" returns="void" />
   <binding name="make-wide" native="make_wide" returns="void">
     <arg type="string" />

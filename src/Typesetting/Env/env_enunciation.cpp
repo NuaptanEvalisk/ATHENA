@@ -280,10 +280,12 @@ tree native_enunciation_macro (edit_env_rep* env, const tree& source) {
   }
   else if (details != "")
     heading= append (heading, definition_title ? details : tree (CONCAT, "(", details, ")"));
-  // proof.target is a semantic association for the margin track, not a
-  // hyperlink on the visible "Proof." label. Other explicitly targeted
+  // Proof/solution targets associate margin tracks rather than hyperlinking
+  // their visible labels. Other explicitly targeted
   // enunciations retain their existing title navigation behavior.
-  if (kind != "proof")
+  const bool proof_endpoint= athena::prooftrack::proof_kind (
+    std::string_view (kind.data (), N(kind)));
+  if (!proof_endpoint)
     if (const auto* target= property<node::reference> (source, "target"))
       heading= tree (HLINK, heading, "tmfs://wikilink/" * text (target->id));
 
@@ -297,8 +299,8 @@ tree native_enunciation_macro (edit_env_rep* env, const tree& source) {
         id= origin->id;
     if (!id.empty ()) {
       nlohmann::json endpoint {
-        {"id", id}, {"target", kind == "proof" && target ? target->id : ""},
-        {"proof", kind == "proof"},
+        {"id", id}, {"target", proof_endpoint && target ? target->id : ""},
+        {"proof", proof_endpoint},
         {"transclusion", env->get_string ("prooftrack-transclusion") == "true"},
         {"title", std::string (kind.data (), N(kind))}
       };

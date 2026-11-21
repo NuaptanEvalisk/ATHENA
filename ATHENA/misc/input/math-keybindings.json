@@ -652,6 +652,14 @@
           ]
         },
         {
+          "key": "C-|",
+          "actions": [
+            {
+              "op": "math-evaluation-bar"
+            }
+          ]
+        },
+        {
           "key": "C-space",
           "actions": [
             {

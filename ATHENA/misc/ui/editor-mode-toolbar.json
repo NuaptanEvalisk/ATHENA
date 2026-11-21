@@ -813,6 +813,7 @@
     {"id":"editor.math.fraction.cfrac","label":"Continued fraction","category":"Math","help":"Continued fraction","editor_action":{"op":"make","tag":"cfrac"},"requires":["math-mode"],"forbids":["read-only"]},
     {"id":"editor.math.root.square","label":"Square root","category":"Math","help":"Square root","editor_action":{"op":"make-sqrt"},"requires":["math-mode"],"forbids":["read-only"]},
     {"id":"editor.math.root.multiple","label":"Multiple root","category":"Math","help":"Multiple root","editor_action":{"op":"make-var-sqrt"},"requires":["math-mode"],"forbids":["read-only"]},
+    {"id":"editor.math.evaluation-bar","label":"Evaluation bar","category":"Math","help":"Insert a mathematical evaluation bar","editor_action":{"op":"invoke-native-command","name":"math-evaluation-bar"},"requires":["math-mode"],"forbids":["read-only"]},
     {"id":"editor.math.script.sub","label":"Subscript","category":"Math","help":"Subscript","editor_action":{"op":"make-script","sup":false,"right":true},"requires":["math-mode"],"forbids":["read-only"]},
     {"id":"editor.math.script.sup","label":"Superscript","category":"Math","help":"Superscript","editor_action":{"op":"make-script","sup":true,"right":true},"requires":["math-mode"],"forbids":["read-only"]},
     {"id":"editor.math.script.left-sub","label":"Left subscript","category":"Math","help":"Left subscript","editor_action":{"op":"make-script","sup":false,"right":false},"requires":["math-mode"],"forbids":["read-only"]},

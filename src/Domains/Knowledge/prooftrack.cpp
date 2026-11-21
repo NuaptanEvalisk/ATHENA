@@ -53,7 +53,7 @@ void collect (const tree& t, json& nodes, bool paragraph= false) {
       if (kind && endpoint_kind (*kind)) {
         std::string target;
         const auto p= meta->properties.find ("target");
-        if (*kind == "proof" && p != meta->properties.end ())
+        if (proof_kind (*kind) && p != meta->properties.end ())
           if (const auto* ref= std::get_if<node::reference> (&p->second.data))
             target= ref->id;
         nodes.push_back (json::array ({meta->id, target}));
@@ -81,9 +81,9 @@ public:
     files= lmdb::dbi::open (txn, "files", MDB_CREATE);
     targets= lmdb::dbi::open (txn, "by_target", MDB_CREATE | MDB_DUPSORT);
     std::string_view version;
-    if (!meta.get (txn, "schema", version) || version != "1") {
+    if (!meta.get (txn, "schema", version) || version != "2") {
       files.drop (txn); targets.drop (txn);
-      meta.put (txn, "schema", std::string_view ("1"));
+      meta.put (txn, "schema", std::string_view ("2"));
     }
     auto cursor= lmdb::cursor::open (txn, files);
     std::string_view key, value;
@@ -243,7 +243,7 @@ bool relink_source (tree scope, const std::string& proof_id,
   const auto kind= metadata->properties.find ("kind");
   if (kind == metadata->properties.end () ||
       std::get_if<std::string> (&kind->second.data) == nullptr ||
-      std::get<std::string> (kind->second.data) != "proof")
+      !proof_kind (std::get<std::string> (kind->second.data)))
     throw std::invalid_argument ("ProofTrack: endpoint is no longer a proof");
   std::string actual_previous;
   const auto target= metadata->properties.find ("target");
