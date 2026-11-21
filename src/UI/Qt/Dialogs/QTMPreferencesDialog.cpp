@@ -633,13 +633,14 @@ add_color_button (QFormLayout* form, const char* key) {
     QWidget* row= new QWidget;
     QHBoxLayout* layout= new QHBoxLayout (row);
     layout->setContentsMargins (0, 0, 0, 0);
-    layout->addWidget (button, 1);
+    layout->addWidget (button);
     QPushButton* none= new QPushButton ("None", row);
     QObject::connect (none, &QPushButton::clicked, [button, key] () {
       set_pref (key, "none");
       button_set_color (button, "none");
     });
     layout->addWidget (none);
+    layout->addStretch ();
     mark_preference_control (row, key);
     form->addRow (label (preference_ui_label (definition)), row);
   }
@@ -756,7 +757,7 @@ load_enunciation_presets (url source) {
         return {};
       }
       const QString color= it.value ().toString ();
-      if (!QColor (color).isValid ()) {
+      if (color != "none" && !QColor (color).isValid ()) {
         warn_enunciation_presets (
           "Preset " + name + " contains an invalid color: " + color);
         return {};

@@ -1378,7 +1378,7 @@ class converter {
       return display (source, where);
     if (math && (label == TFORMAT || label == TABLE))
       return grid (source, where);
-    if (math && script_label (label)) {
+    if (script_label (label)) {
       if (N (source) != 1)
         throw std::runtime_error ("Invalid historical script at " + path_text (where));
       // An entire <math><rsup>op</rsup></math> is an authored, standalone
@@ -1386,11 +1386,13 @@ class converter {
       // MathScripts with an empty base is the *exact* v3 representation.
       // Inside an accent, evaluation bar, or other structural body, by
       // contrast, an orphan script can affect how that structure is laid out.
-      if (!explicit_standalone_math)
+      // Text subscripts/superscripts are standalone modifiers too. Do not
+      // tokenize their text or absorb the preceding prose as a formula base.
+      if (math && !explicit_standalone_math)
         issue (where, "SCRIPT_WITHOUT_SEQUENCE_BASE",
                "Script is the body of a compound mathematical structure");
       source_path child_path= where; child_path.push_back (0);
-      tree value= walk (source[0], true, child_path);
+      tree value= walk (source[0], math, child_path);
       return wrap_script (tree (""), source, value, script_slot (label), where);
     }
     const bool math_body= math || is_compound (source, "math", 1) ||

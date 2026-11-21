@@ -434,7 +434,10 @@ class AskAiDialog final: public QTMCodexCompletionDialog {
             xml= athena::document::encode_native_xml_bytes (body,
               athena::document::xml_format_version::v3, athena::document::xml_kind::fragment);
           }
-          catch (const std::exception& e) { error= QString::fromUtf8 (e.what ()); }
+          catch (const std::exception& e) {
+            error= QObject::tr ("Could not import AI response: %1")
+              .arg (QString::fromUtf8 (e.what ()));
+          }
           QMetaObject::invokeMethod (qApp, [guard, xml= std::move (xml), error] {
             if (guard) guard->ready (xml, error);
           }, Qt::QueuedConnection);

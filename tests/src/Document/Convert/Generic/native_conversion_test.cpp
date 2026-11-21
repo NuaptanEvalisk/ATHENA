@@ -33,6 +33,8 @@ class TestNativeConversion: public QObject {
   Q_OBJECT
 private slots:
   void exportMetadataAndRecovery ();
+  void latexSnippetMath_data ();
+  void latexSnippetMath ();
   void mathmlRoutes ();
   void htmlImportSemantics ();
   void htmlStructure ();
@@ -103,6 +105,37 @@ url local (const QTemporaryDir& directory, const char* name) {
   const auto path= directory.filePath (QString::fromUtf8 (name)).toUtf8 ();
   return url_system (string (path.constData (), path.size ()));
 }
+}
+
+void TestNativeConversion::latexSnippetMath_data () {
+  QTest::addColumn<QByteArray> ("latex");
+  QTest::newRow ("dollar") << QByteArray (R"(Let $x_n$ converge to $x$.)");
+  QTest::newRow ("parentheses") << QByteArray (R"(Let \(x_n\) converge to \(x\).)");
+  QTest::newRow ("proof") << QByteArray (R"(\begin{proof}Let $x_n$ converge to $x$.\end{proof})");
+  QTest::newRow ("subscript") << QByteArray (R"(A\textsubscript{n}.)");
+  QTest::newRow ("superscript") << QByteArray (R"(A\textsuperscript{th}.)");
+  QTest::newRow ("blackboard") << QByteArray (R"($\mathbb{R}^3$)");
+}
+
+void TestNativeConversion::latexSnippetMath () {
+  QFETCH (QByteArray, latex);
+  const tree imported= std::get<tree> (conversion_dispatch (
+    string (latex.constData (), latex.size ()), "latex-snippet", "texmacs-tree"));
+  string encoded;
+  const string error= failure ([&] {
+    encoded= text (imported, "texmacs-tree", "texmacs-snippet");
+  });
+  QVERIFY2 (error == "", as_charp (error));
+  QCOMPARE (std::get<tree> (conversion_dispatch (
+    encoded, "texmacs-snippet", "texmacs-tree")), imported);
+  if (latex.contains ("textsubscript"))
+    QVERIFY (contains (imported, athena::math_v3::scripts (
+      tree (""), tree (""), tree (""), tree ("n"), tree (""))));
+  if (latex.contains ("textsuperscript"))
+    QVERIFY (contains (imported, athena::math_v3::scripts (
+      tree (""), tree (""), tree (""), tree (""), tree ("th"))));
+  if (latex.contains ("mathbb"))
+    QVERIFY (contains (imported, tree (MATH_VARIANT, "bb", "R")));
 }
 
 void TestNativeConversion::exportMetadataAndRecovery () {
