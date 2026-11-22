@@ -161,6 +161,7 @@ void create_directory_dialog (url directory) {
     [directory] (const QString& name) {
       AthenaVaultfileInfo info;
       info.name= name.toUtf8 ().toStdString ();
+      info.node_model_version= 2;
       std::string error;
       if (!athena_vaultfile_write (native_path (directory), info, error)) {
         show_message (string (error.c_str ()), "Vaultfile");
