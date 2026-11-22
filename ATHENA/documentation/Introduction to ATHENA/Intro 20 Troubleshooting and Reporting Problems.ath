@@ -1,0 +1,299 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="620e082e-0cdf-5542-9937-88035eb27b44">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Troubleshooting and Reporting Problems</v>
+            </t>
+          </n>
+        </n>
+        <t i="0b9b89ba-6f8d-5aca-bb96-54b578426e30">
+          <v>ATHENA User Manual | Intro 20</v>
+        </t>
+        <t i="1c5f91eb-b662-51e1-b276-5b2107146682">
+          <v>A useful diagnosis starts with the exact operation and the first visible failure. Preserve your work before experimenting. An error message, a missing glyph, and a slow first rendering may have completely different causes even when all three make the editor look wrong.</v>
+        </t>
+        <n t="section*" i="9c1545fc-9a4f-502f-a88f-e0efdae43a4b">
+          <t>
+            <v>First check the editing context</v>
+          </t>
+        </n>
+        <n t="itemize" i="ce29ad1d-6d90-5aa2-894c-12dc1f1ac4b6">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Typing goes into a panel instead of the document: click the intended document position and check the caret.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> A mathematical command is missing: put the caret inside a formula before opening the mathematics menu.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> New words have mathematical spacing or lettering: you may still be inside an inline formula or script. Move outside it first.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> A whole block has an outline: that can be structural focus rather than a text selection. Check before cutting or replacing.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> An insertion is inside the preceding proof: the caret had not left the proof's boundary. Undo and move outside the block.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="section*" i="1bc69d9a-2965-5b45-99c0-57702616b803">
+          <t>
+            <v>When saving fails</v>
+          </t>
+        </n>
+        <n t="concat" i="1c3ccbf5-a207-51cd-9135-5ebc1f20f0ef">
+          <t>
+            <v>Open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Error messages</v>
+            </t>
+          </n>
+          <t>
+            <v> and capture the exact message, including its time and document name. Check disk space and whether the destination is writable. If the message describes an invalid document structure, do not attempt to repair it by blindly deleting the indicated text: the displayed location may be only one representation of the problem.</v>
+          </t>
+        </n>
+        <t i="96765aeb-adea-54d2-aebe-7d8562db2748">
+          <v>Preserve the current content and an untouched copy of the on-disk document before restarting or attempting recovery. If export or a safe copy succeeds, retain it as additional evidence, but do not assume a PDF replaces unsaved editable content. Report whether manual Save also fails and whether realtime save has paused.</v>
+        </t>
+        <n t="section*" i="cd846de0-3016-5968-b244-d6c419f54d2b">
+          <t>
+            <v>When a link or picture is missing</v>
+          </t>
+        </n>
+        <t i="754685f9-3dd5-5f94-9750-83f1dfb5762a">
+          <v>For a wikilink or transclusion, check the active vault and the existence of its source. Use the insertion chooser to search for the intended object and inspect its preview. A duplicate identity or conflicting source is different from a misspelled display caption; changing the caption will not repair the destination.</v>
+        </t>
+        <n t="concat" i="29dc8139-eea7-57f1-90d2-c99a9ac9c3e7">
+          <t>
+            <v>For an image, check its source in </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Image properties</v>
+            </t>
+          </n>
+          <t>
+            <v> and whether the resource file was moved or omitted when copying the note. For a font warning, preserve the exact symbol and configured font. A screenshot alone may not distinguish similar Unicode characters or differently structured formulas.</v>
+          </t>
+        </n>
+        <n t="section*" i="761e7aca-93df-5f07-9233-463449b1706c">
+          <t>
+            <v>When output differs from the editor</v>
+          </t>
+        </n>
+        <t i="d4d0a09f-90e5-5342-bb03-8b23e0c27167">
+          <v>Check whether you are comparing Reflow with a fixed paper width, an editing-only color override with an authored background, or a live animation with a static PDF. Then compare the same passage in the exported file. Report the export format, style, page size, and source object that first goes wrong.</v>
+        </t>
+        <t i="3bd24bb5-0344-598e-9c7a-9d0967fdc9be">
+          <v>Do not replace a failing real document with an unrelated new example and assume the representations are identical. A historical document may contain a structure that a fresh insertion no longer creates. A reduced copy of the actual failing passage is often better evidence than a similar-looking retyped formula.</v>
+        </t>
+        <n t="section*" i="d0fe446d-ae8b-50e3-8766-c0de277b536f">
+          <t>
+            <v>When the application is slow or stops responding</v>
+          </t>
+        </n>
+        <t i="1994400b-c8b5-58cd-b3b5-80c7c29fc9e0">
+          <v>Record what was happening: opening a long note, typing, exporting, synchronizing, indexing, or running a backup. Note whether the delay happens only the first time or on every edit. CPU activity can come from background services as well as layout. Check backup triggers and continuous retrieval maintenance before changing unrelated font or rendering settings.</v>
+        </t>
+        <t i="4650b03c-6e67-55e7-a00f-ba3a62f2115f">
+          <v>If ATHENA reports a watchdog or crash file, preserve the exact report path and timestamp. Do not delete the report as part of cleanup. Avoid repeatedly restarting into the same damaging operation before preserving the relevant files.</v>
+        </t>
+        <n t="section*" i="ae4c03f1-547b-595f-90cf-26f7bd512cf8">
+          <t>
+            <v>Send a report that can be acted on</v>
+          </t>
+        </n>
+        <n t="itemize" i="37d8c2ac-9ba1-56ad-a711-71c24d1948c5">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Version and build information from Help &gt; About ATHENA, plus the operating system.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> The smallest exact sequence of actions you know, including the cursor context, selected object, style, and layout mode.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> What you expected and what actually happened, with the original error text rather than a paraphrase.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> A screenshot or short recording when geometry or timing matters, and the actual source fragment or a reduced document when possible.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Whether it repeats, whether Undo changes the result, and whether the same content behaves differently in another output format.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="85e6f39a-df7b-58bf-9c09-cbada8258188">
+          <v>Remove private information from a separate copy before sharing it. Do not publish a whole vault, authentication tokens, or unrelated logs to demonstrate one error. If reducing the document makes the problem disappear, say so rather than presenting the reduced example as a reproduction.</v>
+        </t>
+        <n t="concat" i="88f69e43-7878-5dd0-918e-22541729573d">
+          <t>
+            <v>Report issues through the </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>ATHENA repository</v>
+            </t>
+            <t>
+              <v>https://github.com/nuaptanEvalisk/ATHENA</v>
+            </t>
+          </n>
+          <t>
+            <v>. The project website is </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>https://athena.evalisk.org/</v>
+            </t>
+            <t>
+              <v>https://athena.evalisk.org/</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="e01626bc-8398-5929-adad-d899b39b63ba">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 05</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 18</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="44c8ca23-063c-513f-969b-d22cf61aa335">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0a7a0d73-b19c-5f70-83af-5c0cd29bd675</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

@@ -1,0 +1,926 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="0b9de135-64de-5972-9c99-bbd33ace9bf0">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Slides and Presentations</v>
+            </t>
+          </n>
+        </n>
+        <t i="6cccfaef-05f6-583d-a2ce-7979e5015f14">
+          <v>ATHENA User Manual | Intro 15</v>
+        </t>
+        <t i="a452db14-d581-5874-b97b-a2c1dca15299">
+          <v>A slide deck is an ATHENA document with explicit slide pages. You decide where one slide ends and another begins. The page type and its fields come from the selected style, not from a fixed universal list of layouts.</v>
+        </t>
+        <n t="section*" i="767a6773-fc58-5d3d-81ce-84cbae67c726">
+          <t>
+            <v>Create a small deck</v>
+          </t>
+        </n>
+        <n t="enumerate" i="59d5d264-4558-5cdf-bd1a-d8a7d335cbbc">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; New document</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and save a practice file such as </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Practice slides.ath</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Select </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Document &gt; Style &gt; Slides &gt; Seafoam</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>In the lower-right layout selector, choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Slideshow</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Click in the page so the editing context is the slide, then open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>View &gt; Thumbnails</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>On the title page, click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Title</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and type your talk title. Click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Subtitle</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to add a short description. Fill </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Author</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Affiliation</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, and </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Date</v>
+                  </t>
+                </n>
+                <t>
+                  <v> if you want them displayed.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>In the thumbnail pane, use the arrow beside </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>New slide</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Content</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v>. A new content slide appears. Click its title field, enter a heading, then click in the body below it and type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>a</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> sentence.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>Select the first and second thumbnails in turn. The title page and the content page have different arrangements; these are page types supplied by the style, not two zoom levels.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="0b0a5687-b20b-5a10-9cc3-d73f60f810fd">
+          <n t="image">
+            <t>
+              <v>images/slide-fields.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Seafoam title-page fields. Title and subtitle belong to this page; author, affiliation, date, and the short footer fields are shared.</v>
+          </t>
+        </n>
+        <n t="big-figure" i="f9474fb4-8ff3-598f-a4fd-54fc57470928">
+          <n t="image">
+            <t>
+              <v>images/new-slide-types.png</v>
+            </t>
+            <t>
+              <v>4cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The arrow beside New slide chooses a page type. The main button repeats the selected page's type.</v>
+          </t>
+        </n>
+        <n t="big-figure" i="ec235e9c-ca3c-5c39-9aad-a4ea10a18bf9">
+          <n t="image">
+            <t>
+              <v>images/thumbnails.png</v>
+            </t>
+            <t>
+              <v>7cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Use the thumbnail list to select a slide. The example contains one title page and one content page.</v>
+          </t>
+        </n>
+        <t i="9b93a776-755c-5889-9e55-9f632fa5542a">
+          <v>The main New slide button creates another page of the selected page's type. Its arrow lets you insert another type. New slide makes a fresh page; Duplicate copies an existing page and its content. Use thumbnail context commands to duplicate, move earlier or later, or delete a slide.</v>
+        </t>
+        <t i="f7f6589e-1b60-595f-9b65-fbee84c134cb">
+          <v>Seafoam offers title, section, content, and blank page types. A title page and a content page need not look alike. Another style can declare different types and fields. This version does not offer a general conversion between arbitrary page layouts; select the intended type when inserting the page.</v>
+        </t>
+        <n t="section*" i="a95dd7d7-1fee-5342-b874-767adb7147b2">
+          <t>
+            <v>Page fields and shared fields</v>
+          </t>
+        </n>
+        <t i="871b8226-b3b4-5a7f-b20a-2926da7ca614">
+          <v>Click a title or subtitle field to edit its content. These are structured fields, not a text box painted over the page. In Seafoam, title and subtitle are local to the page. Author, affiliation, and the long-form date are shared by the document, so editing them updates other occurrences using the same shared value.</v>
+        </t>
+        <t i="34738df3-5b18-5001-9b2f-25f590af3581">
+          <v>Seafoam also provides shared footer-author, footer-title, and footer-date fields. They are independent short forms: a short author name in the footer need not replace the full author name on the title page. Set each shared field once rather than repeating the same edit on every slide.</v>
+        </t>
+        <n t="concat" i="59bb7954-02bf-5045-a4d6-e4fd59dcfce9">
+          <t>
+            <v>Try changing </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Short author / affiliation</v>
+            </t>
+          </n>
+          <t>
+            <v> in the footer, then select the other slide. Its footer should use the same value. By contrast, changing a content slide's title should not replace the title page's title. These two checks make the difference between shared and page-local fields visible.</v>
+          </t>
+        </n>
+        <t i="f3aeee4e-6b29-58d7-8ac1-2c31676c6792">
+          <v>In Slideshow layout the page itself is the editing boundary. Ordinary arrow movement does not take the caret outside it into a space between slides. Use the slide controls to add or move pages. In Reflow or a paper layout, the page structure is exposed as an ordinary editable object.</v>
+        </t>
+        <n t="section*" i="6f8e7b56-97ba-5395-be11-1cb704219e5e">
+          <t>
+            <v>Too much content does not make a new slide</v>
+          </t>
+        </n>
+        <t i="dc6caa08-1560-5d1b-bd66-de5b5162c03f">
+          <v>When a slide exceeds its configured minimum height, that slide grows; content does not automatically flow into another slide. A taller slide can become harder to read when fitted into the presentation window. Split the content yourself when you want another presentation step or page. Inspect thumbnails and playback instead of assuming all slides remain the same proportions.</v>
+        </t>
+        <n t="section*" i="1bac096a-2b74-5253-83a6-b882496bd845">
+          <t>
+            <v>Add a transition between pages</v>
+          </t>
+        </n>
+        <n t="enumerate" i="96bb415a-82f3-5aa3-ba39-6e8404426443">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Focus the slide page and open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Node properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v> from its context menu. Make sure the properties belong to the page, not a formula inside it.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> In Transition choose None, Push, Fade, or Cube. Set the direction where the effect provides one.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Set Duration using the numeric control. The unit is milliseconds: 500 ms is half a second. A larger duration means a slower transition.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Start playback to see the effect; editing itself remains a stable view.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="79b0990e-ebc9-5169-b58f-59e97e48ecd2">
+          <n t="image">
+            <t>
+              <v>images/slide-transition.png</v>
+            </t>
+            <t>
+              <v>13cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>Slide-page properties: Push, </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Left</v>
+              </t>
+            </n>
+            <t>
+              <v>, 500 ms. The Node label must identify slide-page rather than an object on the page.</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="99013d58-ea7e-54ea-96ae-1b0def789909">
+          <t>
+            <v>Click </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>OK</v>
+            </t>
+          </n>
+          <t>
+            <v> to accept the transition. To remove it later, reopen the same page's properties and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>None</v>
+            </t>
+          </n>
+          <t>
+            <v>. A transition changes the move between pages; it does not reveal individual objects within the page.</v>
+          </t>
+        </n>
+        <n t="section*" i="7e80c363-2538-55f3-a4a2-6f02e84dd885">
+          <t>
+            <v>Reveal a theorem on demand</v>
+          </t>
+        </n>
+        <n t="subsection*" i="76e9eb88-e10a-58ca-aca7-8b2461ebd155">
+          <t>
+            <v>First create the event frames</v>
+          </t>
+        </n>
+        <n t="enumerate" i="4d88d1a7-8a79-5f70-a683-635c497f4c73">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Select the content slide in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Thumbnails</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Insert a theorem and a proof as ordinary enunciations. Put a short statement in the theorem and an argument in the proof.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Document &gt; Animations</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Check the slide number at the bottom of the pane: the list belongs to the current slide, not the whole deck.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Click the plus button, whose tooltip is </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>New event frame</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Double-click the new frame's name, type </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Show theorem</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, and press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Keep its trigger set to </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Manual next</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Add a second frame in the same way and name it </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Show proof</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Keep </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Manual next</v>
+                  </t>
+                </n>
+                <t>
+                  <v> for this frame too. Use the up/down buttons if the order is wrong.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="f45845b6-661b-54ca-9217-b6e6b05bef18">
+          <n t="image">
+            <t>
+              <v>images/animation-frames.png</v>
+            </t>
+            <t>
+              <v>8cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Two named event frames, both waiting for Manual next. Creating these rows does not yet attach an effect to an object.</v>
+          </t>
+        </n>
+        <n t="subsection*" i="9bc91e0b-30fd-589c-8c53-944bfeea3122">
+          <t>
+            <v>Then associate each object with a frame</v>
+          </t>
+        </n>
+        <n t="enumerate" i="6d4f4af5-e6d6-5db3-bb9f-9f38c8a5a152">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Click the theorem body outside any formula and open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Focus &gt; Node properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Verify </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Node</v>
+                  </t>
+                </n>
+                <t>
+                  <v> is </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>enunciation</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Kind</v>
+                  </t>
+                </n>
+                <t>
+                  <v> is </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>theorem</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Scroll to </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Animations</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and click its plus button. Select </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Show theorem</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Event frame</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Entrance</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Category</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, and </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Fade</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Effect</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Set </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Duration</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>500</v>
+                  </t>
+                </n>
+                <t>
+                  <v> milliseconds with the numeric control, then click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>OK</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. The entire theorem, including its background, is the animated object.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Repeat for the proof, associating it with </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Show proof</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Be sure to focus the proof before opening its properties; editing the theorem twice will not attach anything to the proof.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>View &gt; Start slideshow &gt; From current page</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Advance once to reveal the theorem, then again to reveal the proof. Press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Esc</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to return to editing. If both objects appear immediately, check their Entrance associations; merely naming event frames is not enough.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="42fbc04a-905c-5ea2-8bfc-4f804aa11c18">
+          <n t="image">
+            <t>
+              <v>images/object-animation.png</v>
+            </t>
+            <t>
+              <v>12cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The theorem is associated with Show theorem: Entrance, Fade, 500 ms. Another plus button adds a further association to the same object.</v>
+          </t>
+        </n>
+        <t i="9063a35e-1410-5fa7-84af-8db2c827f260">
+          <v>An event frame is a named event in the slide's timeline, not one video image. Manual next waits for an advance command. After previous starts after the preceding frame finishes. With previous starts at the same time as the preceding frame. Reorder frames in the Animations panel to change the sequence.</v>
+        </t>
+        <t i="0a435c02-72aa-51db-bdfa-ae673df7f016">
+          <v>An object can participate in several frames. Entrance supports Appear, Fade, and Fly; Exit supports Disappear, Fade, and Fly; Emphasis currently offers Grow and return. Fly has a direction. For an enunciation, associate the whole block so its background and contents participate together. Deleting a frame removes its associations on that page.</v>
+        </t>
+        <n t="section*" i="726cfc12-56d9-5993-a011-ee86ec18a226">
+          <t>
+            <v>Play and export</v>
+          </t>
+        </n>
+        <n t="concat" i="bcd1a3db-349d-5903-ad07-f3cb26ffa852">
+          <t>
+            <v>Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Start slideshow &gt; From beginning</v>
+            </t>
+          </n>
+          <t>
+            <v> or From current page. Playback opens a separate read-only window. Advance finishes a running step or starts the next step; after the page's steps are exhausted, it moves to the next slide. Back returns to earlier step states. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Esc</v>
+            </t>
+          </n>
+          <t>
+            <v> exits playback, and </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+G</v>
+            </t>
+          </n>
+          <t>
+            <v> jumps to a slide.</v>
+          </t>
+        </n>
+        <t i="a0950fc7-83f7-5031-9a77-ec4eb8f0a9f4">
+          <v>The editor always shows complete content so you can edit hidden-on-entry objects. A PDF is static; it does not replay entrance effects or transitions. Check the exported slide dimensions, especially if a page has grown taller than the others.</v>
+        </t>
+        <n t="concat" i="da6728af-b3e8-5a79-991d-64689336d440">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 08</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 12</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="be2670b2-d03b-5403-8cca-782b4662dacd">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/53e4e2dc-8b3f-54bb-93be-d39d769cdeaf</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

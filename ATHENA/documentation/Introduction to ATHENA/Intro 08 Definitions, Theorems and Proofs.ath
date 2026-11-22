@@ -1,0 +1,692 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="b9c2b994-4329-5cfe-8521-7bc8fd6878a7">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Definitions, Theorems and Proofs</v>
+            </t>
+          </n>
+        </n>
+        <t i="328e5b50-f19f-5042-8a1a-d6ced143414c">
+          <v>ATHENA User Manual | Intro 08</v>
+        </t>
+        <t i="acfa561a-86a8-5840-9af4-b41fea0460a6">
+          <v>ATHENA calls a definition, theorem, lemma, example, question, proof, or solution an enunciation. You choose what kind of object it is, then write its contents. A colored background is only its appearance; changing the color does not change its mathematical role.</v>
+        </t>
+        <n t="section*" i="c32b50b7-088e-5209-9898-b6f57c088a3e">
+          <t>
+            <v>Create and name a block</v>
+          </t>
+        </n>
+        <n t="enumerate" i="34558cd6-1610-5785-9833-f22cd6f0945b">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Place the caret in ordinary text, outside any block that should not contain the new object.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Text structures &gt; Insert an enunciation</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and choose the appropriate kind.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Fill the Name field if the object has a useful name. Write the actual statement in the body, not in the name.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> To inspect the fields together, focus the block and choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Focus &gt; Node properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Confirm that the dialog says enunciation before changing it.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <t i="f9fb3100-97cb-5b9f-ac9b-b5153eaae36d">
+          <v>Use Definition for the meaning of a term, Theorem or Lemma for a statement to be justified, Example for an instance, and Question for something to investigate. Proof and Solution contain arguments or answers. These choices help search and linking; they are not automated judgments that a theorem is true or a proof is correct.</v>
+        </t>
+        <n t="section*" i="63c8dfc7-40d6-5406-9b15-a141555f99a9">
+          <t>
+            <v>What belongs in each field</v>
+          </t>
+        </n>
+        <n t="itemize" i="4ffe1491-deae-55cd-873f-5dd0eee0434d">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Name: a concise title, such as Even integer. Multiple names can be separate entries rather than a single improvised heading.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Attribution: the person or source credited for the result, when relevant. It is not a mandatory author field for every paragraph you write.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Year: a relevant year, if known. Leave it empty rather than inventing one.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Numbered: whether the object participates in the style's numbering. The displayed number can change as the document changes.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Target UUID: for a proof or solution, the identity of its associated statement. Use the ProofTrack interaction below instead of manually inventing or copying identifiers.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="83ee38d2-475f-5c40-9164-25bc94326f22">
+          <v>An identity, shown as a UUID in advanced properties, lets references continue to point at the same object when its name or number changes. Do not edit identities as a way to rename a theorem. The name is what readers see; the identity is how the collection recognizes the object.</v>
+        </t>
+        <n t="subsection*" i="137cad62-9c28-59ce-95bb-5798e247d927">
+          <t>
+            <v>Edit a name through Node properties</v>
+          </t>
+        </n>
+        <n t="big-figure" i="713a661b-9f05-5084-8046-56576899c825">
+          <n t="image">
+            <t>
+              <v>images/node-properties.png</v>
+            </t>
+            <t>
+              <v>13cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <n t="menu">
+              <t>
+                <v>Node properties</v>
+              </t>
+            </n>
+            <t>
+              <v> for the Even integer definition. Check Node and Kind first; the pencil beside Name opens the structured text editor.</v>
+            </t>
+          </n>
+        </n>
+        <n t="enumerate" i="5ee3f1d3-eb6e-5f95-85f5-9f7f8d9bc13d">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Click in the definition body, outside any inline formula, then choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Focus &gt; Node properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. At the top, </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Node</v>
+                  </t>
+                </n>
+                <t>
+                  <v> should say </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>enunciation</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Kind</v>
+                  </t>
+                </n>
+                <t>
+                  <v> should say </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>definition</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. If it identifies a child object instead, cancel and focus the intended block.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>In the </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Name</v>
+                  </t>
+                </n>
+                <t>
+                  <v> row, click the pencil. The small structured text editor edits the field as document content, so a mathematical symbol can remain mathematics rather than being flattened into an ordinary text label.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>For this exercise, select the existing name and type </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Even integer</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>OK</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in the structured text editor to return to the properties dialog.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>OK</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v> in </v>
+                  </t>
+                  <n t="menu">
+                    <t>
+                      <v>Node properties</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> to accept the changes. This is a second confirmation. </v>
+                  </t>
+                </n>
+                <n t="menu">
+                  <t>
+                    <v>Cancel</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in the outer dialog discards its pending changes.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Look at the definition heading in the document: its name should be updated while its body stays unchanged. For another name, use the </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>+</v>
+                  </t>
+                </n>
+                <t>
+                  <v> below the name list, rather than adding it to the statement body.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="e7af858d-cd09-50d3-b824-d35afd3c8487">
+          <n t="image">
+            <t>
+              <v>images/structured-field-editor.png</v>
+            </t>
+            <t>
+              <v>12cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>The inner structured text editor. Its OK button returns the edited value to </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Node properties</v>
+              </t>
+            </n>
+            <t>
+              <v>; confirm the outer dialog as well.</v>
+            </t>
+          </n>
+        </n>
+        <n t="section*" i="ec428798-3ba5-5bf8-99ae-fa31ccd5e6c1">
+          <t>
+            <v>Connect a proof to a statement</v>
+          </t>
+        </n>
+        <n t="enumerate" i="81729ce3-3aa8-507b-bd07-0b6a3a2bf378">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> In a saved practice vault, put the statement and its proof where you want them. They need not be adjacent.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Enable ProofTrack in the View controls if it is hidden. </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Preferences &gt; Rendering &gt; Components and Layout</v>
+                  </t>
+                </n>
+                <t>
+                  <v> also contains its visibility settings.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Move the pointer into the left margin beside the proof or statement. A drag handle appears.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Drag the handle to the corresponding statement or proof and release. The resulting track records an explicit association.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="94fd9dea-80f1-52c7-903b-62bb2d31541e">
+          <v>One statement may have several proofs. A proof or solution has one target; multiple tracks to the same statement come from multiple proof or solution objects. Merely placing a proof below a theorem should not be your only record of the relationship. Establish the connection and check that it goes to the intended object.</v>
+        </t>
+        <n t="concat" i="ff6c2885-ec6d-5028-856b-45f93762aef4">
+          <t>
+            <v>Hover over a track to highlight it. Use it to navigate between the argument and its statement. </v>
+          </t>
+          <t>
+            <v>Right</v>
+          </t>
+          <n t="concat">
+            <t>
+              <v>-clicking a track offers </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Go to provable</v>
+              </t>
+            </n>
+            <t>
+              <v>, </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Go to proof</v>
+              </t>
+            </n>
+            <t>
+              <v>, and </v>
+            </t>
+          </n>
+          <n t="kbd">
+            <t>
+              <v>Delete</v>
+            </t>
+          </n>
+          <t>
+            <v> ProofTrack connection. Deleting the connection removes the association, not the theorem or proof text. A target in another file can be opened at its source position.</v>
+          </t>
+        </n>
+        <n t="concat" i="72abdf8a-c6d4-5364-a1f9-03672ee1f546">
+          <t>
+            <v>To check a new connection, hover over the margin line, then right-click it and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Go to provable</v>
+            </t>
+          </n>
+          <t>
+            <v>. You should arrive at the statement you meant to prove. If the target is wrong, use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Delete ProofTrack connection</v>
+            </t>
+          </n>
+          <t>
+            <v> on that line and reconnect it. This deletes the relationship only; it does not erase either block.</v>
+          </t>
+        </n>
+        <n t="section*" i="f9b98f56-6e9c-5562-aeb5-e98ca0af249e">
+          <t>
+            <v>A live example</v>
+          </t>
+        </n>
+        <n t="enunciation" i="84881d0f-5134-58e2-a95d-df64ebbb4f71">
+          <x>
+            <p n="kind" t="s">definition</p>
+            <p n="numbered" t="b">true</p>
+            <p n="name" t="h">
+              <t>
+                <v>Even integer</v>
+              </t>
+            </p>
+          </x>
+          <n t="document">
+            <t>
+              <v>An integer is even if it is twice an integer.</v>
+            </t>
+          </n>
+        </n>
+        <n t="enunciation" i="de3035d2-c3a0-5c42-ae86-dbc76b138d0e">
+          <x>
+            <p n="kind" t="s">theorem</p>
+            <p n="numbered" t="b">true</p>
+            <p n="name" t="h">
+              <t>
+                <v>Sum of even integers</v>
+              </t>
+            </p>
+          </x>
+          <n t="document">
+            <t>
+              <v>The sum of two even integers is even.</v>
+            </t>
+          </n>
+        </n>
+        <n t="enunciation" i="aca6be46-b7a4-51aa-8e2e-d44c05ee398c">
+          <x>
+            <p n="kind" t="s">proof</p>
+            <p n="numbered" t="b">false</p>
+            <p n="name" t="h">
+              <t>
+                <v />
+              </t>
+            </p>
+            <p n="target" t="r" i="de3035d2-c3a0-5c42-ae86-dbc76b138d0e" />
+          </x>
+          <n t="document">
+            <n t="concat">
+              <t>
+                <v>Write the integers as </v>
+              </t>
+              <n t="math">
+                <t>
+                  <v>2a</v>
+                </t>
+              </n>
+              <t>
+                <v> and </v>
+              </t>
+              <n t="math">
+                <t>
+                  <v>2b</v>
+                </t>
+              </n>
+              <t>
+                <v>, where </v>
+              </t>
+              <n t="math">
+                <t>
+                  <v>a</v>
+                </t>
+              </n>
+              <t>
+                <v> and </v>
+              </t>
+              <n t="math">
+                <t>
+                  <v>b</v>
+                </t>
+              </n>
+              <t>
+                <v> are integers. Their sum is </v>
+              </t>
+              <n t="math">
+                <t>
+                  <v>2a+2b=2(a+b)</v>
+                </t>
+              </n>
+              <t>
+                <v>, which is twice an integer.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="27df57b2-9484-5c7c-906e-2f5af0c1abfc">
+          <v>The example above contains actual enunciation fields and a proof target. It is not an image of the feature. The track itself is an editor aid and does not appear in ordinary PDF output. A preview also does not draw tracks; showing them inside transclusions is a separate preference.</v>
+        </t>
+        <n t="big-figure" i="53265d17-09d7-58d7-ad5f-2587fbe52638">
+          <n t="image">
+            <t>
+              <v>images/enunciation-fields-prooftrack.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The same objects in the editor. The definition name is a field; the line in the left margin is ProofTrack. It connects the theorem to this proof, rather than being part of the printed statement.</v>
+          </t>
+        </n>
+        <n t="section*" i="c65dea57-8843-581a-992e-aeff98617eb1">
+          <t>
+            <v>Keep the block boundaries meaningful</v>
+          </t>
+        </n>
+        <t i="6bccdd51-a342-5324-ab37-84c2c301dc68">
+          <v>If the next paragraph is still inside the proof, it remains part of that proof even if it looks like a new paragraph. Move out before inserting another independent block. Conversely, a definition can legitimately contain several paragraphs, a list, or displayed mathematics. Do not split it into unrelated objects simply because it is long.</v>
+        </t>
+        <n t="concat" i="975f061c-4208-5a59-a1c1-4c5300864aca">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 05</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 09</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 10</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="7572f8f7-3e1a-5c1b-9fd2-c32fc01d3cc3">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/cead99b3-84e1-5b7c-8a4f-a368e8b0bfe5</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

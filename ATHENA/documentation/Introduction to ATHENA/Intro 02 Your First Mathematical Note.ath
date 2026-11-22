@@ -1,0 +1,533 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="9455fd8e-a808-5f65-a1e7-2ff800207e91">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Your First Mathematical Note</v>
+            </t>
+          </n>
+        </n>
+        <t i="10c96d98-5ea9-56ea-8c0e-f9b8478a6200">
+          <v>ATHENA User Manual | Intro 02</v>
+        </t>
+        <t i="c85a7624-a7c4-5ddd-910e-71cfb166b2d6">
+          <v>This walkthrough starts with an empty document. You do not need to know LaTeX, TeXmacs, or any command language. You will write a short note about even integers, give it a definition and a proof, and produce a PDF. Use a practice document rather than editing this manual.</v>
+        </t>
+        <n t="section*" i="b9b5fec6-b9c7-5c5c-b420-549f95d74dfc">
+          <t>
+            <v>Before the first click</v>
+          </t>
+        </n>
+        <n t="concat" i="6535506e-ceb7-5f32-b5c7-d94790584cc5">
+          <t>
+            <v>A menu path such as </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Save</v>
+            </t>
+          </n>
+          <t>
+            <v> means: open the File menu, then choose Save. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+N</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> means hold </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Ctrl</v>
+              </t>
+            </n>
+            <t>
+              <v>, press N, then release both keys. A sequence such as e, then </v>
+            </t>
+          </n>
+          <n t="kbd">
+            <t>
+              <v>Tab</v>
+            </t>
+          </n>
+          <t>
+            <v> means two separate key presses. Menu names in this manual are the English interface labels. Keyboard profiles can change shortcuts; the menu is the reference when a shortcut differs.</v>
+          </t>
+        </n>
+        <n t="concat" i="517f2084-68fa-5776-926d-af8178388242">
+          <t>
+            <v>Throughout this manual, keycaps such as </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+/</v>
+            </t>
+          </n>
+          <t>
+            <v> mean keys to press; interface labels such as </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Save</v>
+            </t>
+          </n>
+          <t>
+            <v> mean controls to choose; text such as </v>
+          </t>
+          <n t="code*">
+            <t>
+              <v>Even integer</v>
+            </t>
+          </n>
+          <t>
+            <v> is something to type. Do not type the menu path or the key name into your note. In a shortcut, the plus sign joins keys held together; it is not an extra character to enter.</v>
+          </t>
+        </n>
+        <t i="4556422c-21f9-57d9-aa1f-7a73ce1eb16e">
+          <v>The caret is the thin blinking line where typing appears. Click in the large document area to place it. A colored outline around a mathematical object or a paragraph is an editing guide, not necessarily selected text and not something that will be printed.</v>
+        </t>
+        <n t="section*" i="803f3e7b-64b7-5361-ad73-8abd31eda0d4">
+          <t>
+            <v>Create and save a practice note</v>
+          </t>
+        </n>
+        <n t="enumerate" i="6c8c2674-8872-56dc-b5b7-6c0c63411fbf">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; New document</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. An empty document opens.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; Save as</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Give it the name First Mathematical Note.ath and choose a folder you can find again. The .ath ending means an editable ATHENA document, not a PDF.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>Even integers</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> and press </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Type We will write a definition and prove a simple fact. Press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v> again.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <t i="d7665809-85d8-5223-ac16-8d3b5415479a">
+          <v>For this first exercise you can save outside a vault. A vault is a folder managed as a collection of connected notes; Intro 03 explains how to create one. You will need a loaded vault for the linking exercise later.</v>
+        </t>
+        <n t="section*" i="e8666009-3723-5c9f-9ab6-b2673bff77fe">
+          <t>
+            <v>Insert a definition, not just its label</v>
+          </t>
+        </n>
+        <n t="enumerate" i="ecef2f2b-0cc4-5251-b7fe-df979788ba97">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> At the empty paragraph, choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Text structures &gt; Insert an enunciation &gt; Definition</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Enunciation is ATHENA's collective term for blocks such as definitions, theorems, and proofs.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Click the Name field in the definition heading and enter Even integer. Leave Attribution and Year empty. They are optional, not instructions to type those words.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Click in the body below the heading and type An integer is even if it is twice another integer.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="d46c7fea-7308-5f8d-a12f-02fe638924af">
+          <t>
+            <v>The heading and the body are separate parts of the definition. If a field is inconvenient to edit on the page, put the caret in the definition and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Focus &gt; Node properties</v>
+            </t>
+          </n>
+          <t>
+            <v>. Check that the dialog identifies the enunciation. The Name field there edits the same name.</v>
+          </t>
+        </n>
+        <n t="big-figure" i="28ec62e7-ca45-5d7a-9baa-feacb9277d4a">
+          <n t="image">
+            <t>
+              <v>images/enunciation-fields-prooftrack.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Click the name beside Definition to edit its structured field. Attribution and Year are separate optional fields. Below, the margin line associates the theorem and proof.</v>
+          </t>
+        </n>
+        <n t="section*" i="1095190a-33a3-5bc5-b43d-bc605edcde84">
+          <t>
+            <v>Write your first formula</v>
+          </t>
+        </n>
+        <n t="enumerate" i="40e37199-897c-5619-b5c8-dd7c78af49d2">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> In the definition body, append a space and the words For example, followed by another space.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Insert mathematics &gt; Inline formula</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v>. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>6=2+4</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>. The expression now belongs to a mathematical region within the sentence.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> At the end of that expression, press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v> to move outside the formula. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>a</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> period. If the period or subsequent words remain in mathematical lettering, move out of the formula before continuing.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+          </n>
+        </n>
+        <t i="ad815c51-2436-5e20-aad7-0a4989106b89">
+          <v>This deliberately simple expression needs only ordinary keyboard characters. Do not type dollar signs around it or a command such as \begin: the menu has already created the formula. To change 4 to 2+2, click beside the 4 inside the formula and edit it there.</v>
+        </t>
+        <n t="section*" i="a2ed2890-5a70-5175-a486-c30f73a7f1b2">
+          <t>
+            <v>Add a statement and its proof</v>
+          </t>
+        </n>
+        <n t="concat" i="c6f866eb-694a-5071-ad20-89173bcb4848">
+          <t>
+            <v>Place the caret after the entire definition, not at the end of its last sentence inside the block. Use </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Right</v>
+            </t>
+          </n>
+          <t>
+            <v> at the block boundary and watch the focus outline; once the definition is no longer the current block, press </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> to make a paragraph outside it. If you accidentally add a paragraph inside the definition, Undo and move out first.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="1c7aa783-c6f7-5a9d-9f85-52da8d5de8fb">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Insert a Theorem from the same enunciation menu. Give it the name Sum of even integers and the body The sum of two even integers is even.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Move outside that block and insert a Proof. Type Write the two integers as twice a and twice b. Their sum is twice the sum of a and b, so it is even.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; Save</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; Export &gt; Export as Pdf</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to produce a reading copy. Keep the .ath file: the PDF is not a replacement for the editable note.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <t i="93a5a9ea-147c-52a9-8e8a-5b6675398b2e">
+          <v>You now have a note containing real mathematical objects, not a page with the words Definition and Theorem made bold. The example below shows the kind of result you are aiming for; its wording need not match your practice file exactly.</v>
+        </t>
+        <n t="enunciation" i="322868e0-0f0a-5680-844c-396c02ed60d1">
+          <x>
+            <p n="kind" t="s">theorem</p>
+            <p n="numbered" t="b">true</p>
+            <p n="name" t="h">
+              <t>
+                <v>Sum of even integers</v>
+              </t>
+            </p>
+          </x>
+          <n t="document">
+            <t>
+              <v>The sum of two even integers is even.</v>
+            </t>
+          </n>
+        </n>
+        <t i="07fb293d-9cfb-5c98-a0b5-7a4dc4fe9c6a">
+          <v>Do not worry about matching the font, background colors, or numbering in this manual. Those depend on the document style and display preferences. Intro 08 will connect the proof to its statement; Intro 09 will reuse the statement in another note.</v>
+        </t>
+        <n t="concat" i="647883c9-3e19-577c-a244-d3ece7e062fc">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 03</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/638f9bf5-0712-5e22-9839-5ce0d7f1b613</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 05</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 06</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/72814b7d-4214-53a1-9f9d-8719197bf260</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 08</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="fca97a13-2775-5d6a-b69a-dbdb0e6a32e2">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/62a28c51-6832-4045-aeb0-7fe191a4590f</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/638f9bf5-0712-5e22-9839-5ce0d7f1b613</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

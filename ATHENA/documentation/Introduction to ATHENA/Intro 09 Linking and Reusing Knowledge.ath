@@ -1,0 +1,540 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="305a2d85-1e69-5dd6-92f7-011ae310563c">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Linking and Reusing Knowledge</v>
+            </t>
+          </n>
+        </n>
+        <t i="b0a9893e-ab72-5266-9a41-cd22fb630d56">
+          <v>ATHENA User Manual | Intro 09</v>
+        </t>
+        <t i="7ec0cf6f-0d6a-5524-b767-f88c94779bd4">
+          <v>A wikilink takes you to something; a transclusion shows that thing here. Copying gives you another independent piece of content. Decide which of these jobs you need before inserting material from another note. Wikilinks and transclusions require an active vault.</v>
+        </t>
+        <n t="section*" i="b142b752-58b4-5004-a788-094f59c6403d">
+          <t>
+            <v>Insert a wikilink</v>
+          </t>
+        </n>
+        <n t="enumerate" i="58341b4d-f7b5-5973-aef4-3ffa2f007b8f">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Save both the source note and the note in which you want the link inside the current vault.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Place the caret where the link text should appear. Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Insert a link &gt; Wikilink</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Choose Locate a file first, enter part of the filename, and select the file. The ATH and AVD badges distinguish regular and compound documents.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Choose the target object. Read its preview to make sure it is the intended theorem, definition, heading, or document.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Review Display text, change it if needed, and finish the wizard.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="e99004e1-1c05-5062-9ecf-681e25e26ff9">
+          <v>Locate by search is useful when you remember the statement but not its file. Available in current document finds eligible targets already present in the current view. Select an artifact uses the collection's indexed knowledge entries. In every case, choose the destination by reading the preview, not merely by recognizing a similar name.</v>
+        </t>
+        <n t="concat" i="8e1d7f70-d07f-55d4-b933-57c38dc8fca7">
+          <t>
+            <v>Try this real link to </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>the sum-of-even-integers theorem</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/de3035d2-c3a0-5c42-ae86-dbc76b138d0e</v>
+            </t>
+          </n>
+          <t>
+            <v> in Intro 08. The displayed words are not the theorem's filename or UUID.</v>
+          </t>
+        </n>
+        <n t="concat" i="b9a0e5c5-957a-5c2a-a91b-c9d6647d4b0b">
+          <t>
+            <v>Click a link to navigate. Hold </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Shift</v>
+            </t>
+          </n>
+          <t>
+            <v> while hovering over a wikilink to preview the referenced content without leaving your reading position. A loading message means the source is being located; wait for the preview rather than repeatedly activating the link. Back returns through your navigation history.</v>
+          </t>
+        </n>
+        <n t="section*" i="49ff9f0a-7578-5853-9b7b-c8e804ee62e8">
+          <t>
+            <v>Show the statement beside your argument</v>
+          </t>
+        </n>
+        <n t="big-figure" i="92acab69-acd7-5fc8-9ae0-e6d011263cf6">
+          <n t="image">
+            <t>
+              <v>images/transclusion-chooser.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Select the Theorem row and read its preview before clicking Finish. The colored badge identifies the kind of source object; the preview identifies its actual contents.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="d4346fd7-111e-51b3-a129-3613a95aabbf">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> At a suitable paragraph, choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Insert a link &gt; Transclusion</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose Locate a file first. Type intro 08, select Intro 08 Definitions, Theorems and Proofs, and press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to complete the filename; press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v> again to continue. Choose Transclude an enunciation, then click Next.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> In Choose an enunciation, click the Theorem row named Sum of even integers. Read the preview on the right. Click Finish. The included statement appears in your note with a link to the source filename.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Open the source when you want to revise the original statement. To write commentary about it, put your paragraph before or after the transclusion, not into an imagined second copy.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="transclude" i="337939c3-0eb4-5f0a-b150-f3c51bc62d10">
+          <n t="tuple">
+            <t>
+              <v>de3035d2-c3a0-5c42-ae86-dbc76b138d0e</v>
+            </t>
+          </n>
+        </n>
+        <t i="ce21f288-90e6-51c8-9950-72f760aa8c20">
+          <v>This block reuses the theorem from Intro 08. It is a view of that source, not an independently maintained theorem. Its displayed numbering may reflect the receiving document. The source identity, not that number, determines what is included.</v>
+        </t>
+        <n t="big-figure" i="92cef6a6-eb10-5d3e-bb6f-ba8f3fab77bf">
+          <n t="image">
+            <t>
+              <v>images/transclusion-result.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The inserted transclusion in the editor. Click the filename link to open the source. The theorem is reused content, not another independently edited copy.</v>
+          </t>
+        </n>
+        <n t="concat" i="b9ac243a-7225-5f91-b93d-fe8c6fd3a6aa">
+          <t>
+            <v>When a transclusion makes caret placement awkward, its context controls include </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Move before transclusion</v>
+            </t>
+          </n>
+          <t>
+            <v>, </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Select transclusion</v>
+            </t>
+          </n>
+          <t>
+            <v>, and </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Move after transclusion</v>
+            </t>
+          </n>
+          <t>
+            <v>. Use those commands to place commentary or remove the inclusion deliberately. Removing an inclusion does not mean deleting its source.</v>
+          </t>
+        </n>
+        <n t="section*" i="d9aefde8-968e-554e-b616-a48739fbae10">
+          <t>
+            <v>Choose link text that makes sense</v>
+          </t>
+        </n>
+        <n t="concat" i="b2ce9305-09e0-5dae-9157-4882475dc20d">
+          <n t="menu">
+            <t>
+              <v>Preferences &gt; Knowledge &gt; Wikilinks and Transclusion</v>
+            </t>
+          </n>
+          <t>
+            <v> configures default display text. Templates substitute source information when proposing the text in the inserter. You still review that text; it is not a promise that every existing link caption will be rewritten after a rename.</v>
+          </t>
+        </n>
+        <n t="itemize" i="77f41a9b-153c-5357-806e-9a0e5e14e065">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> %TYPE%: object type. %NAME%: its name. %ATTRIBUTION%: attribution. %YEAR%: year.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> %FILESTEM%: filename without its extension. %FILENAME%: filename with the extension. %FILEPATH%: path within the vault.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> %NUMBER%: numbering obtained in the source document. %SUMMARY%: a first-sentence summary, truncated when necessary. %%: a literal percent sign.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="660fe08f-95be-5530-bee9-09a247cf1ab5">
+          <v>For example, %TYPE% %NUMBER% (%NAME%) can propose a caption for a numbered named theorem. Fields may be absent, so inspect the proposed caption before inserting it. Prefer meaningful names in prose when a number alone would force the reader to remember another document's numbering.</v>
+        </t>
+        <n t="big-figure" i="d68408b3-c44b-561a-8a94-6703f69b83ea">
+          <n t="image">
+            <t>
+              <v>images/preferences-links.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Preferences for wikilinks and transclusions. The default-text field and the placeholder reference belong to the same page.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="328102e8-4218-5b48-aa05-f10a9c3c2eca">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Edit &gt; Preferences</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Knowledge</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, and select the </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Wikilinks and Transclusion</v>
+                  </t>
+                </n>
+                <t>
+                  <v> tab.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>In the default-display-text field, try </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>%TYPE% %NUMBER% (%NAME%)</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Read the placeholder explanation below it; percent signs are part of the template.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Return to your practice note and open the wikilink inserter again. Choose a named, numbered theorem and inspect the proposed </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Display text</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>If the target has no name or number, edit the proposed text before finishing. A template supplies a starting point, not a substitute for checking that the caption makes sense.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="section*" i="9032487e-5cce-5cb5-a3fa-45f64f30419d">
+          <t>
+            <v>Independent copies and missing targets</v>
+          </t>
+        </n>
+        <n t="concat" i="2d0ad37a-a833-5016-bf77-c6e1eb26da7b">
+          <n t="menu">
+            <t>
+              <v>Document &gt; Flatten transclusions into new document</v>
+            </t>
+          </n>
+          <t>
+            <v> creates a new document with resolved inclusions expanded into content. Use it when you deliberately want a snapshot you can edit independently. It gives up the live source relationship; it is not a better form of transclusion.</v>
+          </t>
+        </n>
+        <t i="46862e3b-3656-5f97-b900-ae4181f7107f">
+          <v>If a reference cannot be resolved, check that the intended vault is loaded, that the source still exists, and that there is not a conflicting copy with the same identity. Do not repair an unresolved link by guessing a UUID. Locate the real source again through the chooser.</v>
+        </t>
+        <n t="concat" i="b653fa0f-0fe5-5658-b48d-ed8367a49b5c">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 08</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 10</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 14</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 18</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="7e91bc69-cce2-537d-abf9-352c530f1d61">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

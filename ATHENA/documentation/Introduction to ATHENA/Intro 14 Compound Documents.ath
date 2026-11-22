@@ -1,0 +1,304 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="09a7b44b-b242-5a6b-93da-e3a7b5dc1800">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Compound Documents</v>
+            </t>
+          </n>
+        </n>
+        <t i="48cf55d0-b1ec-5ae0-856a-fc5f5efecc57">
+          <v>ATHENA User Manual | Intro 14</v>
+        </t>
+        <t i="852ce4e2-8f97-53be-8eb5-17410a2e2c18">
+          <v>A compound document presents several source notes together. Its file extension is .avd. It is useful for reading a course as one sequence or exporting a collection without manually copying all its notes into a giant .ath file.</v>
+        </t>
+        <n t="section*" i="dca345c5-1b5a-52a9-953f-ae5c7a724e89">
+          <t>
+            <v>Prepare the source collection</v>
+          </t>
+        </n>
+        <t i="dfab0371-4a27-5149-9947-d7f8ce93126c">
+          <v>A compound document is based on a namespace. First create or choose a namespace in the active vault and inspect which files it matches. Its membership and sorting determine what the compound view includes and in what order. Read Intro 10 if namespace is a new term.</v>
+        </t>
+        <n t="enumerate" i="764ac261-e911-56bd-8c71-3e0a11df86bc">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Open the intended vault. In Namespace Manager, inspect the members of the group you want to combine.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Workspace &gt; New compound document</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Select the namespace when prompted. Give the compound descriptor a filename ending in .avd and save it in the vault.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Open the result and check the source boundaries and order before using it as a course-wide view.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="b1a688d2-b551-58d8-bb77-569e4703fba7">
+          <v>If no namespaces are available, the command cannot invent the collection for you. Create a suitable namespace first. If the result includes the wrong notes, correct the membership rule rather than deleting mathematical content from the combined view.</v>
+        </t>
+        <n t="concat" i="5a83ddf4-c6bc-5a44-b67c-84c2bddf6734">
+          <t>
+            <v>For a concrete first example, use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Practice notes</v>
+            </t>
+          </n>
+          <t>
+            <v> from Intro 10 and name the descriptor </v>
+          </t>
+          <n t="code*">
+            <t>
+              <v>Practice collection.avd</v>
+            </t>
+          </n>
+          <t>
+            <v>. The combined view should contain the distinguishable bodies of </v>
+          </t>
+          <n t="code*">
+            <t>
+              <v>Practice 1.ath</v>
+            </t>
+          </n>
+          <t>
+            <v> and </v>
+          </t>
+          <n t="code*">
+            <t>
+              <v>Practice 2.ath</v>
+            </t>
+          </n>
+          <t>
+            <v> in the expected order. Open one of those sources separately after a small edit through the AVD to check which file owns the changed text. Undo the practice edit if you do not want to keep it.</v>
+          </t>
+        </n>
+        <n t="section*" i="1694560e-37db-5ffe-b679-6b757ab15c2e">
+          <t>
+            <v>Editing still belongs to the sources</v>
+          </t>
+        </n>
+        <t i="53973f5f-3ce2-586b-a9b8-31dabe94c1b5">
+          <v>An AVD does not make its own independent copy of each member's text. Editing a member through the compound view edits that source document. A typo corrected there is a correction to the note, not just to a temporary compilation. Check which source you are in before making a large deletion or replacement.</v>
+        </t>
+        <t i="e9765a89-ebc9-5b1b-95e4-c9346bee3571">
+          <v>Saving the descriptor records the compound view, while source edits need to be saved to their source files. Closing a compound view can ask about changed source documents. Read that prompt: keeping sources open is not the same as saving them or throwing their changes away.</v>
+        </t>
+        <t i="5e98e253-f15e-55d3-94ec-dba5601fe085">
+          <v>Selection can span source boundaries. Begin with ordinary within-source editing until you are comfortable with those boundaries. Before cutting several sections from a compound view, make sure you mean to remove material from the underlying notes.</v>
+        </t>
+        <n t="section*" i="3bd68f32-cda7-54aa-9c80-50a059ad260c">
+          <t>
+            <v>Navigate across the collection</v>
+          </t>
+        </n>
+        <t i="29654dd2-1aa4-5961-afe5-fd09a6fa8cfe">
+          <v>The compound view can display relationships that cross physical files, including ProofTrack connections between a statement in one note and its proof in another. A continuous reading experience does not erase source identities. A wikilink still refers to the original object.</v>
+        </t>
+        <t i="f300119a-605c-5536-b932-f93c1c0c5982">
+          <v>Quick Switcher marks compound files with an AVD badge. Use that to distinguish a course-wide view from a note with a similar title. Opening a single source separately is useful when you want to check exactly which file owns the current content.</v>
+        </t>
+        <n t="section*" i="fd3f13e6-6a69-5dd0-bc80-8d0d2f94682c">
+          <t>
+            <v>Produce a combined PDF</v>
+          </t>
+        </n>
+        <n t="enumerate" i="eb988276-33f7-5c48-8de0-764e725ae985">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Finish and save the source edits you intend to include.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> With the compound document active, invoke PDF export and choose the destination.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Wait for the preparation and export to finish. Review the first and last pages and the joins between source documents.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> If you continue editing while the export is running, treat the exported PDF as the prepared snapshot. Export again when you need it to include later changes.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="5693add2-a565-5fa8-8ff3-8a662bb5d92a">
+          <v>Sharing the .avd file alone does not share the source notes, namespace data, figures, or styles. Send a PDF for a self-contained reading copy, or share the necessary vault material for an editable collection. Keep a backup of the sources independently of the exported PDF.</v>
+        </t>
+        <n t="section*" i="9c2aeff3-8d40-5cdc-9627-f743c56d1f6a">
+          <t>
+            <v>AVD or transclusion?</v>
+          </t>
+        </n>
+        <t i="b538a6dc-3556-5bb6-9801-b0adaf4734cb">
+          <v>Use an AVD to combine a collection of documents into one working view. Use transclusion to place selected knowledge inside another authored document with your own surrounding explanation. Use an ordinary copy only when you deliberately want independent content. These tools solve different reuse problems.</v>
+        </t>
+        <n t="concat" i="5ccccfe5-0ca3-593e-935e-cc3ad73f14c9">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 09</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 10</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 18</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="a4c6b0c3-7f71-552e-925c-4edc1c630ef4">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b9de135-64de-5972-9c99-bbd33ace9bf0</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

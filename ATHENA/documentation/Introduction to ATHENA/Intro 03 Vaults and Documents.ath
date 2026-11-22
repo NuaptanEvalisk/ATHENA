@@ -1,0 +1,386 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="638f9bf5-0712-5e22-9839-5ce0d7f1b613">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Vaults and Documents</v>
+            </t>
+          </n>
+        </n>
+        <t i="cfc991c3-dad7-5de8-81bf-fdab3a67b603">
+          <v>ATHENA User Manual | Intro 03</v>
+        </t>
+        <t i="584f4d0c-f114-54b7-9744-41588a840d9f">
+          <v>A document is one editable piece of writing. A vault is a folder that ATHENA treats as a connected collection of documents, images, and supporting information. A vault does not require an online account. You can begin with one local folder and a few notes.</v>
+        </t>
+        <n t="section*" i="98b586ef-82a5-5810-800e-fb3f73f656a1">
+          <t>
+            <v>Create a practice vault</v>
+          </t>
+        </n>
+        <n t="enumerate" i="233fec82-ef52-55e7-bd27-c018f6579bec">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Create an empty folder, for example ATHENA Practice, using your file manager. Choose a location you intend to keep.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> In ATHENA choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; Load Vault</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and select that folder itself, not a file inside it.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> When ATHENA finds no vault configuration in the folder, it opens the New Vault dialog. </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v> a name such as Practice and confirm.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Create a document and save it inside this folder. To bring the note from Intro 02 into the collection, open it and use Save as to save a practice copy inside the vault.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="5c1a7bfb-f400-5177-802c-191f538227b7">
+          <t>
+            <v>To open an existing vault, use the same Load Vault command and select its root folder. Loading the collection enables knowledge features such as vault search and reference insertion. Opening a lone .ath file is not the same operation. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Unload Vault</v>
+            </t>
+          </n>
+          <t>
+            <v> detaches the collection from the current session; it is not a delete command.</v>
+          </t>
+        </n>
+        <n t="section*" i="fa03e489-1527-51c3-b59f-54752aff8de6">
+          <t>
+            <v>Know what you are saving</v>
+          </t>
+        </n>
+        <n t="itemize" i="17b8e62b-7afc-5cc1-8944-af26c61e209a">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> An .ath file holds an editable ATHENA document, including its structured content and properties.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> An .avd file describes a compound view of a collection. Its source notes remain separate files; it is not a self-contained copy of them.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Images and other linked resources may be separate files. Copying only a note may leave these behind.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Vault configuration and databases record organization and other collection information. Do not treat every non-.ath file as disposable.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="2dca3e2d-a1f8-5774-846b-06eaefd2ff12">
+          <v>Save gives a new untitled document a location, or writes changes to its existing location. Save as writes under another name or location. Export creates a different representation, such as PDF. These are different jobs. After exporting, continue editing the .ath source.</v>
+        </t>
+        <n t="section*" i="7dab8605-b854-5fde-9c01-e0e4c165dad3">
+          <t>
+            <v>Browse, rename, and move</v>
+          </t>
+        </n>
+        <n t="concat" i="c5a63cbd-3eff-5d5a-bcd8-48c280cad091">
+          <t>
+            <v>Open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Vault Explorer</v>
+            </t>
+          </n>
+          <t>
+            <v> to browse physical files and folders. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Go &gt; Quick switcher</v>
+            </t>
+          </n>
+          <t>
+            <v> finds a known note without walking the directory tree. Give files descriptive names; numbering lecture notes or including a course abbreviation is useful, but it does not have to carry every aspect of their subject classification.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="ae88541d-6994-588d-be68-74eb119bd200">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>View &gt; Vault Explorer</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Expand the folder containing your practice note, then open the note from the file list. Check its tab title before editing.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>To find the same note without browsing folders, press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+Shift+O</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, type </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>First Mathematical</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, select the matching file, and press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. The path distinguishes files with similar names.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>If the collection is empty or the file is missing, check which vault is loaded. Loading a parent folder or a different vault does not search every folder on your computer.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="ad6af662-cf47-5f5d-bc61-ff04098b0632">
+          <v>Use ATHENA's vault-aware file operations when organizing notes, and inspect references after moving material between vaults. A link to a mathematical object uses its identity, not merely the spelling of its filename. That does not make an arbitrary external move between collections equivalent to moving a file within one managed collection. An exact filesystem copy can also carry the same object identities; it is not a reliable way to author a new, independent theorem.</v>
+        </t>
+        <n t="section*" i="9c977805-dcd4-5bad-a03f-9c0ee42711f9">
+          <t>
+            <v>Save status matters</v>
+          </t>
+        </n>
+        <n t="concat" i="78d3c898-1c73-5a14-9cbc-87ce6c190537">
+          <t>
+            <v>Realtime save, when enabled, writes edits without a manual Save after every change. It does not make saving infallible. If an error says saving has paused, resolve the error before assuming the disk contains your latest work. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Error messages</v>
+            </t>
+          </n>
+          <t>
+            <v> provides the diagnostic text. Do not close an unsaved document just to dismiss a warning.</v>
+          </t>
+        </n>
+        <n t="concat" i="ffe35a09-aefd-5e03-9b47-8eb693e07721">
+          <t>
+            <v>Preferences normally configure the working environment rather than an individual document. The option to take preferences with a vault can load that vault's preference set, so changing vaults may change the environment. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Document settings</v>
+            </t>
+          </n>
+          <t>
+            <v> edits the current document instead.</v>
+          </t>
+        </n>
+        <n t="section*" i="b4691e7c-0eb5-599c-9708-6b1b33a9c68b">
+          <t>
+            <v>Keep the whole collection recoverable</v>
+          </t>
+        </n>
+        <t i="15cb0a11-5708-5e16-b684-b8c6fba3ad6a">
+          <v>Back up the vault as a collection, including resources and its organizational data. A PDF of a course is useful to read, but cannot replace its editable sources and connections. Before experimenting with maintenance or synchronization, use a practice vault and read Intro 18.</v>
+        </t>
+        <n t="concat" i="971c8f81-ce30-53bf-ad8a-067f06a91ddc">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 04</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/1bd0417a-685a-5ef9-9397-8c4c2cbf10ad</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 10</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 14</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 18</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="ba47416b-95b2-52cb-8bf8-b1eb811f2e28">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/9455fd8e-a808-5f65-a1e7-2ff800207e91</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/1bd0417a-685a-5ef9-9397-8c4c2cbf10ad</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

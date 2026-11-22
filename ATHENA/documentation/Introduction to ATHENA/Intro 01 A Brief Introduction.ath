@@ -1,0 +1,357 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="62a28c51-6832-4045-aeb0-7fe191a4590f">
+        <n t="doc-data" i="6edc450d-2d34-4e56-bf53-5c6d97d200b7">
+          <n t="doc-title">
+            <n t="concat">
+              <t>
+                <v>Introduction to </v>
+              </t>
+              <n t="ATHENA" i="31e12d67-7dbc-4e91-9f92-0b7cd002bd39" />
+              <t>
+                <v>: A Brief Introduction</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="enunciation" i="e3a4b8fc-316d-43f3-a68e-e88eb20e5799">
+          <x>
+            <p n="athena:artifact-bindings" t="d">
+              <p n="enunciation" t="s">5aaff933-0c38-4e0d-9ad1-35ab3680da70</p>
+            </p>
+            <p n="kind" t="s">note</p>
+            <p n="legacy-tag" t="s">note</p>
+            <p n="name" t="h">
+              <t>
+                <v />
+              </t>
+            </p>
+            <p n="numbered" t="b">true</p>
+          </x>
+          <n t="document" i="440005fe-0553-4d36-be78-c95b0bbdd1ed">
+            <t>
+              <v>Copyright (C) 2026 Nuaptan Felix Evalisk.</v>
+            </t>
+            <t>
+              <v>Permission is granted to copy, distribute and/or modify this document under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the license is included in the section entitled "GNU Free Documentation License".</v>
+            </t>
+          </n>
+        </n>
+        <t i="c112f148-d03d-4853-a516-dbd76cd6363d">
+          <v>ATHENA is a mathematical knowledge base with an integrated structured editor. It is for writing mathematics, but also for keeping track of what you have written, connecting it to other knowledge, and finding it again when you need it.</v>
+        </t>
+        <t i="5d91c05b-ba0d-45f8-86ed-2909e4f55022">
+          <v>The name expands to The Advanced Typesetting and Hypertext Environment for Notes and Archives. You do not need to remember that. The more useful question is why you would want a knowledge base rather than a folder of beautifully typeset documents.</v>
+        </t>
+        <t i="e89d23cb-741a-440c-86f4-347bca4441aa">
+          <v>Suppose you are studying a subject over several semesters. Your material gradually accumulates: lecture notes, exercises, proofs, excerpts from books, slides, and observations that do not yet belong anywhere in particular. A file manager can organize the files. A typesetter can make the pages look good. Neither, by itself, tells you how all the mathematics fits together.</v>
+        </t>
+        <t i="4cc2c818-b879-4438-83b3-5f6c3fdf3e3e">
+          <v>You remember a lemma, but not which week it appeared in. You have proved a result twice because you did not recognize the earlier version. A definition is copied into three sets of notes, and only one copy has the correction you made last month. These are not primarily problems of page layout. They are problems of organizing knowledge.</v>
+        </t>
+        <n t="section*" i="ca040571-74d9-4351-9eda-5f9a7dee4bc6">
+          <t>
+            <v>Writing mathematics without leaving it</v>
+          </t>
+        </n>
+        <n t="big-figure" i="83aa597e-cc84-5437-956c-1c1d21708f3a">
+          <n t="image">
+            <t>
+              <v>images/editor-overview.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The actual ATHENA editor: an inline formula, a displayed fraction, a definition, a theorem, and its linked proof. The pale line in the left margin connects the theorem to the proof.</v>
+          </t>
+        </n>
+        <t i="38f26d11-f460-4b02-99a8-3ee7e39a5d63">
+          <v>Before organizing anything, you need a comfortable way to write. In ATHENA, the document you edit is already typeset. Fractions, subscripts, matrices, and other mathematical structures are edited in place; there is no separate source window to keep aligned with a rendered preview.</v>
+        </t>
+        <t i="19341283-397a-4969-9262-ca1a6c2d9c4a">
+          <v>This matters during ordinary mathematical work. You may be changing a hypothesis, trying a calculation, or repairing a proof rather than preparing a finished paper. A source-and-preview workflow makes you work with two representations of the same expression. You edit one and inspect the other. Compilation and preview synchronization can shorten that loop, but they do not remove it. That is unnecessary friction when the task is to think about mathematics, not its markup.</v>
+        </t>
+        <t i="95e07232-f32f-4324-b7ff-9bc227ba22c3">
+          <v>LaTeX is built around producing documents from source. A finished PDF may be excellent, but excellent output does not make the process of writing, revising, and connecting mathematical notes equally good. ATHENA starts from a different requirement: edit the mathematical structure directly. Export should deliver your work to someone else, not be a prerequisite for reading it yourself.</v>
+        </t>
+        <n t="section*" i="b0645032-9d3c-472f-82a4-4ecbf5960f49">
+          <t>
+            <v>A theorem is more than a decorated paragraph</v>
+          </t>
+        </n>
+        <t i="52ed4f0a-df84-4429-b5aa-becf45bb81ca">
+          <v>Live rendering alone is not enough. A document can look structured while providing very little structure for the application to work with.</v>
+        </t>
+        <t i="038cf90e-6225-4f9d-9fd2-c53ab148dfbe">
+          <v>Consider the Markdown example below. It uses a callout to display a theorem, with a name, an attribution, and a year written into the heading. A reader can understand it perfectly well.</v>
+        </t>
+        <n t="program" i="fb6eb40a-0061-4d45-a233-afa10d33d267">
+          <x>
+            <p n="language" t="s">Markdown</p>
+          </x>
+          <n t="document" i="b8c2eba8-2c68-4d97-8a54-708c22cb2170">
+            <t i="a2d4ab80-2b7f-4143-8d9f-a0daa0e26e88">
+              <v>&gt;[!note] Theorem **Some Great Theorem** by Thomas Anderson, 2079.</v>
+            </t>
+            <t i="4fea1d33-e068-49c2-b789-f8d71c7f5dcb">
+              <v>&gt; This is a paragraph of the theorem.</v>
+            </t>
+            <t i="bf008d3e-5272-4c57-975b-8010b2fbd1bb">
+              <v>&gt; Here is another paragraph.</v>
+            </t>
+            <t i="b48ad70e-1c74-4495-9d1c-300035cc0689">
+              <v>&gt; $$</v>
+            </t>
+            <t i="1a81e457-4ac5-434c-be7f-7006e9e69e9e">
+              <v>&gt; \Sigma S^n \approx S^{n+1}.</v>
+            </t>
+            <t i="030d55f6-65f0-4d33-9ad3-52900cf88a91">
+              <v>&gt; $$</v>
+            </t>
+          </n>
+        </n>
+        <t i="5713b03b-7e75-4f14-83df-ffd458581fe3">
+          <v>Now ask a few questions. Which part of the heading is the name? Is Thomas Anderson an attribution or part of that name? Is 2079 a year or another number in the title? Where does the theorem end if its contents include a list, a figure, and several paragraphs? Can another document refer specifically to this theorem rather than to the whole note?</v>
+        </t>
+        <t i="1f0bb3e8-3b41-45bc-99c9-acc8ab1bb269">
+          <v>A callout gives the theorem a recognizable appearance, not a mathematical data model. In this example, the application has to infer the name, attribution, and year from prose because they are not separate fields. Adding heading conventions and plugins can supply missing structure, but then those conventions and plugins become infrastructure you must maintain. For a mathematical knowledge base, treating each theorem as a decorated piece of text is the wrong starting point. Its structure should be explicit, not reconstructed from typography.</v>
+        </t>
+        <n t="concat" i="e038bef6-86eb-4289-800d-516b71605b93">
+          <t>
+            <v>In ATHENA, a theorem, definition, lemma, question, or proof is an </v>
+          </t>
+          <n t="em">
+            <t>
+              <v>enunciation</v>
+            </t>
+          </n>
+          <t>
+            <v>: a typed object with a body and structured properties. Its name, attribution, and year are separate from its body. Its identity is separate from both its title and its displayed number. Changing its name or its position need not turn it into a different object.</v>
+          </t>
+        </n>
+        <t i="4d5313cc-62ea-4ac5-9e34-1893452ffd24">
+          <v>That distinction is useful even before you build a large collection. You can revise the wording, change the presentation, or reorganize a document while retaining the object that other notes refer to. The formatting describes how to show the knowledge; it is not the only record of what the knowledge is.</v>
+        </t>
+        <n t="section*" i="1ccd5e8f-f291-4270-ac8b-f5b1cdd5becb">
+          <t>
+            <v>References should reduce the work of reading</v>
+          </t>
+        </n>
+        <t i="7356d8a9-5779-4da9-8660-170cc6872760">
+          <v>When reading mathematics, references such as "Proposition 3.67" and "Remark 2.14" can be surprisingly expensive. You stop, find the earlier statement, remember what you needed from it, and return to your argument. If the reference is to another book, the interruption is larger. The mathematics is already demanding enough without also requiring you to remember where every statement was printed.</v>
+        </t>
+        <t i="3fd7cf84-d3f0-465e-a4b6-c5e36b4d4f17">
+          <v>Numbering is useful within a finished exposition. It is not a good identity for an object in a growing collection. Numbers change when material is moved or inserted, and a number by itself says little outside its original document.</v>
+        </t>
+        <t i="02a9accf-d8ac-4de0-a280-6a44dbfe04a4">
+          <v>ATHENA links can address individual knowledge objects by stable identity. The visible text can remain meaningful to the reader, while the destination is not determined by that wording. A theorem can be linked from another note, previewed in context, or reached directly without searching through an entire source document.</v>
+        </t>
+        <t i="c2c71ec3-c0e1-492b-bf72-b05c92d69a43">
+          <v>ProofTrack adds another kind of connection: a proof or solution can be associated with the statement it addresses. The association does not depend on the two blocks remaining adjacent. This reflects how working notes actually grow: a statement may acquire another proof, a solution may be written later, or an argument may live in another document.</v>
+        </t>
+        <n t="section*" i="92735e1b-6735-4860-8d56-e4fcc2c70402">
+          <t>
+            <v>Bring the statement here</v>
+          </t>
+        </n>
+        <n t="concat" i="4e2e9abf-1cea-48f4-b101-952afefa65ab">
+          <t>
+            <v>Sometimes even a convenient link is not what you need. You do not want to visit the source; you want the statement beside the calculation you are reading. This is the purpose of </v>
+          </t>
+          <n t="em">
+            <t>
+              <v>transclusion</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <t i="db9fd9f1-24c2-449a-bd68-dc392e031ffe">
+          <v>Copying a theorem creates another copy to maintain. Transcluding it places a view of the source object into the current document. You can discuss the theorem in several contexts without treating each appearance as a separately authored statement. Changes to the source can then be reflected where it is included.</v>
+        </t>
+        <t i="8b03b790-58b9-40f5-a221-cdf4b71d8e28">
+          <v>Here is a small example. The following theorem is the source object, stored in this introduction. Its mathematical content is deliberately elementary so that the connection, rather than the theorem itself, is the interesting part.</v>
+        </t>
+        <n t="enunciation" i="b50f92a4-c32d-4300-9a31-0c04cf9d7403">
+          <x>
+            <p n="kind" t="s">theorem</p>
+            <p n="numbered" t="b">true</p>
+            <p n="name" t="h">
+              <t>
+                <v>Existence of a prime divisor</v>
+              </t>
+            </p>
+          </x>
+          <n t="document">
+            <t>
+              <v>Every integer greater than one has a prime divisor.</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="88ae240a-ff4c-469a-a665-e410373b1b1f">
+          <t>
+            <v>This is a link to </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Existence of a prime divisor</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b50f92a4-c32d-4300-9a31-0c04cf9d7403</v>
+            </t>
+          </n>
+          <t>
+            <v>. The words are the link text; the destination is the theorem itself. The source could instead live in a different document in this vault.</v>
+          </t>
+        </n>
+        <t i="cd6e9b50-9387-4692-b517-bcce50db008c">
+          <v>And here is a transclusion of that same theorem:</v>
+        </t>
+        <n t="transclude" i="8b75888e-7b82-4873-b9b8-b95e2dd8789b">
+          <n t="tuple">
+            <t>
+              <v>b50f92a4-c32d-4300-9a31-0c04cf9d7403</v>
+            </t>
+          </n>
+        </n>
+        <t i="9d1123f3-75b9-4e2a-a0fd-9bb21d3515b7">
+          <v>The two appearances are not two independently maintained theorems. The block above refers to the source object. That is the difference between repeating the text and reusing the knowledge.</v>
+        </t>
+        <n t="section*" i="04a22055-7049-4aac-9a4f-ef6b7b73579d">
+          <t>
+            <v>One collection, several ways to use it</v>
+          </t>
+        </n>
+        <n t="concat" i="3cdb6b63-a3ae-4dc6-84a3-446fd01ab20c">
+          <t>
+            <v>A </v>
+          </t>
+          <n t="em">
+            <t>
+              <v>vault</v>
+            </t>
+          </n>
+          <t>
+            <v> is the home of a collection of notes and their supporting material. Documents still have names and locations, but their useful boundaries need not be limited to files. A definition in one course can be relevant to a proof in another, and an exercise can lead back to a statement in a reading note.</v>
+          </t>
+        </n>
+        <t i="7e3d72fb-7065-416e-bc8b-56d6d1131dd3">
+          <v>This is why ATHENA combines editing with links, transclusion, search, and knowledge-oriented navigation. These are not unrelated conveniences around a typesetter. They are different ways to work with the same collection of structured material.</v>
+        </t>
+        <t i="2425dcc4-feea-424e-9fc5-80fac6256854">
+          <v>The same collection may also supply a handout, a compound document, a slideshow, or a website. Those outputs have different presentation requirements, but they need not become unrelated islands of content. Sharing and synchronization help move the collection between places; they do not replace the underlying task of maintaining its meaning.</v>
+        </t>
+        <t i="1d94f991-837c-43e0-a3f2-6ec0fda1c196">
+          <v>Search and AI-assisted retrieval can help you find relevant material, but they do not establish that a theorem is true or that its hypotheses have been satisfied. Explicit statements, source connections, and proofs remain essential. A mathematical knowledge base should make those easier to inspect, not hide them behind a convenient answer.</v>
+        </t>
+        <n t="section*" i="758cafb5-801b-435e-bee7-f9609a854392">
+          <t>
+            <v>ATHENA is NOT for everyone</v>
+          </t>
+        </n>
+        <t i="450e46ca-8aef-41b7-bc8c-650d82950d51">
+          <v>ATHENA is NOT for everyone. It is for people dissatisfied with both the source-and-compilation model of LaTeX and the Markdown-centered model of tools such as Obsidian. It is not a LaTeX editor, another Obsidian clone, or a conservative TeXmacs distribution. It is an experimental mathematical knowledge workstation.</v>
+        </t>
+        <t i="875dd324-730b-5c8b-aec7-94720979f1b4">
+          <v>If plain Markdown is enough, use Obsidian. If batch typesetting and control over source text are enough, use LaTeX. ATHENA exists for the uncomfortable middle: interactive mathematical writing at scale. It prioritizes semantic documents, native typesetting, cross-document structure, and vault-wide operations over broad ecosystem compatibility. It does not promise to preserve every LaTeX package or Markdown plugin workflow.</v>
+        </t>
+        <t i="3b5825eb-a706-5934-a2f9-16a0d86e3be3">
+          <v>Nor is ATHENA trying to be a universal editor. Code blocks, slides, and publishing serve the mathematical collection; they are not a commitment to replace a programming IDE, an office suite, or every specialist authoring tool. The central concern is the working life of mathematical knowledge: writing it, revising it, connecting it, finding it, reusing it, and presenting it.</v>
+        </t>
+        <t i="5570941d-7cd5-491f-b204-074550123337">
+          <v>You do not need an elaborate classification scheme before beginning. Start with a note. Write a definition as a definition and a theorem as a theorem. When a second note needs one of them, connect the two instead of making an untracked copy. The collection becomes a knowledge base through those small, useful connections, not through an obligation to organize everything in advance.</v>
+        </t>
+        <t i="97ab2acf-9862-4dd2-bfed-a0c3391d0a41">
+          <v>This help system is itself an ATHENA vault. The example above is ordinary document content, not a screenshot of a feature. The rest of the guide will introduce the practical details. For now, the aim is simple: spend less effort managing the containers of mathematics, and more effort understanding the mathematics inside them.</v>
+        </t>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>full-screen-mode</v>
+          </t>
+          <t>
+            <v>false</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-screen-height</v>
+          </t>
+          <t>
+            <v>1058400tmpt</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-screen-width</v>
+          </t>
+          <t>
+            <v>1394400tmpt</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>zoom-factor</v>
+          </t>
+          <t>
+            <v>1.14286</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-family</v>
+          </t>
+          <t>
+            <v>rm</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>12</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+      </n>
+    </n>
+    <n t="references">
+      <n t="collection" />
+    </n>
+  </n>
+</a>

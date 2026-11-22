@@ -1,0 +1,384 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="277ea949-2850-5c67-a34d-888c1fc7f434">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Pages, Printing and PDF</v>
+            </t>
+          </n>
+        </n>
+        <t i="83110cec-040f-5f03-a6ba-6f11e50e3c35">
+          <v>ATHENA User Manual | Intro 13</v>
+        </t>
+        <t i="60307c7e-459a-5c20-a697-d3f8c47a7645">
+          <v>Writing width and printed page width are different choices. Reflow is useful while editing; a paper layout shows the boundaries the printer will use. Before distributing a document, inspect the output at its actual page size.</v>
+        </t>
+        <n t="section*" i="5696b8ac-2618-59ba-8a64-bcd9441e1ef4">
+          <t>
+            <v>Choose a view in the lower-right selector</v>
+          </t>
+        </n>
+        <n t="itemize" i="2c7e29ea-3467-5c23-b594-c9aa2aa820dc">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Reflow wraps the document to the available editor width without fixed paper pages. A narrower window can produce more lines.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Continuous shows paper pages in a vertical sequence.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Book arranges paginated paper as a book view.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Panorama arranges paginated paper for a broader overview.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Slideshow uses explicit slide pages. It is not another arrangement of automatically paginated paper.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Customize opens the document settings for layout configuration.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="effa913b-9bbf-5baa-85a2-3b79dc1cb009">
+          <v>Continuous, Book, and Panorama share the paper pagination model; they arrange those pages differently. Zoom magnifies the view. It is not the same as increasing the document font size or changing the paper dimensions.</v>
+        </t>
+        <n t="big-figure" i="5203ad37-3306-5a9a-a7cd-cabd74d4286e">
+          <n t="image">
+            <t>
+              <v>images/layout-selector.png</v>
+            </t>
+            <t>
+              <v>4cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The lower-right selector separates reflow, three paper arrangements, and slideshow. Customize opens layout settings.</v>
+          </t>
+        </n>
+        <n t="section*" i="5b0e5e87-6e88-5b8e-8618-afb2c7d91c54">
+          <t>
+            <v>Prepare a paper document</v>
+          </t>
+        </n>
+        <n t="enumerate" i="3c43aaf1-89d7-5a85-ab97-c66a59223007">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Switch to Continuous. Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Document &gt; Document settings</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and check paper dimensions, orientation, and margins.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Read the first page, a page with a long equation or table, and the final page. Check headings at page boundaries and the space available to captions.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>View &gt; Thumbnails</v>
+                  </t>
+                </n>
+                <t>
+                  <v> for an overview of the pages. Return to the content to correct a problem rather than compensating with repeated blank paragraphs.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Save the editable document before exporting.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="b7c4b323-4845-5793-b9b8-8380c4bdf340">
+          <t>
+            <v>Ordinary paper content flows to subsequent pages as needed. When a new section must begin on a fresh page, use the page-break controls under </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Format &gt; Break</v>
+            </t>
+          </n>
+          <t>
+            <v>. Repeated </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> presses create empty paragraphs whose effect changes when the text above them changes.</v>
+          </t>
+        </n>
+        <n t="section*" i="129c4eff-2e2a-50da-97f9-627c9a181deb">
+          <t>
+            <v>Export a PDF</v>
+          </t>
+        </n>
+        <n t="enumerate" i="b404695e-4d2c-5088-aeac-2003a0a61872">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>File &gt; Export &gt; Export as Pdf</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and select an output filename.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Wait for completion, then open the exported PDF in a PDF viewer.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Check mathematical symbols, image sharpness, page breaks, and links. If you change the source afterward, export again to update the PDF.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="4449c6b7-0581-50ec-87b0-569230d8161e">
+          <n t="menu">
+            <t>
+              <v>File &gt; Print</v>
+            </t>
+          </n>
+          <t>
+            <v> and its preview commands are for the printing workflow. A preview is a reading surface, not another editable source document. Return to the editor to revise content. The printed result omits ordinary caret, selection, focus, and ProofTrack editing guides.</v>
+          </t>
+        </n>
+        <t i="e20d524e-dff3-589c-9d4e-75ed63d859da">
+          <v>A normal PDF is for reading and printing. It is not a lossless copy of all editable ATHENA structure. The separate PDF with embedded document option includes source material; choose that deliberately, especially when sharing content whose source contains private information or resources.</v>
+        </t>
+        <n t="section*" i="45febd7a-91d0-5745-8784-e103b62dbd09">
+          <t>
+            <v>Common layout surprises</v>
+          </t>
+        </n>
+        <n t="itemize" i="575471a6-a716-5535-a543-09d97a10000e">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> An equation fits Reflow but extends past a paper margin: the available widths differ. Restructure the equation or review the intended paper layout.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> The PDF has a different background from the editor: check whether you changed a display override in Preferences or the authored background in Document settings.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> The page breaks changed after a font change: font metrics affect line lengths and page heights. Inspect output again.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> A linked figure is missing on another machine: include its resource file or embed it before sharing the source.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="section*" i="26a72c6b-40dc-500f-a205-7684ace05312">
+          <t>
+            <v>Export a collection rather than a single note</v>
+          </t>
+        </n>
+        <t i="e088e3bb-ac7e-51c4-9a27-0eff5b3eb410">
+          <v>Open the relevant AVD when you want a combined PDF from several source documents. Exporting one constituent note is not the same operation. The compound exporter prepares source snapshots; edits made later are not guaranteed to be represented in the already prepared output. For a reproducible reading copy, finish and save the intended revisions before exporting.</v>
+        </t>
+        <n t="concat" i="7bae222e-9e6e-55ba-97bd-31d664f2fe29">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 11</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/24a65f6d-0311-51be-9d61-c47a21345df3</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 12</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 14</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 15</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b9de135-64de-5972-9c99-bbd33ace9bf0</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="4c7c059b-9bfd-563f-973b-ac80c08a3fd2">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

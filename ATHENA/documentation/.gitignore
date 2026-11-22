@@ -1,0 +1,7 @@
+# Runtime indexes, local history and machine-specific preferences.
+/.athena/
+/*.sqlite
+/*.sqlite-*
+/*.db
+/*.db-*
+/vprefs.json

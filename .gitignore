@@ -44,3 +44,6 @@ ATHENA/lib/
 /.codex/
 /ATHENA/tools/artifacts/*.gguf
 /misc/embedding/
+
+# Locally rendered documents and recovery archives.
+/output/

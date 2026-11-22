@@ -1,0 +1,428 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="bf10bd11-21ab-5dee-957a-c2615f50cd4c">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Start Here</v>
+            </t>
+          </n>
+        </n>
+        <t i="a9895a9c-7165-534d-94ef-4db3e22357d7">
+          <v>ATHENA User Manual | Intro 00</v>
+        </t>
+        <t i="b76c6e12-90dc-55d9-95d8-ff8ed4752f10">
+          <v>Copyright (C) 2026 Nuaptan Felix Evalisk.</v>
+        </t>
+        <t i="215a6356-5407-54fb-a8c8-c97f0974ccac">
+          <v>Permission is granted to copy, distribute and/or modify this document under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the license is included in the section entitled "GNU Free Documentation License".</v>
+        </t>
+        <n t="concat" i="5e9473ce-6eeb-59c1-b50e-2a88e66c18bf">
+          <t>
+            <v>Read the </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>GNU Free Documentation License</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/861f558e-0378-590f-b8e3-14465a5bbd7b</v>
+            </t>
+          </n>
+          <t>
+            <v> appendix. The unmodified license text also accompanies this vault as GFDL-1.3.txt.</v>
+          </t>
+        </n>
+        <t i="b2d34ffc-839f-5224-9ad0-7421bb58e9e7">
+          <v>This is the ATHENA User Manual. It starts from ordinary typing and mouse selection, not from experience with TeXmacs, LaTeX, or structured editors. You do not need a command language to write formulas, definitions, or proofs.</v>
+        </t>
+        <t i="7ad03fc3-35ef-5b31-9deb-055dd1001efd">
+          <v>Use a practice vault for the exercises. This manual is itself a vault, so its examples and cross-references are real document objects. Read it as reference material; copy an example into your own practice note when you want to change it.</v>
+        </t>
+        <n t="section*" i="2467b0a3-7ead-56fd-a61d-f371e49f0af7">
+          <t>
+            <v>How to read the instructions</v>
+          </t>
+        </n>
+        <n t="concat" i="74175c69-2ec8-5820-830f-4cca77aed676">
+          <n t="menu">
+            <t>
+              <v>File &gt; Save</v>
+            </t>
+          </n>
+          <t>
+            <v> means open File and choose Save. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+N</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> means hold </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Ctrl</v>
+              </t>
+            </n>
+            <t>
+              <v> while pressing N. A phrase such as e, then </v>
+            </t>
+          </n>
+          <n t="kbd">
+            <t>
+              <v>Tab</v>
+            </t>
+          </n>
+          <t>
+            <v> means successive key presses, not holding both keys. The names are the English interface labels. If you use another keyboard profile, check the menu or command palette rather than assuming every shortcut is unchanged.</v>
+          </t>
+        </n>
+        <t i="8de407a2-960b-502d-8ce0-618c0a5486d9">
+          <v>A caret is the blinking insertion line. A selection is a range chosen for copying or changing. A node is a structured object such as a formula or theorem. A vault is a managed folder of notes and resources. These terms are explained again where you first need them.</v>
+        </t>
+        <n t="section*" i="ef8045ff-b79e-531f-9463-bef3f2ef1934">
+          <t>
+            <v>Start writing</v>
+          </t>
+        </n>
+        <n t="concat" i="b95b7579-6353-580d-ab3a-d6aa635ce139">
+          <n t="hlink">
+            <t>
+              <v>Intro 01 - A Brief Introduction</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/62a28c51-6832-4045-aeb0-7fe191a4590f</v>
+            </t>
+          </n>
+          <t>
+            <v>: why ATHENA exists and who it is for.</v>
+          </t>
+        </n>
+        <n t="concat" i="33d50d65-9477-5720-a9d3-2b4d071112aa">
+          <n t="hlink">
+            <t>
+              <v>Intro 02 - Your First Mathematical Note</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/9455fd8e-a808-5f65-a1e7-2ff800207e91</v>
+            </t>
+          </n>
+          <t>
+            <v>: a first note, from an empty document to a PDF.</v>
+          </t>
+        </n>
+        <n t="concat" i="62615d85-b010-5c0f-9b35-94d747b8e030">
+          <n t="hlink">
+            <t>
+              <v>Intro 03 - Vaults and Documents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/638f9bf5-0712-5e22-9839-5ce0d7f1b613</v>
+            </t>
+          </n>
+          <t>
+            <v>: create a practice vault and understand what is saved.</v>
+          </t>
+        </n>
+        <n t="concat" i="b401ff08-86af-56b9-8756-57d40f7cda5a">
+          <n t="hlink">
+            <t>
+              <v>Intro 04 - Finding Your Way Around</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/1bd0417a-685a-5ef9-9397-8c4c2cbf10ad</v>
+            </t>
+          </n>
+          <t>
+            <v>: menus, panels, document navigation, and the command palette.</v>
+          </t>
+        </n>
+        <n t="concat" i="60ed4182-1ec9-5541-af80-c70320d9f508">
+          <n t="hlink">
+            <t>
+              <v>Intro 05 - Editing Structured Documents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>: caret movement, selection, and object boundaries.</v>
+          </t>
+        </n>
+        <n t="section*" i="5543093b-50c8-5820-94e8-e8f498a767ae">
+          <t>
+            <v>Write and connect mathematics</v>
+          </t>
+        </n>
+        <n t="concat" i="5630345a-1a4e-5647-818c-963d063eb89f">
+          <n t="hlink">
+            <t>
+              <v>Intro 06 - Writing Mathematics</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/72814b7d-4214-53a1-9f9d-8719197bf260</v>
+            </t>
+          </n>
+          <t>
+            <v>: formulas, fractions, powers, symbols, and brackets without markup.</v>
+          </t>
+        </n>
+        <n t="concat" i="fde8a865-9160-5a8d-9e56-0682a8349805">
+          <n t="hlink">
+            <t>
+              <v>Intro 07 - Equations and Math Grids</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/cead99b3-84e1-5b7c-8a4f-a368e8b0bfe5</v>
+            </t>
+          </n>
+          <t>
+            <v>: aligned derivations, matrices, and numbering.</v>
+          </t>
+        </n>
+        <n t="concat" i="b29d6c7d-b13a-5da1-bfe4-d6d9be066162">
+          <n t="hlink">
+            <t>
+              <v>Intro 08 - Definitions, Theorems and Proofs</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+          <t>
+            <v>: structured fields and ProofTrack associations.</v>
+          </t>
+        </n>
+        <n t="concat" i="84d2614d-9177-537f-b5e7-36f728f602a8">
+          <n t="hlink">
+            <t>
+              <v>Intro 09 - Linking and Reusing Knowledge</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+          <t>
+            <v>: wikilinks, previews, and transclusion.</v>
+          </t>
+        </n>
+        <n t="concat" i="047b3e4a-c6d4-5365-b4d2-c5b0acf933cc">
+          <n t="hlink">
+            <t>
+              <v>Intro 10 - Organizing and Searching a Vault</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>: namespaces, searches, and automatic links.</v>
+          </t>
+        </n>
+        <n t="section*" i="d69a04e3-73af-566a-a459-676be4119518">
+          <t>
+            <v>Prepare and share documents</v>
+          </t>
+        </n>
+        <n t="concat" i="0c99f0c7-e7c7-5099-9c85-383c7606712d">
+          <n t="hlink">
+            <t>
+              <v>Intro 11 - Images, Tables and Other Content</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/24a65f6d-0311-51be-9d61-c47a21345df3</v>
+            </t>
+          </n>
+          <t>
+            <v>: resources, tables, code, drawings, and citations.</v>
+          </t>
+        </n>
+        <n t="concat" i="551d243e-5f58-5303-87a3-3a87fdbf28f3">
+          <n t="hlink">
+            <t>
+              <v>Intro 12 - Styles and Document Settings</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v>: presentation, fields, and preference scope.</v>
+          </t>
+        </n>
+        <n t="concat" i="acde92fa-a5ed-56b6-a307-c5b2a66e47ca">
+          <n t="hlink">
+            <t>
+              <v>Intro 13 - Pages, Printing and PDF</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>: paper layouts and output checks.</v>
+          </t>
+        </n>
+        <n t="concat" i="11600b11-dc7d-5f66-8c25-0a796dcd2a17">
+          <n t="hlink">
+            <t>
+              <v>Intro 14 - Compound Documents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+          <t>
+            <v>: combine source notes in an AVD.</v>
+          </t>
+        </n>
+        <n t="concat" i="6ef11e9b-9b18-50ec-a6be-f758e3e5de1e">
+          <n t="hlink">
+            <t>
+              <v>Intro 15 - Slides and Presentations</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b9de135-64de-5972-9c99-bbd33ace9bf0</v>
+            </t>
+          </n>
+          <t>
+            <v>: page types, shared fields, and timed effects.</v>
+          </t>
+        </n>
+        <n t="concat" i="df49d79e-c60e-599b-8de6-b8d9c4d52329">
+          <n t="hlink">
+            <t>
+              <v>Intro 16 - Importing, Exporting and Publishing</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/53e4e2dc-8b3f-54bb-93be-d39d769cdeaf</v>
+            </t>
+          </n>
+          <t>
+            <v>: outside material, conversions, and websites.</v>
+          </t>
+        </n>
+        <n t="section*" i="08cc73dc-26c9-580f-a633-3d006cb4ad5c">
+          <t>
+            <v>Optional services and long-term care</v>
+          </t>
+        </n>
+        <n t="concat" i="07c9b832-ddd5-5255-9f53-3f6785c9e550">
+          <n t="hlink">
+            <t>
+              <v>Intro 17 - AI-Assisted Work</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b8867a1-20ab-590a-991d-f5061544744a</v>
+            </t>
+          </n>
+          <t>
+            <v>: selected context, review, retrieval, and disclosure.</v>
+          </t>
+        </n>
+        <n t="concat" i="5c66a45e-760a-573a-bcc9-e36672c3b15e">
+          <n t="hlink">
+            <t>
+              <v>Intro 18 - Keeping Your Vault Safe</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>: saves, mirrors, synchronization, and recovery.</v>
+          </t>
+        </n>
+        <n t="concat" i="46253afe-adf4-5b6d-afe3-6737b8573367">
+          <n t="hlink">
+            <t>
+              <v>Intro 19 - Customizing and Extending ATHENA</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0a7a0d73-b19c-5f70-83af-5c0cd29bd675</v>
+            </t>
+          </n>
+          <t>
+            <v>: preferences, styles, plugins, and maintenance hooks.</v>
+          </t>
+        </n>
+        <n t="concat" i="6cc44ab2-3ef3-5c9a-9371-e6f019ebb844">
+          <n t="hlink">
+            <t>
+              <v>Intro 20 - Troubleshooting and Reporting Problems</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/620e082e-0cdf-5542-9937-88035eb27b44</v>
+            </t>
+          </n>
+          <t>
+            <v>: preserve evidence and describe an actionable failure.</v>
+          </t>
+        </n>
+        <n t="section*" i="ce31c382-da36-524b-ae0f-48cb91cf9c96">
+          <t>
+            <v>A short route through the manual</v>
+          </t>
+        </n>
+        <t i="e279b9da-90d0-5031-922b-c2c84d8d9fba">
+          <v>For your first session, read Intro 02 and keep Intro 05 and Intro 06 beside it. Then read Intro 03, Intro 08, and Intro 09 to turn separate notes into connected knowledge. Read Intro 18 before trusting your only copy to any automated backup or synchronization setup. The remaining chapters can be consulted when their tasks arise.</v>
+        </t>
+        <t i="0ffdc395-33fd-5493-b962-9c7a528d15c2">
+          <v>The manual describes the current ATHENA 0.13 interface. Optional integrations depend on the build and configuration. It does not require you to enable AI, synchronize a vault, install plugins, or write source macros in order to use the editor.</v>
+        </t>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

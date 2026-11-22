@@ -1,0 +1,375 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="0a7a0d73-b19c-5f70-83af-5c0cd29bd675">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Customizing and Extending ATHENA</v>
+            </t>
+          </n>
+        </n>
+        <t i="af418310-2da9-5868-8f2c-e83d670a6b67">
+          <v>ATHENA User Manual | Intro 19</v>
+        </t>
+        <t i="f6819ec1-0da4-5af4-9a08-27bd83de485d">
+          <v>Customize the part of the system that owns the behavior you want. A display preference, a document style, and a plugin have different scopes. Begin with the smallest change that solves your actual need.</v>
+        </t>
+        <n t="section*" i="28c5f3b7-57ab-55eb-8ce7-628973076730">
+          <t>
+            <v>Preferences before source editing</v>
+          </t>
+        </n>
+        <n t="concat" i="f8304697-812a-5d92-8563-41e4c0a1fb44">
+          <t>
+            <v>Open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences</v>
+            </t>
+          </n>
+          <t>
+            <v> for appearance, editing, rendering, knowledge, vault, and integration settings. Change one group at a time and inspect the effect. When preferences are configured to travel with a vault, another vault may load another set; that is different from the current document's own settings.</v>
+          </t>
+        </n>
+        <t i="efba9c1f-3d3e-5d39-b220-2a32cf122a93">
+          <v>For colors, use the swatches and custom enunciation presets. For keyboard behavior, inspect the chosen keyboard profile and shortcut settings before assuming a printed key combination is universal. For document typography or paper geometry, use Document settings or the document style instead of changing unrelated interface preferences.</v>
+        </t>
+        <n t="section*" i="eebbb3c9-2868-52e2-97f3-383ed80dba2a">
+          <t>
+            <v>Styles provide reusable presentation</v>
+          </t>
+        </n>
+        <t i="c1ffc1d8-2784-5cc6-bfe2-ff95069ab424">
+          <v>A style is a reusable set of document presentation definitions, stored in an .ats resource. It can define typography and, for slides, declare page types, structured fields, and shared document variables. A custom slide style can add an affiliation or contact field without turning it into a fixed feature of every slide deck.</v>
+        </t>
+        <n t="concat" i="c8f2e7a8-67f3-578b-a3c8-15d25445b51a">
+          <t>
+            <v>Use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Style &gt; Custom styles &gt; Install custom style</v>
+            </t>
+          </n>
+          <t>
+            <v> to install one, and </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Custom styles manager</v>
+            </t>
+          </n>
+          <t>
+            <v> to inspect installed resources. Choose a trusted style and test it on a practice document. Include required resources when sharing editable work; a PDF does not install your style on the recipient's machine.</v>
+          </t>
+        </n>
+        <n t="concat" i="e3001c77-df71-5f42-8e86-caf3a5eff92d">
+          <t>
+            <v>Writing styles and document macros is advanced authoring. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Macros</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> and </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Edit preamble</v>
+              </t>
+            </n>
+            <t>
+              <v> expose those facilities, while </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Edit source tree</v>
+              </t>
+            </n>
+            <t>
+              <v> exposes the document structure. These are not required setup steps for normal mathematical input. The user manual describes their role; their programming interfaces belong in developer documentation.</v>
+            </t>
+          </n>
+        </n>
+        <n t="section*" i="7bfa8f99-fa6b-541a-9d00-0b5a43c0e9ba">
+          <t>
+            <v>Install and inspect a plugin</v>
+          </t>
+        </n>
+        <n t="enumerate" i="c558e1fa-eb22-52f9-8e96-b43af9789598">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Plugins &gt; Manage plugins</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Inspect the plugin identity, supplied commands, configuration, and requested access before starting it.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Review </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Preferences &gt; Plugins &gt; System access</v>
+                  </t>
+                </n>
+                <t>
+                  <v> when a plugin needs operating-system capabilities.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Try a plugin's commands on a practice note and check its status or errors before letting it operate across a valuable vault.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="adecd17d-289f-5604-87f6-ebbf7438bab2">
+          <v>A plugin may communicate with external services or run commands outside the document. Permission is about that access, not a statement that every output is correct. Grant only the access needed for the work. Stop a plugin you do not intend to run, especially one providing automatic maintenance behavior.</v>
+        </t>
+        <n t="section*" i="0a079cbe-c9ab-54b2-bda3-09c55a607827">
+          <t>
+            <v>Add a maintenance hook</v>
+          </t>
+        </n>
+        <n t="enumerate" i="ae6ad8fa-dd61-58bd-9edb-855930c6ad1a">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Install and configure a plugin that explicitly provides a suitable maintenance command.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Preferences &gt; Vault &gt; Maintenance</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Select its command in the hook chooser and choose Add hook.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Use the order controls or drag the list to place the hook relative to the other steps. The checkbox enables or disables a step without requiring you to discard its position.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Run the plugin as required and try an edit in a practice document. Check that its result and repeated processing are what you intended.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="f835e710-8fb2-5778-9756-eb17801788ef">
+          <n t="image">
+            <t>
+              <v>images/maintenance-order.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Vault &gt; Maintenance includes the Realtime order list. With no suitable plugin command available, Add hook is disabled.</v>
+          </t>
+        </n>
+        <t i="2d193749-11cb-5a13-b589-0054969083df">
+          <v>Select the step before using the up/down buttons. Its checkbox controls whether it runs; its position controls ordering among enabled steps. If the hook chooser is empty, first check that a plugin actually provides an eligible command. Typing an arbitrary command name into a note does not register a maintenance hook.</v>
+        </t>
+        <t i="043c0e67-3669-5dc1-967a-a319f0634e94">
+          <v>Maintenance commands must be safe to run again on the same source state. A stopped or failing plugin is not a successfully completed step, and later ordered steps may wait for it. The order list does not replace independent UUID, ProofTrack, or RAG indexing services.</v>
+        </t>
+        <n t="section*" i="5b254b26-2f10-5ad6-a66e-32c5aa53c7f4">
+          <t>
+            <v>Automation is optional</v>
+          </t>
+        </n>
+        <n t="concat" i="90d9286e-bb50-578c-b9f1-9499dec6fc9d">
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; AUDMAP REPL</v>
+            </t>
+          </n>
+          <t>
+            <v> exposes ATHENA's structured automation interface when available. It is intended for inspecting or controlling the application through explicit requests, not for ordinary text entry. Its font and terminal color scheme can be customized. A command typed there may operate on real application state: learn the interface on disposable documents.</v>
+          </t>
+        </n>
+        <t i="f7caa5b9-479d-50e8-b2a3-3e521ed2ce36">
+          <v>You do not need a plugin, REPL, custom style, or AI model to write the note from Intro 02. Add automation only when a repeated task justifies the access and maintenance it introduces.</v>
+        </t>
+        <n t="concat" i="5d7668d9-3c65-5f39-b9d7-ac2d327dc6f6">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 12</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 15</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b9de135-64de-5972-9c99-bbd33ace9bf0</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 18</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 20</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/620e082e-0cdf-5542-9937-88035eb27b44</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="75d2c75d-8ba2-580d-8669-c16b5536c8ca">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/620e082e-0cdf-5542-9937-88035eb27b44</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

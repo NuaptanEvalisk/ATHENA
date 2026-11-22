@@ -1,0 +1,948 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="72814b7d-4214-53a1-9f9d-8719197bf260">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Writing Mathematics</v>
+            </t>
+          </n>
+        </n>
+        <t i="7b78306a-4253-566c-be21-262195d0a757">
+          <v>ATHENA User Manual | Intro 06</v>
+        </t>
+        <t i="816c1c0d-6297-5681-9097-3b7def8d192e">
+          <v>Mathematical input is not ordinary text with an italic font. A formula is an editable region that understands structures such as fractions and subscripts. You can create those structures from menus without knowing any markup language.</v>
+        </t>
+        <n t="section*" i="0ea07b6b-0ca8-5448-9da8-899109b03e4a">
+          <t>
+            <v>Inline and displayed formulas</v>
+          </t>
+        </n>
+        <n t="big-figure" i="7e0bf8f2-29b3-5735-a815-6d16489ebfa2">
+          <n t="image">
+            <t>
+              <v>images/insert-displayed-formula.png</v>
+            </t>
+            <t>
+              <v>12cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Start in ordinary text. Open Insert, point to Insert mathematics, then click Displayed formula. This creates an empty mathematical region.</v>
+          </t>
+        </n>
+        <n t="concat" i="80b6cc8f-282c-5861-9136-512a9998b87b">
+          <t>
+            <v>An inline formula fits into a sentence. A displayed formula occupies its own block. Place the caret in ordinary text and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert mathematics &gt; Inline formula</v>
+            </t>
+          </n>
+          <t>
+            <v> or Displayed formula. The mathematics toolbar then becomes available. The following sentence contains a real inline formula:</v>
+          </t>
+        </n>
+        <n t="concat" i="6d366c25-794d-5b49-88e7-0309002a2625">
+          <t>
+            <v>For </v>
+          </t>
+          <n t="math">
+            <t>
+              <v>x=2</v>
+            </t>
+          </n>
+          <t>
+            <v>, adding one gives </v>
+          </t>
+          <n t="math">
+            <t>
+              <v>x+1=3</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <t i="5a828160-f862-5bd4-a297-8bb076a341f2">
+          <v>Type letters, digits, plus, minus, and equals directly. Spaces in a formula are not a substitute for paragraph layout. To resume a sentence, move beyond the formula's right boundary. You do not have to type dollar delimiters, a document preamble, or LaTeX commands.</v>
+        </t>
+        <n t="section*" i="dca3f7cd-8f5e-50fb-a57c-e195d0ffbfa3">
+          <t>
+            <v>Build a fraction</v>
+          </t>
+        </n>
+        <n t="enumerate" i="3e659b3e-c92b-5fce-b154-b4c93f5e8ce3">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Start with the caret in ordinary text. Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Insert mathematics &gt; Displayed formula</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. The caret moves to an empty formula on its own line.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Hold </v>
+                  </t>
+                  <n t="kbd">
+                    <t>
+                      <v>Ctrl</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>, press the / key once, then release both keys. This is written </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+/</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Two empty places appear, separated by a fraction bar. The caret starts above the bar, in the numerator. Do not type the letters frac or a backslash.</v>
+                </t>
+              </n>
+            </n>
+            <n t="big-figure" i="a54fba46-ff10-54cd-b064-73c3a89d6686">
+              <n t="image">
+                <t>
+                  <v>images/fraction-01-empty.png</v>
+                </t>
+                <t>
+                  <v>2.5cm</v>
+                </t>
+                <t>
+                  <v />
+                </t>
+                <t>
+                  <v />
+                </t>
+                <t>
+                  <v />
+                </t>
+              </n>
+              <n t="concat">
+                <t>
+                  <v>After </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+/</v>
+                  </t>
+                </n>
+                <t>
+                  <v>: the caret is in the empty numerator.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>1</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>. It appears above the bar. Now press the </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Down</v>
+                  </t>
+                </n>
+                <t>
+                  <v> arrow once. The caret moves below the bar into the denominator. Do not press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v>: you are moving between parts of the same fraction, not starting a new paragraph.</v>
+                </t>
+              </n>
+            </n>
+            <n t="big-figure" i="4ad29890-8493-59f6-9c61-32e4a062e74a">
+              <n t="image">
+                <t>
+                  <v>images/fraction-02-denominator.png</v>
+                </t>
+                <t>
+                  <v>2.5cm</v>
+                </t>
+                <t>
+                  <v />
+                </t>
+                <t>
+                  <v />
+                </t>
+                <t>
+                  <v />
+                </t>
+              </n>
+              <n t="concat">
+                <t>
+                  <v>After 1, </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Down</v>
+                  </t>
+                </n>
+                <t>
+                  <v>: the numerator contains 1 and the caret is in the empty denominator.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Type </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>2</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. It appears below the bar. You have entered one half.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Press the </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <t>
+                  <v> arrow once, after the 2. The caret leaves the denominator and sits to the right of the whole fraction, at the formula baseline.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>+1</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>. It must appear beside the fraction, not underneath its bar. If it appears in the denominator, undo that typing with </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+Z</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, move right out of the denominator, and try again.</v>
+                </t>
+              </n>
+            </n>
+            <n t="big-figure" i="3147b82e-73e9-59f6-a7e3-ac3cb08ed351">
+              <n t="image">
+                <t>
+                  <v>images/fraction-03-outside.png</v>
+                </t>
+                <t>
+                  <v>2.5cm</v>
+                </t>
+                <t>
+                  <v />
+                </t>
+                <t>
+                  <v />
+                </t>
+                <t>
+                  <v />
+                </t>
+              </n>
+              <n t="concat">
+                <t>
+                  <v>After 2, </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, +1: the added term is outside the fraction.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> To resume ordinary text, press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <t>
+                  <v> at the end of the displayed formula. Press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v> outside the formula to start a following paragraph, then type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>a</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> normal sentence.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="math-block" b="0" i="8582b05c-e42c-5065-b122-043143655ea0">
+          <n t="concat">
+            <n t="frac">
+              <t>
+                <v>1</v>
+              </t>
+              <t>
+                <v>2</v>
+              </t>
+            </n>
+            <t>
+              <v>+1</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="df59a155-d54e-5869-bb31-93b9fb2e5df2">
+          <t>
+            <v>The complete fraction exercise is: </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+/</v>
+            </t>
+          </n>
+          <t>
+            <v>, 1, </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Down</v>
+            </t>
+          </n>
+          <t>
+            <v>, 2, </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Right</v>
+            </t>
+          </n>
+          <t>
+            <v>, +1. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Down</v>
+            </t>
+          </n>
+          <t>
+            <v> and </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Right</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> mean single presses of the arrow keys, not words to type. You can also insert the fraction through </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Insert &gt; Mathematics &gt; Insert a fraction &gt; Standard fraction</v>
+              </t>
+            </n>
+            <t>
+              <v>. A slash typed without </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Ctrl</v>
+              </t>
+            </n>
+            <t>
+              <v> produces an ordinary slash, not this structure.</v>
+            </t>
+          </n>
+        </n>
+        <n t="section*" i="b83338d1-1d9a-574c-8043-6140a2b7b9c0">
+          <t>
+            <v>Powers, subscripts, and roots</v>
+          </t>
+        </n>
+        <n t="enumerate" i="a1fb5578-2cf1-5c5a-bdd8-b9ea0b7e0e9e">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Start a fresh formula. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>x</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>, then the ^ character. The caret moves to a smaller raised position. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>2</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>, press </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v> once to leave that superscript, then type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>+1</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>. The +1 belongs on the main baseline, not beside the raised 2. On keyboards where ^ is a dead key, use </v>
+                  </t>
+                  <n t="menu">
+                    <t>
+                      <v>Insert &gt; Mathematics &gt; Insert a script &gt; Superscript</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> instead.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Start a fresh formula. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>a</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>, then the _ character. The caret moves to a smaller lowered position. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>n</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>, press </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v> once, then type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>+1</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>. Check that the +1 is on the main baseline. The _ character is an underscore, not a space.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <n t="concat">
+                  <t>
+                    <v> Start a fresh formula. Hold </v>
+                  </t>
+                  <n t="kbd">
+                    <t>
+                      <v>Ctrl</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> and press 2 to create a square root. Type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>y</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v> under its bar. Press </v>
+                  </t>
+                </n>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <n t="concat">
+                  <t>
+                    <v> once to move outside the root, then type </v>
+                  </t>
+                  <n t="code*">
+                    <t>
+                      <v>+1</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>. Check that +1 is not under the bar. The menu alternative is </v>
+                  </t>
+                  <n t="menu">
+                    <t>
+                      <v>Insert &gt; Mathematics &gt; Insert a root &gt; Square root</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="math-block" b="0" i="1af4ff63-612f-5f7f-b8eb-34eb26c93ee2">
+          <n t="concat">
+            <n t="scripts" p="r">
+              <t>
+                <v>x</v>
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v>2</v>
+              </t>
+            </n>
+            <t>
+              <v>+</v>
+            </t>
+            <n t="scripts" p="r">
+              <t>
+                <v>a</v>
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v>n</v>
+              </t>
+              <t>
+                <v />
+              </t>
+            </n>
+            <t>
+              <v>=</v>
+            </t>
+            <n t="sqrt">
+              <t>
+                <v>y</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="97e6e331-b71a-5293-84f0-49c2c76ab9f8">
+          <t>
+            <v>The same operations are available under </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Mathematics &gt; Insert a script</v>
+            </t>
+          </n>
+          <t>
+            <v>. A superscript is the small part above and to the right of a base; a subscript is below it. These are positions, not a request to shrink ordinary text manually.</v>
+          </t>
+        </n>
+        <n t="section*" i="ebd8e673-d33f-5dfe-bbe8-973aa249bbaf">
+          <t>
+            <v>Choose symbols without learning their command names</v>
+          </t>
+        </n>
+        <n t="concat" i="0025ff7e-e62b-5a67-89fc-3e58a623aa84">
+          <t>
+            <v>The mathematical toolbar has symbol menus. You can also choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert handwritten symbol</v>
+            </t>
+          </n>
+          <t>
+            <v>, draw a symbol, and select the intended recognition candidate. Check the candidate before accepting it: similar-looking letters and mathematical operators can have different meanings.</v>
+          </t>
+        </n>
+        <n t="concat" i="0346e372-29a2-5d7b-9396-6c014d61ffd8">
+          <t>
+            <v>The ESC quick inserter opens a searchable list of configured symbols and templates. Press </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Esc</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>, type </v>
+            </t>
+            <n t="code*">
+              <t>
+                <v>a</v>
+              </t>
+            </n>
+            <t>
+              <v> search, inspect the selected candidate, and press </v>
+            </t>
+          </n>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> to accept it. A template may insert several editable parts at once. </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Preferences &gt; Editing &gt; Maths and Programming</v>
+              </t>
+            </n>
+            <t>
+              <v> contains its </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Edit symbols</v>
+              </t>
+            </n>
+            <t>
+              <v> control.</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="b05addb3-ea9c-5c17-8f6b-56ea43c05d0c">
+          <t>
+            <v>TAB cycling offers variants of recently typed input. In mathematical mode, type e and then press </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Tab</v>
+            </t>
+          </n>
+          <t>
+            <v> to obtain epsilon; further </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Tab</v>
+            </t>
+          </n>
+          <t>
+            <v> presses cycle available variants. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Shift+Tab</v>
+            </t>
+          </n>
+          <t>
+            <v> cycles backward. The action depends on the preceding input, so </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Tab</v>
+            </t>
+          </n>
+          <t>
+            <v> is not simply an indentation key here. Symbol menus remain available when you do not know a cycle.</v>
+          </t>
+        </n>
+        <n t="section*" i="a6010803-a2d3-52ac-8f01-28bd4c15d0aa">
+          <t>
+            <v>Brackets and evaluation</v>
+          </t>
+        </n>
+        <t i="a1168387-4096-59bb-abf9-c8bc66a0a980">
+          <v>Type an opening bracket and fill its contents. Paired delimiters can grow with the expression. Mixed endpoints such as [0,1) are valid; the two endpoints need not be the same bracket family. Square-bracket TAB variants include floor and ceiling. These are genuine delimiters, not a pair of lines drawn beside an expression.</v>
+        </t>
+        <n t="math-block" b="0" i="e208a5e8-dd4a-5f21-848e-10a5115413de">
+          <d l="[" r=")" s="a">
+            <t>
+              <v>0,1</v>
+            </t>
+          </d>
+        </n>
+        <n t="concat" i="521bc564-9261-5a03-9e6a-c3331fdd518d">
+          <n t="concat">
+            <t>
+              <v>An evaluation bar means that an expression is evaluated at a value or between bounds. Select the expression inside a formula, then use </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Insert &gt; Mathematics &gt; Evaluation bar</v>
+              </t>
+            </n>
+            <t>
+              <v> or </v>
+            </t>
+          </n>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+|</v>
+            </t>
+          </n>
+          <t>
+            <v>. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+|</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> means holding </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Ctrl</v>
+              </t>
+            </n>
+            <t>
+              <v> while producing the vertical-bar character; on many keyboards that also requires </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Shift</v>
+              </t>
+            </n>
+            <t>
+              <v>. Fill the bounds using the script positions, rather than typing a decorative line.</v>
+            </t>
+          </n>
+        </n>
+        <n t="section*" i="424ed5e1-2efb-5fcc-b85f-e71432f5c306">
+          <t>
+            <v>Learn optional text commands later</v>
+          </t>
+        </n>
+        <t i="c614deda-19a4-5b5f-bd7e-d3aefa9f54c3">
+          <v>The backslash input tool and LaTeX formula importer are additional ways to enter mathematics. They are not prerequisites for the operations above. LaTeX is a text command language for typesetting; if you have never used it, leave that importer for material someone supplies in that format.</v>
+        </t>
+        <n t="concat" i="9c7ed721-faac-5712-8539-73fdd883d4dd">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 05</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 07</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/cead99b3-84e1-5b7c-8a4f-a368e8b0bfe5</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 16</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/53e4e2dc-8b3f-54bb-93be-d39d769cdeaf</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="6ea168d1-101d-5bcb-a3b7-8ff329a0af3b">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/cead99b3-84e1-5b7c-8a4f-a368e8b0bfe5</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

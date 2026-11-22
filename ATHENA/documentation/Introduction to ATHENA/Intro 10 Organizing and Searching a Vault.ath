@@ -1,0 +1,780 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="95742bac-70db-55c8-9e2e-467098e4925e">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Organizing and Searching a Vault</v>
+            </t>
+          </n>
+        </n>
+        <t i="d85096ee-a091-552c-b5d4-fd74547101b8">
+          <v>ATHENA User Manual | Intro 10</v>
+        </t>
+        <t i="1e132440-85ff-50b3-b3dc-d862bea7d86b">
+          <v>You do not need to design a classification system before writing your first note. Start with clear filenames and real headings. Add collection structure when finding, reusing, or combining notes becomes difficult.</v>
+        </t>
+        <n t="section*" i="325d30f8-c50d-53c7-b454-4072d005e5f9">
+          <t>
+            <v>Choose the right search</v>
+          </t>
+        </n>
+        <n t="itemize" i="fe6ee772-c2b6-5f06-ac32-f87c9d7bdef2">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Go &gt; Quick switcher</v>
+                  </t>
+                </n>
+                <t>
+                  <v> finds documents by name or path. Use it when you know which file you want.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+F</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, or </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Edit &gt; Search</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, searches the current document, including structured enunciation fields. Use the result controls to move between matches.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Edit &gt; Global search</v>
+                  </t>
+                </n>
+                <t>
+                  <v> searches content across the active vault. It can narrow results by namespace and enunciation type.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="enumerate" i="f2a24e3a-ef7e-505e-8bcd-c668749a7370">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Edit &gt; Global search</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Click in the query editor at the top of the pane and type </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>even integer</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Start with the Intro 08 example saved in the active practice vault.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Content matching</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and enable </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Case-insensitive</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Leave </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Fuzzy</v>
+                  </t>
+                </n>
+                <t>
+                  <v> off for this first search, so you can check a literal phrase before trying approximate matching.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Press </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Search</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Select a result in the list below and read the preview beside it. Check both its source path and its statement; the badge alone does not identify the right definition.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Definition</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in the enunciation filter and search again to narrow the results. Clear this filter when you want to include ordinary paragraphs or other kinds of statement.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Press </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Open and locate</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to open the selected source at the match. Click back in the document if you want to edit; typing in the search pane changes the query, not the source.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="79cd9071-1bf1-5fd9-8e13-fc608618081d">
+          <n t="image">
+            <t>
+              <v>images/global-search.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>A content search for even integer, restricted to Definition. Select a result to inspect it, then Open and locate to visit its source.</v>
+          </t>
+        </n>
+        <n t="concat" i="c508cbd2-95a1-5e00-8d5f-7fd01cc164b7">
+          <t>
+            <v>If nothing is found, remove the enunciation and namespace filters, check the active vault, and try a shorter phrase. Only after that try </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Fuzzy</v>
+            </t>
+          </n>
+          <t>
+            <v> or a semantic search. This distinguishes a restrictive query from a missing or unindexed source.</v>
+          </t>
+        </n>
+        <t i="54a3e239-fd28-5fd7-8705-e273e1f95951">
+          <v>Content matching looks for the requested content. Semantic search looks for related meaning and requires the corresponding retrieval index. Hybrid search combines the approaches. A plausible semantic result is a suggestion to read, not proof that a statement contains the exact words or satisfies the hypotheses you need.</v>
+        </t>
+        <n t="section*" i="f5641d4f-6df1-5335-a3c5-5db7082d1088">
+          <t>
+            <v>Folders and namespaces answer different questions</v>
+          </t>
+        </n>
+        <t i="aaed4e02-b306-5751-b494-a66088e35e7c">
+          <v>A folder says where a file is stored. A namespace groups documents according to a naming rule and can participate in a hierarchy. A set of lecture notes might belong to both a course organization and a subject organization without making two physical copies.</v>
+        </t>
+        <n t="concat" i="4da9f121-57ec-5bbc-9445-6565791b55a3">
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Namespace Manager</v>
+            </t>
+          </n>
+          <t>
+            <v> defines these groups; </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Namespace Explorer</v>
+            </t>
+          </n>
+          <t>
+            <v> browses them. A Concrete namespace matches filenames and can supply a style and initial content for new documents. Semi-concrete matches files using a template and sorter. Abstract groups other namespaces rather than matching files directly.</v>
+          </t>
+        </n>
+        <t i="378f38f2-cb67-581a-96ea-195d5567f0f6">
+          <v>A namespace template is a filename-matching pattern, not a template for the paragraphs inside a note. Initial content is a separate option. Before using a namespace for a compound document or a website, inspect its member list. A broad pattern can include notes you did not intend to publish; a narrow one can silently leave notes out.</v>
+        </t>
+        <n t="section*" i="bd2afa08-ca81-56cb-80d2-ef4e47d12e2c">
+          <t>
+            <v>Try a small namespace before a large hierarchy</v>
+          </t>
+        </n>
+        <n t="enumerate" i="69709802-1237-541f-80c0-cec7ca1a6843">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Create two ordinary documents in a practice vault and save them as </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Practice 1.ath</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Practice 2.ath</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Give each a short, different body so that you can recognize it later.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Workspace &gt; Namespace Manager</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, then </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>New namespace</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. In the wizard, select </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Concrete</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Next</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>On </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Namespace Details</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, enter </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Practice notes</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Name</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>Practice %N</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Template</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Include the space before the percent sign; do not append </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>.ath</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to this pattern.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Leave </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Sorter .luau path</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Style path</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Initial content</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, and </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Explicit parents</v>
+                  </t>
+                </n>
+                <t>
+                  <v> empty for this example. These are optional choices, not missing required data. Click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Next</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>On the homepage page, leave homepage creation disabled for this exercise and continue. Review the confirmation page, then click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Finish</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="8335ce69-d0ce-5c73-85fd-f15e63b79817">
+          <n t="image">
+            <t>
+              <v>images/namespace-wizard.png</v>
+            </t>
+            <t>
+              <v>12cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The namespace details page. Practice %N matches the stems Practice 1 and Practice 2; optional resource paths are empty.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="35b7c675-35dd-5242-9022-88839856b8e4">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Back in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Namespace Manager</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, select </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Practice notes</v>
+                  </t>
+                </n>
+                <t>
+                  <v> in the left list. The </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Definition</v>
+                  </t>
+                </n>
+                <t>
+                  <v> tab shows the saved rule. Change it there and use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Update namespace</v>
+                  </t>
+                </n>
+                <t>
+                  <v> if you need to correct a typo.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Matched Files</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. You should see both practice notes and the captured numbers 1 and 2. If you see neither, check the exact filename stems and confirm both files were saved inside the current vault.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>Do not proceed to compound-document or website creation until this list contains exactly the intended files. A namespace that exists but matches nothing does not supply content to those features.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="613fe98b-2e80-54c5-b72c-1e037ebadb03">
+          <n t="image">
+            <t>
+              <v>images/namespace-definition.png</v>
+            </t>
+            <t>
+              <v>13cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The created namespace in the manager. Definition edits the matching rule; it does not edit the bodies of its documents.</v>
+          </t>
+        </n>
+        <n t="big-figure" i="d82b1d13-1593-5cf9-b9c8-b9241306298e">
+          <n t="image">
+            <t>
+              <v>images/namespace-files.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Matched Files confirms both members and the values captured by %N. Check this list before using the namespace for an AVD.</v>
+          </t>
+        </n>
+        <t i="96662d51-67b0-5f51-9371-c023e7b04ab5">
+          <v>Namespaces are not arbitrary tags attached by dragging every paragraph into a list. Their membership rules matter. Use the manager's explicit parent relationships when arranging groups; a relationship between groups is not the same operation as moving a file on disk.</v>
+        </t>
+        <n t="section*" i="dceafaea-eee5-5f15-acfe-587039fdc03c">
+          <t>
+            <v>Automatic links while reading</v>
+          </t>
+        </n>
+        <t i="af673ffb-91fc-5310-ab85-0ffa244000b0">
+          <v>Radioactive links highlight text that matches indexed knowledge, without requiring you to insert an explicit link at every occurrence. Several possible destinations can produce a disambiguation choice. Inspect the candidates: a word can have unrelated meanings in different subjects.</v>
+        </t>
+        <t i="a8bb249c-14cf-5dc9-b88e-0c48e08ba2a7">
+          <v>These highlights are suggestions derived from the collection. They are not authored citations, and changing a display preference does not remove a stored wikilink. Definition names and generated enunciation labels are excluded from being highlighted as ordinary body occurrences. A definition can still supply names that are matched elsewhere.</v>
+        </t>
+        <n t="concat" i="46bd2ad6-4e4a-5aaf-86ed-116cb9b535c4">
+          <t>
+            <v>Use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Artifacts manager</v>
+            </t>
+          </n>
+          <t>
+            <v> to inspect indexed entries when investigating unexpected matches. Prefer an explicit wikilink when the intended citation matters more than the convenience of automatic matching. Indexing may finish after the first document display; a newly written name need not acquire highlights instantly.</v>
+          </t>
+        </n>
+        <n t="concat" i="79b7ce71-8ecf-527e-911b-22c74f916c9b">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 04</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/1bd0417a-685a-5ef9-9397-8c4c2cbf10ad</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 09</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 14</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/09a7b44b-b242-5a6b-93da-e3a7b5dc1800</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 17</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b8867a1-20ab-590a-991d-f5061544744a</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="a155f1cc-cfd7-57ce-839f-cc75209123f8">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/24a65f6d-0311-51be-9d61-c47a21345df3</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

@@ -1,0 +1,362 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="ea8e91e2-3262-57a2-9770-ae1e34488c5e">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Keeping Your Vault Safe</v>
+            </t>
+          </n>
+        </n>
+        <t i="f3bccef2-70cf-5b08-817c-1c750fb291ac">
+          <v>ATHENA User Manual | Intro 18</v>
+        </t>
+        <t i="bc741644-8741-5eaa-b01e-3ba27e7791a4">
+          <v>Saving, mirroring, synchronization, history, and backup are different protections. No single checkbox makes them equivalent. Know which copy you would recover from after an accidental deletion, a broken disk, or an incorrect edit that has already synchronized.</v>
+        </t>
+        <n t="section*" i="4c251d71-5da0-5517-903c-682f89d6641a">
+          <t>
+            <v>Save the current work</v>
+          </t>
+        </n>
+        <t i="d71a76e2-d833-588b-ac4d-20eb0253efe2">
+          <v>Save writes the current source. Realtime save reduces the need to invoke it manually during editing, but a failed save can leave newer changes only in the running application. Treat an error saying that realtime save is paused as a data-preservation problem. Record the error and preserve the current content before closing or restarting.</v>
+        </t>
+        <n t="concat" i="3d2f8366-f444-555f-94a7-2655b9a22b9e">
+          <t>
+            <v>Use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Document History</v>
+            </t>
+          </n>
+          <t>
+            <v> when you need to inspect recorded history for a document. History is useful, but do not assume it contains every keystroke or remains available independently of the vault and its storage. Keep an external recovery copy as well.</v>
+          </t>
+        </n>
+        <n t="section*" i="2f2d240d-eb00-5289-b9f1-6e94dca86557">
+          <t>
+            <v>Configure a mirror deliberately</v>
+          </t>
+        </n>
+        <n t="enumerate" i="a414ab9a-2e25-5498-86e9-836ba85d7c94">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Preferences &gt; Vault &gt; Backup</v>
+                  </t>
+                </n>
+                <t>
+                  <v> with the intended vault active.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Choose Add local folder or Add destination. Use a dedicated destination separate from the working vault.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Choose a trigger: Every successful save, Vault maintenance, or Idle for 5 minutes.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Verify that the expected files arrive at the destination and that you can open a recovery copy separately.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="474c23ae-7c3e-5460-9c93-85b659615250">
+          <v>Each dispatcher maintains a one-way mirror of the active vault. Files deleted from the source are also deleted from the mirror. This is important: the mirror is not a versioned archive against accidental deletion. It also excludes the internal .backup directory and designated RAG backup directories.</v>
+        </t>
+        <t i="a3de8666-8946-5eb8-8c07-bfb4c262a4d3">
+          <v>Realtime save combined with Every successful save can repeatedly synchronize a large vault while you type, increasing disk activity and CPU use. Preferences displays a warning for this combination. Idle for 5 minutes avoids triggering a whole-vault mirror on each successful realtime save, at the cost of a delay before the mirror catches up.</v>
+        </t>
+        <n t="big-figure" i="44b35323-ef8b-5b3b-9197-29ddac35e5ba">
+          <n t="image">
+            <t>
+              <v>images/backup-warning.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>A mirror configured for Every successful save while Realtime save is enabled. The warning explains the potentially expensive combination.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="ae263800-c63b-52d3-8b05-cfcb6c0656a9">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Select the destination row in </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Preferences &gt; Vault &gt; Backup</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Open its </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Trigger</v>
+                  </t>
+                </n>
+                <t>
+                  <v> dropdown and choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Idle for 5 minutes</v>
+                  </t>
+                </n>
+                <t>
+                  <v> if you want to avoid a mirror run for every realtime save.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>After an editing session and the idle delay, inspect the destination with your file manager. Check a recently changed practice file, not merely whether the destination folder exists.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>To stop using that destination, select the row and choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Remove selected</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Removing the dispatcher is configuration removal; it does not recover an earlier deleted source file or create a versioned backup.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="section*" i="6a5603c1-2669-5b4c-9fae-f1d6e90090d7">
+          <t>
+            <v>Keep recovery points as well as current copies</v>
+          </t>
+        </n>
+        <t i="6be73972-4115-5e12-b3fd-c4b5738a1fd0">
+          <v>Use a separate versioned backup or snapshot process when you need to recover content that was deleted or corrupted before the latest mirror. Retention determines how far back recovery is possible. A backup on the same physical device as the working vault does not protect against loss of that device.</v>
+        </t>
+        <t i="a72c9c2e-899e-5294-8f1d-196dfe2a930b">
+          <v>Back up the collection, not just visible .ath files. Images, namespace information, material records, custom resources, and relevant vault configuration can be necessary to reconstruct the working environment. Test recovery into a separate folder rather than overwriting the only current copy.</v>
+        </t>
+        <n t="section*" i="56e95566-3d3c-5b51-b7f2-1a2bc48bea7a">
+          <t>
+            <v>Synchronization is a sharing mechanism</v>
+          </t>
+        </n>
+        <n t="concat" i="ec092fe3-5144-5107-826e-29f72193c7df">
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Hodarium</v>
+            </t>
+          </n>
+          <t>
+            <v> manages vault synchronization, devices, and connections. Verify which vault and devices you are connecting before enabling exchange. Synchronization propagates changes; it can propagate an unwanted change too. It is not a replacement for an independent recovery history.</v>
+          </t>
+        </n>
+        <t i="fe41bc01-d08c-5073-85c4-fd41d4dce5be">
+          <v>Resolve reported conflicts by inspecting the competing content, not by choosing the newest timestamp blindly. Preserve the original copies until you understand the conflict. Do not start two unrelated synchronizers on the same vault and assume they share ATHENA's document semantics.</v>
+        </t>
+        <n t="section*" i="e72e2200-ce49-57f4-a804-4dbef2f7328b">
+          <t>
+            <v>Maintenance and hooks</v>
+          </t>
+        </n>
+        <n t="concat" i="0454e154-b447-511e-88ae-93d2f1c37946">
+          <n t="menu">
+            <t>
+              <v>Preferences &gt; Vault &gt; Maintenance</v>
+            </t>
+          </n>
+          <t>
+            <v> controls maintenance behavior. Its Realtime order list contains source-processing steps and optional plugin hooks. UUID lookup, ProofTrack, and retrieval indexing also have their own background services; reordering this list does not turn every background job into one sequential pipeline.</v>
+          </t>
+        </n>
+        <n t="concat" i="6ab7d68b-ee53-5938-ac6d-e662cfba7041">
+          <t>
+            <v>A hook is a plugin command run as part of maintenance. It can affect source content, so only enable hooks whose behavior you understand, and try them in a practice vault first. Order matters when a later operation consumes the earlier operation's result. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Vault Maintenance</v>
+            </t>
+          </n>
+          <t>
+            <v> is the explicit maintenance workflow; review its selected operations before applying them to a large collection.</v>
+          </t>
+        </n>
+        <n t="section*" i="4374e5d7-eff6-54da-8643-6fcf927c7a64">
+          <t>
+            <v>Recover without destroying evidence</v>
+          </t>
+        </n>
+        <t i="b46e4833-e8cb-5697-b046-30ae4cfed31e">
+          <v>If a problem occurs, stop the operation that keeps changing the affected data. Preserve a copy of the current vault and available recovery material. Inspect the backup separately, identify the required version, and restore deliberately. Do not delete caches, databases, or history at random in the hope that all of them are disposable.</v>
+        </t>
+        <n t="concat" i="a3a8cfef-4978-5033-a18c-858dd08bd09f">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 03</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/638f9bf5-0712-5e22-9839-5ce0d7f1b613</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 19</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0a7a0d73-b19c-5f70-83af-5c0cd29bd675</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 20</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/620e082e-0cdf-5542-9937-88035eb27b44</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="86104382-0d4f-5207-b213-6221d1cbc253">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b8867a1-20ab-590a-991d-f5061544744a</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0a7a0d73-b19c-5f70-83af-5c0cd29bd675</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

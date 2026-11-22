@@ -1,0 +1,659 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="f6c10212-114c-5437-a056-6b2cd04320fd">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Styles and Document Settings</v>
+            </t>
+          </n>
+        </n>
+        <t i="4da7b87f-eb04-5e8a-8e52-1d68d3eaad98">
+          <v>ATHENA User Manual | Intro 12</v>
+        </t>
+        <t i="948d6046-c633-5f76-8ca8-02d9a06c5fb3">
+          <v>Structure says what an object is. A style says how to present it. A theorem remains a theorem whether the heading is purple or black. Make structural choices while writing and use styles to obtain a coherent presentation, rather than formatting every object independently.</v>
+        </t>
+        <n t="section*" i="a2805539-d8bd-5b2c-b1c0-1c73d8cdcb6a">
+          <t>
+            <v>Choose a style</v>
+          </t>
+        </n>
+        <n t="enumerate" i="c14e1d99-31d2-5cef-89f9-d96453622f8a">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Open the document you want to change.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Document &gt; Style</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Styles are grouped into categories such as General, Articles, Books, Slides, and Custom styles.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Select a style suited to the document. Inspect headings, formulas, and enunciations, not only the first paragraph.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="66761a20-ed8a-524d-bb17-56e7dbf13cf9">
+          <v>There is no separate document Theme layer to configure. The style supplies typography and presentation behavior. A slide style can also declare available slide types and fields. Changing to a style that does not declare an existing slide type is not a layout conversion; do not assume arbitrary styles can reinterpret every specialized document.</v>
+        </t>
+        <n t="section*" i="37137d68-5262-517b-917c-e441145f6f15">
+          <t>
+            <v>Configure the current document</v>
+          </t>
+        </n>
+        <n t="big-figure" i="da1a4f5a-3293-5ec4-9914-6d47611f384c">
+          <n t="image">
+            <t>
+              <v>images/document-settings.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Document settings is for the current document. Presentation, page geometry, margins, headers, and metadata have separate tabs; application-wide preferences are a different window.</v>
+          </t>
+        </n>
+        <n t="concat" i="74de71c8-784f-5217-9dba-351ff25341e9">
+          <n t="menu">
+            <t>
+              <v>Document &gt; Document settings</v>
+            </t>
+          </n>
+          <t>
+            <v> opens a floating settings panel. It includes page/presentation configuration, document foreground and background, and metadata. Metadata means information about the document, such as its title and authorship; it is not the name of a theorem inside the document.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="cb8e4ba4-bc96-53dd-b224-e2bf0da99451">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Activate the document tab you mean to configure, then choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Document &gt; Document settings</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Keep the document visible beside the floating pane so that you can see the effect of each change.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Presentation</v>
+                  </t>
+                </n>
+                <t>
+                  <v> for presentation mode and authored page/text colors. Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Page geometry</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Margins</v>
+                  </t>
+                </n>
+                <t>
+                  <v> for paper dimensions and writing space. Changing one document here is not a global preference.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Metadata</v>
+                  </t>
+                </n>
+                <t>
+                  <v> for information about the document. Do not put an individual theorem name there: use that theorem's </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Node properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v> instead.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>After changing page geometry, inspect a long equation and a table as well as the first page. Close the pane when finished and save the document.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="6daf29c0-17ab-5737-b739-76bd01df2fb3">
+          <n t="menu">
+            <t>
+              <v>Document &gt; Font</v>
+            </t>
+          </n>
+          <t>
+            <v> changes the document font configuration. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Paragraph</v>
+            </t>
+          </n>
+          <t>
+            <v> changes paragraph defaults, and </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Language</v>
+            </t>
+          </n>
+          <t>
+            <v> selects the document language. A language setting is not a translation command. It informs language-sensitive behavior; it does not rewrite your text.</v>
+          </t>
+        </n>
+        <n t="concat" i="26a0a624-27e9-5f93-af70-4972a56c923a">
+          <t>
+            <v>Use the document title structure from </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Document header</v>
+            </t>
+          </n>
+          <t>
+            <v> when you want a title displayed on the page. A filesystem name, a metadata title, and a displayed title can serve different purposes. Changing one is not a request to rename all the others.</v>
+          </t>
+        </n>
+        <n t="section*" i="2595f43c-78ce-59d4-b5a7-9054261df4c6">
+          <t>
+            <v>Configure the editing environment</v>
+          </t>
+        </n>
+        <n t="concat" i="e69819c0-422c-5f42-b73d-96eeb76f2395">
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences</v>
+            </t>
+          </n>
+          <t>
+            <v> affects the working environment, rather than only the current document. Some settings can travel with a vault when that preference is enabled. Read the scope before expecting a setting to affect a PDF or another person's copy of your note.</v>
+          </t>
+        </n>
+        <n t="big-figure" i="25e1ddc9-a680-5af0-a8b6-6ff170022231">
+          <n t="image">
+            <t>
+              <v>images/preferences-general.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>Preferences has categories down the left and tabs across the selected category. General &gt; Basic includes saving and history behavior.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="8b420433-5ea0-5215-a68c-625ea89e31a2">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Open </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Edit &gt; Preferences</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Choose a category in the left column, then the relevant tab across the top. The search field can help locate a setting whose category you do not remember.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>For this exercise choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Rendering</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, then </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Enunciation Colors</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. This is different from the </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Document Colors</v>
+                  </t>
+                </n>
+                <t>
+                  <v> tab beside it.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Preferences edits are applied through the relevant control; do not look for the two-level OK confirmation used by </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Node properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Close Preferences and inspect a practice note after making a change.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="605814a2-82ff-5404-9d65-c6ab2e6d1692">
+          <n t="menu">
+            <t>
+              <v>Preferences &gt; Rendering</v>
+            </t>
+          </n>
+          <t>
+            <v> separates Document Colors from Enunciation Colors. Cursor, selection, and focus colors describe editing aids. A display override for white backgrounds can make reading more comfortable without being the same thing as choosing a document background. Use Document settings when you intend to author the document's colors.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="03059ff2-5877-5f9d-ac65-7ba6e98fad21">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Select a preset and press </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Apply</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Merely choosing its name does not apply it. Note the changed color values below.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Click the </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Theorem</v>
+                  </t>
+                </n>
+                <t>
+                  <v> color control, choose another color, and accept the color picker. Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>None</v>
+                  </t>
+                </n>
+                <t>
+                  <v> on the </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Proof</v>
+                  </t>
+                </n>
+                <t>
+                  <v> row if you want proofs without an explicit background.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Click </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Save as...</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, enter a descriptive preset name, and confirm. To check the saved preset, apply another preset, then select your custom one and press </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Apply</v>
+                  </t>
+                </n>
+                <t>
+                  <v> again.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>Inspect an actual theorem and proof. The color choice changes their display, not their kind, numbering, name, or proof association.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="1e4cdcea-1477-5b28-9582-9ef460e18e28">
+          <v>None is a deliberate absence of color, not an invalid color or an instruction to paint white. Check actual output when appearance matters: editor-only hints and focus boxes are not part of ordinary print rendering.</v>
+        </t>
+        <n t="big-figure" i="fd934c1b-f57d-5792-8d89-6a979f8a9ee9">
+          <n t="image">
+            <t>
+              <v>images/preferences-enunciations.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>After applying Solarized Light, the individual color controls show its values. None is beside each color; Save as preserves a custom palette.</v>
+          </t>
+        </n>
+        <n t="section*" i="bb9c6830-f411-5a55-94a5-7d674f91c746">
+          <t>
+            <v>Local formatting and advanced tools</v>
+          </t>
+        </n>
+        <t i="7d9e524d-d90c-56ac-bebc-1c62f76380bb">
+          <v>For a few words, use the bold, italic, sans-serif, or typewriter formatting controls. For repeated semantic material, use an appropriate structure instead. Making every heading separately bold is harder to maintain than letting a style render headings consistently.</v>
+        </t>
+        <n t="concat" i="2775abc7-efd5-54c6-b560-dcb56ea0277c">
+          <n t="menu">
+            <t>
+              <v>Document &gt; Macros</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>, </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Edit preamble</v>
+              </t>
+            </n>
+            <t>
+              <v>, and </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Edit source tree</v>
+              </t>
+            </n>
+            <t>
+              <v> are advanced authoring tools. A preamble contains document-level definitions; a source tree exposes the structure rather than its usual presentation. You do not need either to write ordinary notes or to use the formula menus. Do not edit unfamiliar source structures merely to change a visible font.</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="f0145728-ae03-596a-93d3-2fc38584f004">
+          <t>
+            <v>Install a custom style through </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Style &gt; Custom styles &gt; Install custom style</v>
+            </t>
+          </n>
+          <t>
+            <v>, or manage installed styles through </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Custom styles manager</v>
+            </t>
+          </n>
+          <t>
+            <v>. A style is a resource the document depends on. Remember that dependency when sharing a source document.</v>
+          </t>
+        </n>
+        <n t="concat" i="3a921192-5688-52ab-b712-1bd77d4f5043">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 05</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 15</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0b9de135-64de-5972-9c99-bbd33ace9bf0</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 19</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/0a7a0d73-b19c-5f70-83af-5c0cd29bd675</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="db87c4dc-a00a-5d19-b227-c9bf07197968">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/24a65f6d-0311-51be-9d61-c47a21345df3</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

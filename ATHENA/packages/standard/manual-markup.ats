@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<athena-document version="1" text-model="utf-8">
+  <node tag="document">
+    <node tag="style"><node tag="tuple"><text>source</text><text>std</text></node></node>
+    <node tag="body"><node tag="document">
+      <node tag="active*"><node tag="src-title"><node tag="document">
+        <node tag="src-package"><text>manual-markup</text><text>1.0</text></node>
+        <node tag="src-purpose"><node tag="document"><text>Semantic keyboard and interface markup for the ATHENA user manual.</text></node></node>
+        <node tag="src-copyright"><text>2026</text><text>Nuaptan Felix Evalisk</text></node>
+        <node tag="src-license"><node tag="document"><text>This package is free software under the GNU General Public License, version 3 or later.</text></node></node>
+      </node></node></node>
+      <node tag="assign"><text>kbd</text><node tag="macro"><text>body</text>
+        <node tag="with"><text>font-family</text><text>ss</text><text>font-series</text><text>medium</text><text>font-shape</text><text>right</text>
+          <node tag="concat">
+          <node tag="hspace"><text>0.1fn</text></node>
+          <node tag="block*"><node tag="tformat">
+            <node tag="cwith"><text>1</text><text>-1</text><text>1</text><text>-1</text><text>cell-lsep</text><text>0.2fn</text></node>
+            <node tag="cwith"><text>1</text><text>-1</text><text>1</text><text>-1</text><text>cell-rsep</text><text>0.2fn</text></node>
+            <node tag="cwith"><text>1</text><text>-1</text><text>1</text><text>-1</text><text>cell-tsep</text><text>0.05fn</text></node>
+            <node tag="cwith"><text>1</text><text>-1</text><text>1</text><text>-1</text><text>cell-bsep</text><text>0.05fn</text></node>
+            <node tag="table"><node tag="row"><node tag="cell"><node tag="arg"><text>body</text></node></node></node></node>
+          </node></node>
+          <node tag="hspace"><text>0.1fn</text></node>
+          </node>
+        </node>
+      </node></node>
+      <node tag="assign"><text>menu</text><node tag="macro"><text>body</text>
+        <node tag="with"><text>font-family</text><text>ss</text><text>font-series</text><text>bold</text><text>font-shape</text><text>right</text><node tag="arg"><text>body</text></node></node>
+      </node></node>
+    </node></node>
+  </node>
+</athena-document>

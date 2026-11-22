@@ -1,0 +1,366 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="cead99b3-84e1-5b7c-8a4f-a368e8b0bfe5">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Equations and Math Grids</v>
+            </t>
+          </n>
+        </n>
+        <t i="e63a040f-1dc8-5c5f-979f-1d5e4fada2b1">
+          <v>ATHENA User Manual | Intro 07</v>
+        </t>
+        <t i="b137ac35-6bdf-5bca-8d8a-6c478821ac90">
+          <v>A displayed formula is a MathBlock. A MathGrid arranges mathematical content in rows and columns, for example a matrix, a case distinction, or a sequence of aligned equations. These names describe the objects ATHENA edits; you do not type the names into your document.</v>
+        </t>
+        <n t="section*" i="407fb09f-b995-50c8-bad2-09b3a635ea62">
+          <t>
+            <v>A single displayed equation</v>
+          </t>
+        </n>
+        <n t="concat" i="5e8cdb18-7298-56af-895d-b92e26ec1045">
+          <t>
+            <v>From ordinary text choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert mathematics &gt; Displayed formula</v>
+            </t>
+          </n>
+          <t>
+            <v>, then enter the expression. It is one mathematical block even if its content is complicated. Do not create a one-cell text table merely to center an equation. Put punctuation and explanation where they belong in the surrounding argument.</v>
+          </t>
+        </n>
+        <n t="math-block" b="0" i="160b5084-3e4b-5497-aba6-f6d2629208d4">
+          <n t="concat">
+            <n t="scripts" p="r">
+              <t>
+                <v>x</v>
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v>2</v>
+              </t>
+            </n>
+            <t>
+              <v>+2x+1=</v>
+            </t>
+            <n t="scripts" p="r">
+              <d l="(" r=")" s="a">
+                <t>
+                  <v>x+1</v>
+                </t>
+              </d>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v />
+              </t>
+              <t>
+                <v>2</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="section*" i="8108cd64-4ab2-55d0-9449-868e331a78c1">
+          <t>
+            <v>Align a short derivation</v>
+          </t>
+        </n>
+        <n t="enumerate" i="e7559474-3b49-5522-8b0b-000505bb24d2">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Place the caret outside any existing formula. Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Insert mathematics &gt; Several equations</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Click the first editable cell and enter the left-hand expression. Fill the relation and right-hand side in their appropriate cells.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Use the row and column controls in the Focus menu to add or remove rows. Keep each relation, such as an equals sign, in its alignment column.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Move between cells to revise individual expressions. Select a whole row when you mean to remove a step, rather than deleting only one cell's text.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="math-block" b="0" i="00c3b1e4-6edd-5f92-8a26-885cc248735a">
+          <n t="math-grid" k="eqnarray">
+            <n t="row">
+              <n t="cell">
+                <t>
+                  <v>2(x+1)</v>
+                </t>
+              </n>
+              <n t="cell">
+                <t>
+                  <v>=</v>
+                </t>
+              </n>
+              <n t="cell">
+                <t>
+                  <v>2x+2</v>
+                </t>
+              </n>
+            </n>
+            <n t="row">
+              <n t="cell">
+                <t>
+                  <v>2x+2-2</v>
+                </t>
+              </n>
+              <n t="cell">
+                <t>
+                  <v>=</v>
+                </t>
+              </n>
+              <n t="cell">
+                <t>
+                  <v>2x</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <t i="002943ca-07ea-5ed8-a5dc-988665a99fa8">
+          <v>The purpose of the columns is semantic alignment: the equals signs line up even when the expressions have different widths. Spaces cannot provide the same result reliably. A matrix and a derivation both have cells, but their layout and numbering needs differ; choose the grid kind appropriate to the task.</v>
+        </t>
+        <n t="section*" i="8ede9033-67d1-586d-970e-7258acbacada">
+          <t>
+            <v>Make a matrix or a case distinction</v>
+          </t>
+        </n>
+        <n t="concat" i="17842753-6ff2-53ba-a5ff-5cc7c111df78">
+          <t>
+            <v>Inside mathematics, </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert a table</v>
+            </t>
+          </n>
+          <t>
+            <v> offers Matrix, Determinant, Choice, and Stack. Choose Matrix for a rectangular array and Choice for cases with a brace. Fill one entry per cell. Use the table/grid focus controls to change dimensions, not repeated spaces within one cell.</v>
+          </t>
+        </n>
+        <n t="math-block" b="0" i="085c615c-d3a8-544e-b491-6ec1d98ded00">
+          <d l="(" r=")" s="a">
+            <n t="math-grid" k="matrix">
+              <n t="row">
+                <n t="cell">
+                  <t>
+                    <v>1</v>
+                  </t>
+                </n>
+                <n t="cell">
+                  <t>
+                    <v>0</v>
+                  </t>
+                </n>
+              </n>
+              <n t="row">
+                <n t="cell">
+                  <t>
+                    <v>0</v>
+                  </t>
+                </n>
+                <n t="cell">
+                  <t>
+                    <v>1</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+          </d>
+        </n>
+        <t i="6bcedc6a-3770-54fd-b121-ea1b27c00525">
+          <v>A row selection covers the cells in one horizontal line; a cell selection covers one entry. Before deleting or applying formatting, inspect the selection. Undo a mistaken structural edit rather than recreating a row by typing its former visual spacing.</v>
+        </t>
+        <n t="section*" i="01e74818-3dc6-5fe8-9242-8b154a23e53a">
+          <t>
+            <v>Numbering and references</v>
+          </t>
+        </n>
+        <t i="97694ce8-afb2-5a03-b1f5-d56d211f2d4b">
+          <v>A displayed block can be numbered or unnumbered. Multi-line equation grids can also control numbering row by row and use custom row tags. Use the focused equation's numbering controls rather than appending an ordinary text number at the right edge. A printed number is presentation; it is not the persistent identity of the equation.</v>
+        </t>
+        <n t="concat" i="f920e9a7-735d-580e-8201-47a03afd9d5b">
+          <t>
+            <v>For a traditional same-document reference, </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert a link</v>
+            </t>
+          </n>
+          <t>
+            <v> provides Label and Reference. A label is a name attached at the destination; a reference uses that name to display the destination's generated reference. For knowledge objects across a vault, use the Wikilink chooser described in Intro 09. Do not make a filename and a changing equation number the only record of what you cited.</v>
+          </t>
+        </n>
+        <n t="section*" i="11a6c111-d002-5228-8e09-74244695482a">
+          <t>
+            <v>Keep a derivation readable</v>
+          </t>
+        </n>
+        <t i="f5303663-2421-5aee-800b-685f0baa268f">
+          <v>Check a wide grid in a paper layout before exporting. A derivation that fits a wide Reflow window may not fit the printed text area. Split an explanation into several meaningful steps or use a more appropriate page width. Reducing the entire document font is rarely the best first response to one over-wide equation.</v>
+        </t>
+        <t i="e9a4ab32-a51c-518c-8989-82343fff1b4e">
+          <v>The examples here are editable native mathematics. You can select and copy one into a practice note, then change its entries. No legacy equation-array syntax or external math renderer is required.</v>
+        </t>
+        <n t="concat" i="37dd9533-ad5e-5deb-815e-dee4d60b5bd2">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 06</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/72814b7d-4214-53a1-9f9d-8719197bf260</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 09</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/305a2d85-1e69-5dd6-92f7-011ae310563c</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="fa19e012-a293-5d4c-853a-7d3d0a1bab1f">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/72814b7d-4214-53a1-9f9d-8719197bf260</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

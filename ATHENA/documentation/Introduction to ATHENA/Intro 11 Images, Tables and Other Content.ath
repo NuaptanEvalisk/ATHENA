@@ -1,0 +1,516 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="24a65f6d-0311-51be-9d61-c47a21345df3">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Images, Tables and Other Content</v>
+            </t>
+          </n>
+        </n>
+        <t i="bdc73a69-8621-5cc1-9800-da552e905b3b">
+          <v>ATHENA User Manual | Intro 11</v>
+        </t>
+        <t i="af900cf3-fdc5-5147-8fec-c4ce90e39cf4">
+          <v>A mathematical note can contain figures, tables, code, and diagrams. Insert the appropriate object rather than imitating it with aligned text. This keeps its editable parts and its layout separate.</v>
+        </t>
+        <n t="section*" i="877e2768-ce4b-50f5-a2b3-5568cdea7266">
+          <t>
+            <v>Insert and size a picture</v>
+          </t>
+        </n>
+        <n t="enumerate" i="43898419-321d-588c-a39c-2e73dc49f223">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Place the caret in an empty paragraph and choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert &gt; Insert a picture</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert image</v>
+                  </t>
+                </n>
+                <t>
+                  <v> for embedded content, or </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Link image</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to refer to a separate image file. Choose the file in the dialog.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>Click the inserted image. Handles around its edges and corners identify it as the object being resized. Drag a corner to adjust its displayed size, then check that the result still fits the paragraph.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>For a precise size, right-click the image and choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Image properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. You can also use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Focus &gt; Image properties</v>
+                  </t>
+                </n>
+                <t>
+                  <v> while the image is focused.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>In </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Width</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, enter </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>8cm</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, leaving </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Height</v>
+                  </t>
+                </n>
+                <t>
+                  <v> empty for </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Automatic</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Enter</v>
+                  </t>
+                </n>
+                <t>
+                  <v> or move focus out of the changed field to submit it. There is no separate Apply button in this pane.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Check the resized image in the document. To scale it with the available paragraph width instead, use </v>
+                </t>
+                <n t="code*">
+                  <t>
+                    <v>1par</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. Avoid forcing both dimensions unless you intend to control its proportions.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>For a captioned figure, choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Small figure</v>
+                  </t>
+                </n>
+                <t>
+                  <v> or </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Big figure</v>
+                  </t>
+                </n>
+                <t>
+                  <v> from the picture menu, insert the image in its content area, and type the explanation in its caption area.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="5ae7441c-7095-58be-8ab0-fe333bc8692d">
+          <n t="image">
+            <t>
+              <v>images/image-properties.png</v>
+            </t>
+            <t>
+              <v>10cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <n t="menu">
+              <t>
+                <v>Image properties</v>
+              </t>
+            </n>
+            <t>
+              <v> follows the focused image. Width 1par uses the paragraph width; an empty Height uses Automatic. Remove background is a separate image-processing action.</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="8475c71a-538b-58c1-bc65-d527ec2be61c">
+          <t>
+            <v>The </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Source</v>
+            </t>
+          </n>
+          <t>
+            <v> field identifies the linked resource. Horizontal and vertical offsets adjust placement, not image resolution. If the pane reports that no image is selected, click the picture again before editing values. Closing the pane does not remove the image.</v>
+          </t>
+        </n>
+        <t i="2d01a60c-cf4e-565f-b642-176f366be6c0">
+          <v>Changing a picture's displayed size does not improve its resolution. Enlarging a small screenshot can make its text unreadable. Prefer a suitably detailed original and verify its appearance at the intended PDF size.</v>
+        </t>
+        <n t="section*" i="fc98cdf9-e059-50f2-a5bd-db304736acf8">
+          <t>
+            <v>Linked and embedded resources</v>
+          </t>
+        </n>
+        <t i="fd9a2557-6626-566c-bfbf-a16b00ded67f">
+          <v>A linked image remains a separate file. Keep it in a stable location, preferably inside the vault, and include it when sharing or backing up the collection. An embedded image is stored with the document, which makes that document more self-contained but increases its size.</v>
+        </t>
+        <n t="concat" i="83d77f9c-fcdd-5898-b827-65351da7e0f7">
+          <t>
+            <v>For a linked image, the context menu includes Embed this image and Embed all linked images. Embedded images offer commands to save or link them as files. Use the command for the current image when you only intend to change one. Remove background is available for supported image contexts and in </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Image properties</v>
+            </t>
+          </n>
+          <t>
+            <v>; keep the original if you may need to reverse the image-processing decision.</v>
+          </t>
+        </n>
+        <n t="section*" i="904b60b4-08a0-5d53-8d6b-7c25ede45ec3">
+          <t>
+            <v>Use a table for text and a grid for mathematics</v>
+          </t>
+        </n>
+        <n t="concat" i="cbdda6b4-57f3-57bd-8f7c-029acd9c8974">
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert a table</v>
+            </t>
+          </n>
+          <t>
+            <v> offers table forms. Plain tabular is useful for a small uncaptioned table; Small table and Big table provide table presentations with captions. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> one item per cell. The Focus controls provide row, column, cell, and table operations once the caret is inside the table.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="73e4cf6f-df84-512e-93cf-5bc9cf56acf2">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Insert a small table and enter a heading in each cell of the first row.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Add rows using the structural controls and fill the cells.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Select the row or cell you intend to format. Check whether a border or alignment setting applies to that selection or to the whole table.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Inspect it in a paper layout. If long text exceeds a column, adjust the column or table settings instead of adding spaces to neighboring cells.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <t i="23043e8f-ceff-5c80-935a-37ddfe9b465d">
+          <v>For a matrix or aligned equations, use mathematical grid forms from Intro 07. A text table can contain formulas, but a text table and a MathGrid are not interchangeable ways to obtain the same spacing.</v>
+        </t>
+        <n t="section*" i="c3503afe-ddcc-5c1d-8329-6b556dea724d">
+          <t>
+            <v>Code is content, not a separate IDE</v>
+          </t>
+        </n>
+        <n t="concat" i="2d0295c6-a58b-50ff-8873-fe730040d5a0">
+          <t>
+            <v>Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Text structures &gt; Insert a computer program</v>
+            </t>
+          </n>
+          <t>
+            <v> and select a language. The program block supplies syntax presentation, bracket assistance, and basic indentation. It can still contain rich structured content. It is not an integrated development environment and does not promise language-specific intelligent indentation or execution.</v>
+          </t>
+        </n>
+        <t i="56094927-8db8-545c-a95a-c16d8898b76f">
+          <v>Keep code that must run in its real project as well as any illustrative extract in your notes. Pasting code into a note is not a substitute for testing it with the appropriate compiler or interpreter.</v>
+        </t>
+        <n t="section*" i="2f85963a-7935-5d6e-b850-b4e7de473e98">
+          <t>
+            <v>Drawings, diagrams, and cited material</v>
+          </t>
+        </n>
+        <n t="concat" i="4c691896-4753-5135-8f9a-a0b67b709ead">
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert a picture &gt; Draw image</v>
+            </t>
+          </n>
+          <t>
+            <v> opens a drawing object. Its contextual tools edit graphical elements. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert mathematics &gt; Commutative diagram</v>
+            </t>
+          </n>
+          <t>
+            <v> is the specialized route for a diagram of mathematical objects and arrows. Choose it when the relationships between objects, not an arbitrary illustration, are the point.</v>
+          </t>
+        </n>
+        <n t="concat" i="52a919ed-9991-57d2-afcc-1c2856bfce1b">
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Materials manager</v>
+            </t>
+          </n>
+          <t>
+            <v> handles bibliographic material. A citation to a book or paper is not the same as a wikilink to your own note about it. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Citation Style</v>
+            </t>
+          </n>
+          <t>
+            <v> controls citation presentation, and </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Document &gt; Refresh referenced materials</v>
+            </t>
+          </n>
+          <t>
+            <v> refreshes the document's material references. Keep that distinction when citing sources behind a theorem.</v>
+          </t>
+        </n>
+        <n t="concat" i="88b51105-b1c6-5250-8623-2b005abd5f3f">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 07</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/cead99b3-84e1-5b7c-8a4f-a368e8b0bfe5</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 12</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 16</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/53e4e2dc-8b3f-54bb-93be-d39d769cdeaf</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="d71c99f3-991a-5b8b-8374-9f463f3d01c6">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

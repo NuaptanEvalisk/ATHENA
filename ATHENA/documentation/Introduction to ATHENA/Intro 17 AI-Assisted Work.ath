@@ -1,0 +1,364 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="0b8867a1-20ab-590a-991d-f5061544744a">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>AI-Assisted Work</v>
+            </t>
+          </n>
+        </n>
+        <t i="e7240842-9ab6-52a8-9478-7b92500f818b">
+          <v>ATHENA User Manual | Intro 17</v>
+        </t>
+        <t i="105fbb0b-4406-5941-bbd3-1ec87c4acd09">
+          <v>ATHENA can ask an AI model about selected material, request a continuation, and use semantic retrieval to find related notes. These are different operations. None certifies that an argument is correct. Start with a short non-sensitive practice selection and inspect the result before inserting it.</v>
+        </t>
+        <n t="section*" i="1bd01269-95e0-506e-983f-ab696024c8a0">
+          <t>
+            <v>Configure the connection before using it</v>
+          </t>
+        </n>
+        <n t="concat" i="81ae6bf1-1d7a-5104-a779-312356ade5ef">
+          <t>
+            <v>Open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences</v>
+            </t>
+          </n>
+          <t>
+            <v> and find the AI settings. The current completion integration uses the Codex bridge. Its status, login, and model availability depend on the installed build and configured account. Use the provided login and status controls; do not put credentials in a note or a prompt.</v>
+          </t>
+        </n>
+        <t i="f5dddb99-22cf-531f-aea8-230dab1c54b2">
+          <v>Model names and available reasoning efforts can change. Choose from the dialog's actual model list rather than assuming a model name in an old screenshot is still available. A fast service tier is an optional service setting, not a guarantee of mathematical quality. Review the service's applicable usage and privacy terms separately.</v>
+        </t>
+        <n t="section*" i="7eab9aca-f3b7-5780-a8ad-d7cdf9de220c">
+          <t>
+            <v>Ask a question about selected text</v>
+          </t>
+        </n>
+        <n t="enumerate" i="71bb5773-87c3-5d88-a35b-f81310f85a08">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Select the passage you want the model to consider. Include the hypotheses and definitions it needs; selecting only the last line of a proof usually loses essential context.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> </v>
+                </t>
+                <t>
+                  <v>Right</v>
+                </t>
+                <n t="concat">
+                  <t>
+                    <v>-click the selection and choose </v>
+                  </t>
+                  <n t="menu">
+                    <t>
+                      <v>Ask AI</v>
+                    </t>
+                  </n>
+                  <t>
+                    <v>.</v>
+                  </t>
+                </n>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Choose the model, reasoning effort, and supported fast-tier option. Decide whether web search should be allowed.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Write a specific request, such as Identify any step that needs an additional hypothesis. State the missing hypothesis; do not rewrite the whole proof.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Press Ask. Read the answer in the dialog's temporary rendered preview.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Use </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Insert into document</v>
+                  </t>
+                </n>
+                <t>
+                  <v> only when you want to add that answer. Closing the dialog without inserting does not accept the answer into your note.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="big-figure" i="f76d570c-0b42-5e8d-a157-9f8196553f8c">
+          <n t="image">
+            <t>
+              <v>images/ask-ai.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <n t="menu">
+              <t>
+                <v>Ask AI</v>
+              </t>
+            </n>
+            <t>
+              <v> before sending. Choose the service options and write a prompt above the temporary answer area; </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Insert into document</v>
+              </t>
+            </n>
+            <t>
+              <v> is disabled until a usable answer exists.</v>
+            </t>
+          </n>
+        </n>
+        <n t="concat" i="ba83c87f-6918-5b9b-a997-2235a967ff01">
+          <t>
+            <v>For a first trial, select a short non-sensitive paragraph, not an entire chapter. The screenshot shows the dialog before sending: an empty answer area is expected at that point. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Cancel</v>
+            </t>
+          </n>
+          <t>
+            <v> closes it without inserting anything. A model name in a screenshot is an example, not a required model or a promise that it is available to every account.</v>
+          </t>
+        </n>
+        <t i="95e56224-d965-5cdb-bbcb-bc5fc4fa2401">
+          <v>The request is built from the captured selection and your prompt. Mathematics is exported internally for the model, and figures may be supplied as image attachments. This conversion does not require you to know LaTeX. Do not assume the model has read the rest of your vault merely because the selected passage belongs to it.</v>
+        </t>
+        <n t="concat" i="ef4fdbd4-6897-56a7-b5ea-865f5d60b39b">
+          <t>
+            <v>If the selection changes after the dialog opens, do not assume the captured context has changed with it. Reopen </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Ask AI</v>
+            </t>
+          </n>
+          <t>
+            <v> with the intended selection when the context matters. A conversion error is an error to investigate, not a substitute for the passage you meant to send.</v>
+          </t>
+        </n>
+        <n t="section*" i="f47a2cce-dc64-53e0-8647-2d6d52e3f019">
+          <t>
+            <v>Completion is not the same as a question</v>
+          </t>
+        </n>
+        <n t="concat" i="9b6c30ca-1e06-525d-9081-a02562e106c4">
+          <n t="menu">
+            <t>
+              <v>Edit &gt; AI completion</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v> asks for a continuation of the selected content. </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>AI completion (new buffer)</v>
+              </t>
+            </n>
+            <t>
+              <v> puts the result in a temporary buffer for inspection; </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>AI completion (custom)</v>
+              </t>
+            </n>
+            <t>
+              <v> opens the available choices. Use </v>
+            </t>
+            <n t="menu">
+              <t>
+                <v>Ask AI</v>
+              </t>
+            </n>
+            <t>
+              <v> for an explicit question or review request, rather than expecting a continuation prompt to infer your intention.</v>
+            </t>
+          </n>
+        </n>
+        <t i="a05d0db8-57af-50ac-a55f-4e7a57965b94">
+          <v>Keep the original argument recognizable when incorporating generated text. Check every changed quantifier, domain, hypothesis, and citation. A fluent proof can still quietly assume the conclusion or invoke a theorem outside its conditions.</v>
+        </t>
+        <n t="section*" i="70b7dd71-b36f-5928-9863-ff8a6d5eb62f">
+          <t>
+            <v>Find material by meaning</v>
+          </t>
+        </n>
+        <t i="9f364dc1-b84b-52ec-bd8a-cc212f3861e8">
+          <v>Global search offers Semantic search and Hybrid search when the retrieval facilities are configured. RAG means retrieval-augmented generation: retrieving relevant material can supply context to AI work, but retrieval and generation remain separate activities. Search results point you back to source notes so you can inspect the statement and its provenance.</v>
+        </t>
+        <t i="fb2d4b0b-8ee2-5a06-97f5-b868d2aa5008">
+          <v>Continuous RAG maintenance updates the retrieval index in the background when enabled. It consumes resources and may take time to catch up with recent edits. If semantic results are missing, check indexing status and configuration before concluding that a note does not exist. Content matching remains useful for an exact phrase.</v>
+        </t>
+        <n t="section*" i="3e785d91-5f54-5601-ad5f-ed5eb6702963">
+          <t>
+            <v>Control what you send and keep</v>
+          </t>
+        </n>
+        <t i="35a292dd-71de-562e-83af-90474cd36f5b">
+          <v>A local vault does not make an external AI request local. Review selected content, image attachments, and the web-search setting before sending confidential or unpublished material. Do not include secrets, private correspondence, or third-party material you are not authorized to disclose.</v>
+        </t>
+        <t i="99ec5d14-7118-55c4-9937-14de4052e84c">
+          <v>Treat the answer as proposed text. You remain responsible for the argument you keep. A useful workflow is to ask for a gap, inspect it yourself, and then revise your own proof, rather than replacing the proof wholesale because the response sounds confident.</v>
+        </t>
+        <n t="concat" i="c4d148fc-5603-5011-9fc9-63835f87a7b6">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 10</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 18</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 20</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/620e082e-0cdf-5542-9937-88035eb27b44</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="6f8ba17c-e4a3-56fd-975b-71509f861e25">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/53e4e2dc-8b3f-54bb-93be-d39d769cdeaf</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/ea8e91e2-3262-57a2-9770-ae1e34488c5e</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

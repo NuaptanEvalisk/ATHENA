@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="b2a013aa-707d-56e0-8484-7fceffe06061">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Editing Structured Documents</v>
+            </t>
+          </n>
+        </n>
+        <t i="67f8cf80-822f-5815-a3d2-ef306040f566">
+          <v>ATHENA User Manual | Intro 05</v>
+        </t>
+        <t i="ac0d51c8-b327-520e-8068-9f574e01875e">
+          <v>In a plain text field, the caret moves between characters. In ATHENA, it also moves into and out of objects: a formula, the denominator of a fraction, the body of a theorem, or a table cell. Understanding these boundaries is the most important new editing skill.</v>
+        </t>
+        <n t="section*" i="7a0221b3-2f54-580a-ab17-41123ba050ad">
+          <t>
+            <v>Objects can contain other objects</v>
+          </t>
+        </n>
+        <t i="40729d66-3d64-5ffc-8def-20fe221f90a2">
+          <v>Imagine a sentence containing a fraction. The sentence contains a formula; the formula contains the fraction; the fraction contains a numerator and a denominator. You do not need to see a tree diagram to edit it. Click the part you want, type there, and watch the caret and focus outline.</v>
+        </t>
+        <n t="concat" i="3749d190-4068-5593-a8a5-a3d2adec7f4a">
+          <t>
+            <v>The interface calls these objects nodes. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Node properties</v>
+            </t>
+          </n>
+          <t>
+            <v> means the settings of the currently focused object. It is not a requirement to edit source code. If a properties dialog identifies math when you intended to change a theorem, close it and focus the theorem rather than the formula inside it.</v>
+          </t>
+        </n>
+        <n t="section*" i="c837c4e8-23c7-558a-be04-5fa38f0001f5">
+          <t>
+            <v>Move deliberately across a boundary</v>
+          </t>
+        </n>
+        <n t="enumerate" i="5639b708-120c-536c-8c54-ff48695fcc8a">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Click inside a formula and use </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Left</v>
+                  </t>
+                </n>
+                <t>
+                  <v> and </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to move through it. At a nested object, the caret can enter one of its editable parts.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Move to the end of the formula and press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Right</v>
+                  </t>
+                </n>
+                <t>
+                  <v> to return to the surrounding sentence. Check the context before typing prose.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Inside mathematics, </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+Space</v>
+                  </t>
+                </n>
+                <t>
+                  <v> exits the current structural level to the right. In nested content, one exit may leave only the inner part, not the whole formula.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="3a89cce0-744d-57da-b45c-d0c21cb6220f">
+          <t>
+            <v>Do not use repeated spaces to escape a formula or repeated </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> presses to escape an enunciation. Those keys can add content inside the object. Move outside its boundary first. When a difficult boundary is involved, click an existing paragraph after the object and continue from there.</v>
+          </t>
+        </n>
+        <n t="section*" i="ebb8ce10-6cb7-57a8-a115-5bb21bc5da2c">
+          <t>
+            <v>Selection is different from structural focus</v>
+          </t>
+        </n>
+        <n t="concat" i="0f350e6f-5087-54a9-ad6a-3fef96a7e1f5">
+          <t>
+            <v>Drag across text to select it. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Shift</v>
+            </t>
+          </n>
+          <t>
+            <v> with the arrow keys extends a keyboard selection. A focus outline indicates the containing object, but does not by itself mean its contents will be replaced by the next character. A selected range does. Before cutting, check whether you have selected a few words, a formula, or a whole block.</v>
+          </t>
+        </n>
+        <t i="b13b61bc-7763-55c4-bc6b-a2c60ba19073">
+          <v>Copy and paste within ATHENA preserve structured material. Pasting a theorem as a new independent object is different from transcluding the original. Cutting moves material; copying creates another editable occurrence. Use Undo immediately if the result is not what you intended. Do not try to repair an accidental structural deletion by typing a missing-looking symbol.</v>
+        </t>
+        <n t="section*" i="9fe4d06e-104e-51d6-80c0-1adf6c40dd62">
+          <t>
+            <v>Paragraphs and headings</v>
+          </t>
+        </n>
+        <n t="concat" i="f6c4e9df-6781-58e7-a08d-5390cfd84952">
+          <t>
+            <v>In ordinary text, </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> starts a paragraph. Lines also wrap automatically as the window or page width changes; you do not press </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> at every visible line ending. Use a Section from </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Text structures &gt; Start a new section</v>
+            </t>
+          </n>
+          <t>
+            <v> when you mean a heading. Choose a list from </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Text structures &gt; Insert a list</v>
+            </t>
+          </n>
+          <t>
+            <v> when you mean list items.</v>
+          </t>
+        </n>
+        <t i="3769f362-4680-594a-8fc2-731dbea4f07f">
+          <v>Do not align text with runs of spaces, invent a heading by enlarging its font, or imitate a table with tabs. Those operations describe positions or appearances rather than the structure you need. Styles, paragraphs, lists, and tables can then adapt when the output size changes.</v>
+        </t>
+        <n t="section*" i="70998381-313a-52f6-a5bc-48143569dd2c">
+          <t>
+            <v>Fields are not body text</v>
+          </t>
+        </n>
+        <t i="ed8f8d75-15dd-5a24-bc72-d25834791657">
+          <v>An enunciation's Name, Attribution, and Year are structured fields. Click a field to edit it, then click the body to continue the statement. Empty hints are editing aids, not literal document content. The same principle applies to slide titles and other fields supplied by a slide style.</v>
+        </t>
+        <n t="concat" i="0bf88df0-a9fc-5293-9324-a9a364acdb8f">
+          <t>
+            <v>To practise the distinction, click the </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Name</v>
+            </t>
+          </n>
+          <t>
+            <v> field of a definition and type </v>
+          </t>
+          <n t="code*">
+            <t>
+              <v>Even integer</v>
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>. Then click the statement below the heading and type </v>
+            </t>
+            <n t="code*">
+              <t>
+                <v>a</v>
+              </t>
+            </n>
+            <t>
+              <v> sentence. The title should change only in the first action, and the body only in the second. If you are unsure which object owns the caret, inspect </v>
+            </t>
+          </n>
+          <n t="menu">
+            <t>
+              <v>Focus &gt; Node properties</v>
+            </t>
+          </n>
+          <t>
+            <v> before changing its settings.</v>
+          </t>
+        </n>
+        <n t="concat" i="05b2626a-7eae-5331-bfe3-87359bb81426">
+          <t>
+            <v>Small green @ markers are informative flags for otherwise unobtrusive structure. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Preferences &gt; Editing &gt; Generic and Text</v>
+            </t>
+          </n>
+          <t>
+            <v> offers Hidden, Minimal, and Shown modes, with a separate option for displaying flags on paper. They are not mathematical symbols you accidentally typed.</v>
+          </t>
+        </n>
+        <n t="concat" i="95c1b828-fb65-5238-b6ec-c6b3a7617a7a">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 06</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/72814b7d-4214-53a1-9f9d-8719197bf260</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 08</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b9c2b994-4329-5cfe-8521-7bc8fd6878a7</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 12</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/f6c10212-114c-5437-a056-6b2cd04320fd</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="9ed8c5a1-6cb0-5098-a618-0f2fe76e1419">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/1bd0417a-685a-5ef9-9397-8c4c2cbf10ad</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/72814b7d-4214-53a1-9f9d-8719197bf260</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

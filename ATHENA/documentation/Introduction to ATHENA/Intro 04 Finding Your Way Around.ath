@@ -1,0 +1,467 @@
+<?xml version='1.0' encoding='utf-8'?>
+<a v="3" k="d">
+  <n t="document">
+    <n t="style">
+      <n t="tuple">
+        <t>
+          <v>generic</v>
+        </t>
+        <t>
+          <v>manual-markup</v>
+        </t>
+      </n>
+    </n>
+    <n t="body">
+      <n t="document" i="1bd0417a-685a-5ef9-9397-8c4c2cbf10ad">
+        <n t="doc-data">
+          <n t="doc-title">
+            <t>
+              <v>Finding Your Way Around</v>
+            </t>
+          </n>
+        </n>
+        <t i="02f06e60-a801-5861-85cf-060962de619b">
+          <v>ATHENA User Manual | Intro 04</v>
+        </t>
+        <t i="148aaa96-2a95-5f9d-a622-debfc3edb013">
+          <v>The central document area is where you write. Around it are menus, toolbars, document tabs, a status bar, and optional panels. You do not need to keep all panels open. Start with the document and reveal a panel when a task needs it.</v>
+        </t>
+        <n t="section*" i="bd2f68ea-9a39-51e1-abd8-3c3789df8b2d">
+          <t>
+            <v>Three kinds of focus</v>
+          </t>
+        </n>
+        <t i="3dae6bbb-cabd-57cd-a507-64d97a026197">
+          <v>The active tab identifies the document you are looking at. Keyboard focus identifies the widget receiving your typing: it might be the document, a search box, or a properties field. Inside the document, structural focus identifies the object around the caret. These are related but not identical. After typing in a panel, click in the document before continuing your sentence.</v>
+        </t>
+        <t i="676c22b6-0a17-5ca6-9337-f7b3d58eecc0">
+          <v>Toolbars change with context. A caret inside a formula exposes mathematical tools; a caret in a table exposes table tools. A missing or disabled command often means the caret is in the wrong kind of content, not that the feature has disappeared. Close a dialog or return focus to the editor before looking again.</v>
+        </t>
+        <n t="section*" i="40de22e0-2840-5345-a979-e3bf10063e3d">
+          <t>
+            <v>Find a command without memorizing its menu</v>
+          </t>
+        </n>
+        <n t="big-figure" i="80ecf6e6-03bc-59d7-bc2d-464c886f6d7d">
+          <n t="image">
+            <t>
+              <v>images/command-palette.png</v>
+            </t>
+            <t>
+              <v>12cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>Press </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Ctrl+Shift+P</v>
+              </t>
+            </n>
+            <t>
+              <v>, type Wikilink, then press </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Enter</v>
+              </t>
+            </n>
+            <t>
+              <v> to run the selected command.</v>
+            </t>
+          </n>
+        </n>
+        <n t="enumerate" i="c085d3e5-87a7-5264-a506-e1f308429594">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Click in the document at the intended insertion point.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Go &gt; Command palette</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, or press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+Shift+P</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Type part of the command name. Select an available result and activate it.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="a92fa1a2-5374-59f4-8634-a9a86639df54">
+          <t>
+            <v>The command palette is contextual. Looking for Standard fraction while the caret is in ordinary text is not the same as looking for it inside a formula. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Enter</v>
+            </t>
+          </n>
+          <t>
+            <v> a formula first. This manual gives menu paths for the same reason: a visible command name is easier to learn than a long list of unexplained shortcuts.</v>
+          </t>
+        </n>
+        <n t="section*" i="bfe15c59-8e4b-52b4-9134-23a94bf9a88f">
+          <t>
+            <v>Find a document or a place within it</v>
+          </t>
+        </n>
+        <n t="big-figure" i="4bab5e53-a938-5f70-89b2-fc033780e9e0">
+          <n t="image">
+            <t>
+              <v>images/quick-switcher.png</v>
+            </t>
+            <t>
+              <v>1par</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <n t="concat">
+            <t>
+              <v>Quick switcher with the query intro math. Matching letters are bold; ATH identifies an editable ATHENA document. Select a result and press </v>
+            </t>
+            <n t="kbd">
+              <t>
+                <v>Enter</v>
+              </t>
+            </n>
+            <t>
+              <v>.</v>
+            </t>
+          </n>
+        </n>
+        <n t="enumerate" i="f3b1057e-a1fa-547c-bdbd-ef70b127d971">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <n t="concat">
+                <t>
+                  <v> With a vault loaded, choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Go &gt; Quick switcher</v>
+                  </t>
+                </n>
+                <t>
+                  <v>, or press </v>
+                </t>
+                <n t="kbd">
+                  <t>
+                    <v>Ctrl+Shift+O</v>
+                  </t>
+                </n>
+                <t>
+                  <v>.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Type meaningful parts of a filename. Space-separated search terms let you narrow the result; including avd helps distinguish a compound view.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> Inspect the path and the ATH or AVD badge, then choose the result you want.</v>
+              </t>
+            </n>
+          </n>
+        </n>
+        <n t="concat" i="89eb7a26-176d-54fe-b1f8-5332976929d6">
+          <t>
+            <v>Matching letters appear in bold. An ATH badge identifies a regular document; AVD identifies a compound document. Quick Switcher is for locating documents. </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Ctrl+F</v>
+            </t>
+          </n>
+          <t>
+            <v> searches inside the current document, while </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Global search</v>
+            </t>
+          </n>
+          <t>
+            <v> searches content across the active vault.</v>
+          </t>
+        </n>
+        <n t="concat" i="2d425f88-4fca-5f2a-9fca-128e4c23824f">
+          <t>
+            <v>Open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Outline</v>
+            </t>
+          </n>
+          <t>
+            <v> to navigate headings in the current document. A real Section or Subsection creates structure that the outline can use; a bold paragraph that looks like a heading does not serve the same role. Back and Forward in the navigation controls return through visited positions; they are not Undo and Redo.</v>
+          </t>
+        </n>
+        <n t="big-figure" i="c6ba0ff1-be48-5d1f-b5c6-2cbe61fa7cc4">
+          <n t="image">
+            <t>
+              <v>images/outline-pane.png</v>
+            </t>
+            <t>
+              <v>12cm</v>
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+            <t>
+              <v />
+            </t>
+          </n>
+          <t>
+            <v>The Outline lists actual document headings. Expand a branch to see its subsections; use the heading entry to navigate.</v>
+          </t>
+        </n>
+        <n t="enumerate" i="4c945041-6cf2-5adb-8c50-aea298e78ea3">
+          <n t="document">
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Choose </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>View &gt; Outline</v>
+                  </t>
+                </n>
+                <t>
+                  <v>. If the pane has been grouped with others, select its </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>Outline</v>
+                  </t>
+                </n>
+                <t>
+                  <v> tab.</v>
+                </t>
+              </n>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>Expand a heading with its disclosure arrow. Activate the heading entry to move to that part of the document.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <t>
+                <v>Click in the document before typing again. Selecting an outline row is navigation, not a request to replace the heading text.</v>
+              </t>
+            </n>
+            <n t="concat">
+              <n t="item" />
+              <t>
+                <v> </v>
+              </t>
+              <n t="concat">
+                <t>
+                  <v>Close the pane with its own close button when you need more writing space. </v>
+                </t>
+                <n t="menu">
+                  <t>
+                    <v>View &gt; Outline</v>
+                  </t>
+                </n>
+                <t>
+                  <v> opens it again.</v>
+                </t>
+              </n>
+            </n>
+          </n>
+        </n>
+        <n t="section*" i="4ff8ec7a-ceca-58f8-8a1f-e8aab730c1ab">
+          <t>
+            <v>Arrange panels without rearranging your document</v>
+          </t>
+        </n>
+        <t i="79f86663-598b-51f7-8e2a-a55df272a8a1">
+          <v>Panels can be docked beside the editor, placed in tabs, or floated in separate windows. Drag a panel's title bar to reposition it using the docking guides. Closing a panel hides that view; reopen it from its menu. It does not delete the document, outline, or search index it displays.</v>
+        </t>
+        <t i="68299b9e-4d69-5a1e-ba63-dd22a4342778">
+          <v>Document settings opens as a floating panel by default because it contains several groups of settings. You can work with the document beside it. Make sure you know which document the panel is editing before applying a change.</v>
+        </t>
+        <n t="section*" i="2bec2d02-021c-50db-b0a6-3a255769b1e8">
+          <t>
+            <v>Understand the lower-right selector</v>
+          </t>
+        </n>
+        <t i="2c4fdf38-a9d7-5381-985f-f55d1af874ba">
+          <v>Reflow adjusts line wrapping to the editor width. Continuous, Book, and Panorama show paginated paper in different arrangements. Slideshow edits explicit slides. Switching to a paper arrangement is not the same as changing zoom. Intro 13 explains these choices before you print; Intro 15 explains slides.</v>
+        </t>
+        <n t="concat" i="52478fe9-d2a6-5832-85da-329cd3b4adaa">
+          <t>
+            <v>Read next: </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 05</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 10</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/95742bac-70db-55c8-9e2e-467098e4925e</v>
+            </t>
+          </n>
+          <t>
+            <v>; </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Intro 13</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/277ea949-2850-5c67-a34d-888c1fc7f434</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
+        <n t="concat" i="3b706332-0784-5305-8a3a-f434a16fbdf4">
+          <n t="hlink">
+            <t>
+              <v>Manual contents</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/bf10bd11-21ab-5dee-957a-c2615f50cd4c</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Previous chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/638f9bf5-0712-5e22-9839-5ce0d7f1b613</v>
+            </t>
+          </n>
+          <t>
+            <v> | </v>
+          </t>
+          <n t="hlink">
+            <t>
+              <v>Next chapter</v>
+            </t>
+            <t>
+              <v>tmfs://wikilink/b2a013aa-707d-56e0-8484-7fceffe06061</v>
+            </t>
+          </n>
+        </n>
+      </n>
+    </n>
+    <n t="initial">
+      <n t="collection">
+        <n t="associate">
+          <t>
+            <v>font</v>
+          </t>
+          <t>
+            <v>TeX Gyre Pagella</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>font-base-size</v>
+          </t>
+          <t>
+            <v>11</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-type</v>
+          </t>
+          <t>
+            <v>a4</v>
+          </t>
+        </n>
+        <n t="associate">
+          <t>
+            <v>page-medium</v>
+          </t>
+          <t>
+            <v>automatic</v>
+          </t>
+        </n>
+      </n>
+    </n>
+  </n>
+</a>

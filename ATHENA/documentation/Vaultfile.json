@@ -1,0 +1,22 @@
+{
+    "artifact_title_filter_path": "artifact-title-filter.lst",
+    "artifacts_path": "artifacts.db",
+    "backup_dispatchers": [
+    ],
+    "bold_text_path": "bold-text.db",
+    "enunciations_path": "enunciations.db",
+    "maintenance_summary_path": "",
+    "map_path": "map.sqlite",
+    "materials_db_path": "materials.sqlite",
+    "materials_directory": "materials",
+    "name": "ATHENA Documentation",
+    "namespace_db_path": "ns.sqlite",
+    "node_model_version": 2,
+    "one_time_startup_page": "",
+    "preferences_path": "vprefs.json",
+    "rag_index_path": "rag.sqlite",
+    "root_namespace": "",
+    "startup_page": "",
+    "version": 1,
+    "websites_path": "websites.json"
+}
