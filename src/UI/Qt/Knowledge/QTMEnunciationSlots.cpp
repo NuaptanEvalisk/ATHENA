@@ -272,7 +272,10 @@ public:
     setPalette (palette);
     tree doc (WITH);
     doc << "athena-radioactive-links-suppressed" << "true"
-        << "par-mode" << "left" << "scroll-bars" << "false";
+        << "par-mode" << "left" << "scroll-bars" << "false"
+        // This paragraph edits an inline value measured without paragraph
+        // margins. Inheriting Article's first-line indent clips the input.
+        << "par-first" << "0fn" << "par-left" << "0fn" << "par-right" << "0fn";
     if (!request.value ("styled", false))
       doc << "font-series" << "medium" << "font-shape" << "right";
     doc << "bg-color" << colors.background << "color" << "#222222"
