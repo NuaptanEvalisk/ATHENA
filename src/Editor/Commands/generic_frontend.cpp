@@ -48,9 +48,7 @@ void report (std::string error) {
 void chosen (editor_rep& ed, const std::string& kind, const std::string& file,
              int columns) {
   url target= url_system (text (file));
-  if (kind == "include")
-    generic_make_include (target);
-  else if (kind == "style")
+  if (kind == "style")
     generic_install_style (target);
   else if (kind == "thumbnails") {
     QDir directory (QString::fromUtf8 (file.data (), file.size ()));
@@ -89,8 +87,7 @@ void generic_insert_dialog (string kind) {
                                                  "Picture directory")
             : QFileDialog::getOpenFileName (
                   QApplication::activeWindow (),
-                  operation == "include" ? "Include file"
-                  : operation == "style" ? "Install custom style"
+                  operation == "style" ? "Install custom style"
                                          : "Load image",
                   {}, operation == "style" ? "ATHENA styles (*.ats *.ts)" : QString ());
     if (selected.isEmpty ())
@@ -103,9 +100,6 @@ void generic_insert_dialog (string kind) {
         },
         report);
   });
-}
-void generic_insert_include_dialog () {
-  generic_insert_dialog ("include");
 }
 void generic_insert_link_image_dialog () {
   generic_insert_dialog ("link-image");

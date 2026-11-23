@@ -18,7 +18,6 @@
         {"key": "inactive C", "commands": [{"call": "make", "args": [{"symbol": "case"}]}]},
         {"key": "inactive d", "commands": [{"call": "make", "args": [{"symbol": "drd-props"}]}]},
         {"key": "inactive e", "commands": [{"call": "make", "args": [{"symbol": "eval-args"}]}]},
-        {"key": "inactive i", "commands": [{"call": "make", "args": [{"symbol": "include"}]}]},
         {"key": "inactive l", "commands": [{"call": "make-latex", "args": []}]},
         {"key": "inactive m", "commands": [{"call": "make", "args": [{"symbol": "macro"}]}]},
         {"key": "inactive M", "commands": [{"call": "make", "args": [{"symbol": "meaning"}]}]},

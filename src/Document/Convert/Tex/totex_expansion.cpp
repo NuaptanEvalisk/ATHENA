@@ -48,7 +48,7 @@ static const char* primitive_names[]= {
   "row", "cell", "subtable", "assign", "with", "provides", "value", "quote-value", "quote-value",
   "drd-props", "arg", "quote-arg", "compound", "experimental-build-warning", "xmacro", "get-label",
   "get-arity", "map-args", "eval-args", "mark", "eval", "quasi", "unquote*", "copy", "if", "if*",
-  "case", "while", "for-each", "extern", "include", "use-package", "syntax", "or", "xor", "and",
+  "case", "while", "for-each", "extern", "use-package", "syntax", "or", "xor", "and",
   "not", "plus", "minus", "times", "over", "div", "mod", "merge", "length", "range", "find-file",
   "is-tuple", "look-up", "equal", "unequal", "less", "lesseq", "greater", "greatereq", "number",
   "change-case", "date", "cm-length", "mm-length", "in-length", "pt-length", "bp-length",

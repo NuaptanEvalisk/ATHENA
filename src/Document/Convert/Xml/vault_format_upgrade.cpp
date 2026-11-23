@@ -967,7 +967,7 @@ void append_legacy_visible_text (const tree& value, std::string& out) {
   if (!is_compound (value)) return;
   if (is_func (value, LABEL) || is_func (value, REFERENCE) ||
       is_func (value, PAGEREF) || is_compound (value, "image") ||
-      is_compound (value, "include") || is_compound (value, "transclude") ||
+      is_compound (value, "transclude") ||
       is_func (value, TRANSCLUDE))
     return;
   if ((is_compound (value, "with") || is_compound (value, "style-with")) &&
@@ -991,7 +991,7 @@ void append_legacy_anchor_source_text (const tree& value, std::string& out) {
   if (!is_compound (value)) return;
   if (is_func (value, LABEL) || is_func (value, REFERENCE) ||
       is_func (value, PAGEREF) || is_compound (value, "image") ||
-      is_compound (value, "include") || is_compound (value, "transclude") ||
+      is_compound (value, "transclude") ||
       is_func (value, TRANSCLUDE))
     return;
   if ((is_compound (value, "with") || is_compound (value, "style-with")) &&

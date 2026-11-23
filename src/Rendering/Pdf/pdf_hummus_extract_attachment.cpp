@@ -212,10 +212,9 @@ is_internal_style (string style) {
   return internal_styles->contains (style);
 }
 
-// Pass in a image or include tree.
-// return all include or image file url
+// Return the linked file URL of an image tree.
 static url
-get_url_image_or_include_tree (tree t, url path) {
+get_url_image_tree (tree t, url path) {
   if (is_atomic (t[0])) {
     url pre_url= url (get_label (t[0]));
     if (!exists (pre_url)) {
@@ -225,10 +224,6 @@ get_url_image_or_include_tree (tree t, url path) {
       }
     }
     return pre_url;
-  }
-  else {
-    if ((DEBUG_CONVERT) && is_func (t, INCLUDE))
-      debug_convert << t << " include tree format wrong" << LF;
   }
   return url_none ();
 }
@@ -283,9 +278,9 @@ array<url>
 get_linked_file_paths (tree t, url path) {
   array<url> tm_and_linked_file;
   string     label= get_label (t);
-  if (label == "image" || label == "include") {
-    url incl_url= get_url_image_or_include_tree (t, path);
-    if (incl_url != url ()) tm_and_linked_file << incl_url;
+  if (label == "image") {
+    url image_url= get_url_image_tree (t, path);
+    if (image_url != url ()) tm_and_linked_file << image_url;
     return tm_and_linked_file;
   }
   if (label == "style") return get_url_style_tree (t, path);
@@ -295,13 +290,13 @@ get_linked_file_paths (tree t, url path) {
   return tm_and_linked_file;
 }
 
-// Pass in an image or include tree and a path.
+// Pass in an image tree and a path.
 // change the url in tree to a url with the same path as the path.
 static tree
-replace_url_image_or_include_tree (tree t, url path) {
-  if (get_label (t) != "image" && get_label (t) != "include") {
+replace_url_image_tree (tree t, url path) {
+  if (get_label (t) != "image") {
     if (DEBUG_CONVERT)
-      debug_convert << get_label (t) << " is not image or include" << LF;
+      debug_convert << get_label (t) << " is not image" << LF;
     return t;
   }
   if (is_atomic (t)) {
@@ -321,10 +316,6 @@ replace_url_image_or_include_tree (tree t, url path) {
       name= as_string (relative (path, name));
     }
     t[0]->label= string (name);
-  }
-  else {
-    if ((DEBUG_CONVERT) && is_func (t, INCLUDE))
-      debug_convert << t << " include tree format wrong" << LF;
   }
   return t;
 }
@@ -381,8 +372,8 @@ replace_url_style_tree (tree t, url path) {
 tree
 replace_with_relative_path (tree t, url path) {
   string label= get_label (t);
-  if (label == "image" || label == "include") {
-    replace_url_image_or_include_tree (t, path);
+  if (label == "image") {
+    replace_url_image_tree (t, path);
     return t;
   }
   if (label == "style") {

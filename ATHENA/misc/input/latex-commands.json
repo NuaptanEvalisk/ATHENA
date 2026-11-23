@@ -7567,16 +7567,6 @@
       ]
     },
     {
-      "command": "input",
-      "help": "Include a document",
-      "actions": [
-        {
-          "op": "make",
-          "tag": "include"
-        }
-      ]
-    },
-    {
       "command": "big.",
       "help": "Insert big .",
       "actions": [

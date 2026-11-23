@@ -174,8 +174,6 @@ evaluate_impl (tree t) {
     return evaluate_for_each (t);
   case EXTERN:
     return evaluate_rewrite (t);
-  case VAR_INCLUDE:
-    return evaluate_include (t);
   case WITH_PACKAGE:
     return evaluate_error ("with-package requires native evaluation");
   case USE_PACKAGE:

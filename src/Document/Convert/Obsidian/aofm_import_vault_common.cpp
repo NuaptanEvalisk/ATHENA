@@ -359,7 +359,7 @@ plain_anchor_text(const tree& t) {
 
   std::string tag = std::string(as_charp(as_string(L(t))));
   if (tag == "label" || tag == "reference" || tag == "pageref" ||
-      tag == "image" || tag == "include" || tag == "bibliography" ||
+      tag == "image" || tag == "bibliography" ||
       tag == "transclude") {
     return "";
   }

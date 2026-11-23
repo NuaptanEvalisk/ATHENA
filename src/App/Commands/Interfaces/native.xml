@@ -67,7 +67,6 @@
   <binding name="ext-edit-macro" native="source_render_edit_macro" returns="tree"><arg type="tree" /></binding>
   <binding name="edit-package-source" native="source_edit_package" returns="void"><arg type="string" /></binding>
   <binding name="edit-style-source" native="source_edit_style" returns="void" />
-  <binding name="native-insert-include-dialog" native="generic_insert_include_dialog" returns="void" />
   <binding name="native-insert-link-image-dialog" native="generic_insert_link_image_dialog" returns="void" />
   <binding name="native-insert-inline-image-dialog" native="generic_insert_inline_image_dialog" returns="void" />
   <binding name="native-insert-thumbnails-dialog" native="generic_insert_thumbnails_dialog" returns="void" />
@@ -1071,9 +1070,6 @@
   </binding>
   <binding name="label-insert" native="generic_label_insert" returns="void">
     <arg type="tree" />
-  </binding>
-  <binding name="make-include" native="generic_make_include" returns="void">
-    <arg type="url" />
   </binding>
   <binding name="make-experimental-build-warning" native="generic_make_experimental_build_warning" returns="void" />
   <binding name="make-note-ref" native="generic_make_note_ref" returns="void" />

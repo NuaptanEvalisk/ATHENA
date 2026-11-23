@@ -180,9 +180,6 @@ edit_interface_rep::compute_operation_footer (
       if (is_atomic (st[0])) r= as_string (st[0]);
       else r= "compound";
       break;
-    case VAR_INCLUDE:
-    case INCLUDE:
-      r= concat ("include ", verbatim (as_string (st[0]))); break;
     case INACTIVE:
       r= concat ("inactive ", athena::contracts::editing_query {contracts}.name (L(st[0]))); break;
     case VAR_INACTIVE:

@@ -75,7 +75,6 @@
     <arg type="double" />
   </binding>
   <binding name="get-default-zoom-factor" native="get_default_zoom_factor" returns="double" />
-  <binding name="inclusions-gc" native="inclusions_gc" returns="void" />
   <binding name="update-all-path" native="typeset_update" returns="void">
     <arg type="path" />
   </binding>

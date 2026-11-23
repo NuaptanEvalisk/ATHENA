@@ -327,7 +327,7 @@ tree visible_body (const tree& t) {
 }
 
 bool nonsemantic_resource_tag (const std::string& tag) {
-  return tag == "image" || tag == "include" || tag == "bibliography";
+  return tag == "image" || tag == "bibliography";
 }
 
 std::string plain_text (const tree& t, bool first_line= false) {

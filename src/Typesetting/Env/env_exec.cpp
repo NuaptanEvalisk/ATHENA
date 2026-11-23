@@ -160,16 +160,6 @@ edit_env_rep::rewrite (tree t) {
       macro_src= old_src;
       return r;
     }
-  case VAR_INCLUDE:
-    {
-      if (N(t) == 0) return tree (_ERROR, "invalid include");
-      url file_name= url_unix (exec_string (t[0]));
-      url file_rel = relative (base_file_name, file_name);
-      if (file_rel == base_file_name)
-        return tree (_ERROR, "invalid self include");
-      //cout << "file_name= " << as_tree (file_name) << LF;
-      return load_inclusion (file_rel);
-    }
   case REWRITE_INACTIVE:
     {
       if (N(t) == 0 || N(t[0]) == 0)
@@ -362,8 +352,6 @@ edit_env_rep::exec (tree t) {
     return exec_for_each (t);
   case EXTERN:
   case DERIVED_DIRECTORY:
-    return exec_rewrite (t);
-  case VAR_INCLUDE:
     return exec_rewrite (t);
   case WITH_PACKAGE:
     if (N(t) != 2) return tree (_ERROR, "invalid with-package");
@@ -2738,7 +2726,6 @@ edit_env_rep::exec_until (tree t, path p, string var, int level) {
     (void) exec (t);
     return false;
   case EXTERN:
-  case VAR_INCLUDE:
     return exec_until_rewrite (t, p, var, level);
   case WITH_PACKAGE:
     if (N(t) != 2 || is_nil (p) || p->item != 1) return false;
@@ -3109,7 +3096,7 @@ edit_env_rep::depends (tree t, string s, int level) {
 	   is_func (t, EVAL_ARGS))
     {
       // FIXME: this does not handle more complex dependencies,
-      // like those encountered after rewritings (VAR_INCLUDE, EXTERN, etc.)
+      // like those encountered after rewritings (EXTERN, etc.)
       tree v= (L(t) == MAP_ARGS? t[2]: t[0]);
       if (is_compound (v)) return false;
       if (!macro_arg->item->contains (v->label)) return false;

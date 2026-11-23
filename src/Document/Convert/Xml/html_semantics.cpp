@@ -23,9 +23,7 @@
 #include <algorithm>
 #include <stdexcept>
 #include <map>
-#include <set>
 #include <vector>
-#include <filesystem>
 #include <nlohmann/json.hpp>
 
 namespace {
@@ -1300,24 +1298,6 @@ class html_exporter {
   string image_name;
   int image_serial= 0;
   hashmap<tree, tree> pictures {UNINIT};
-  std::set<std::string> included_sources;
-
-  static std::string source_identity (url source) {
-    string file= concretize (source);
-    std::filesystem::path path (std::string (file.data (), N(file)));
-    return std::filesystem::weakly_canonical (path).string ();
-  }
-
-  struct include_guard {
-    std::set<std::string>& active;
-    std::string identity;
-    include_guard (std::set<std::string>& active, url source):
-      active (active), identity (source_identity (source)) {
-      if (!active.insert (identity).second)
-        throw std::runtime_error ("HTML export: cyclic include: " + identity);
-    }
-    ~include_guard () { active.erase (identity); }
-  };
 
   std::pair<url, string> image_names (string extension) {
     string postfix= "-" * as_string (++image_serial) * "." * extension;
@@ -1404,16 +1384,6 @@ class html_exporter {
         {{"texmacs->latex:mathjax", "on"}}, source_url, target);
     if (op == "picture") return picture (source);
     if (op == "image") return image (source, source_url);
-    if (op == "include") {
-      url included= relative (source_url, url_unix (atom (source[1])));
-      string bytes;
-      if (load_string (included, bytes, false))
-        throw std::runtime_error ("HTML export: included source could not be read");
-      tree document= conversion_read_document (bytes);
-      tree body= extract (document, "body");
-      return tuple (quoted (as_string (included)),
-        html_export_prepare_source (latex_export_prepare_v3_source (body)));
-    }
     if (op == "document-plan") {
       auto color= [] (string key, string fallback) {
         return html_export_color (quoted (preference_color (key, fallback)), false);
@@ -1453,9 +1423,8 @@ class html_exporter {
   }
 
 public:
-  html_exporter (url destination, url source, const conversion_options& options,
+  html_exporter (url destination, const conversion_options& options,
                  editor_rep* owner): target (destination), rendering_editor (owner) {
-    if (!is_none (source)) included_sources.insert (source_identity (source));
     const auto mathjax= options.find ("texmacs->html:mathjax");
     mathjax_enabled= mathjax == options.end () || mathjax->second != "off";
     auto css= options.find ("texmacs->html:css-stylesheet");
@@ -1545,13 +1514,6 @@ public:
       if (head (source, tag)) return mathematics (tuple ("math", source), false, false, env);
     if (head (source, "image")) return request ("image", source, env);
     if (head (source, "graphics") || head (source, "tree")) return request ("picture", source, env);
-    if (head (source, "include")) {
-      tree included= request ("include", source, env);
-      include_guard guard (included_sources, url (atom (included[0])));
-      export_environment local= env;
-      local["source-url"]= included[0];
-      return run (included[1], local);
-    }
     if (head (source, "compound") || head (source, "value") || head (source, "quote-value")) {
       tree expanded= tuple (force_text (source[1]));
       for (int i=2; i<N(source); ++i) expanded << source[i];
@@ -1593,7 +1555,7 @@ static scheme_tree html_export_convert (scheme_tree source, const conversion_opt
   export_environment env= {{"source-url", quoted (as_string (source_url))}, {"math", tree ("#f")},
     {"math-display", tree ("#f")}, {"preformatted", tree ("#f")}, {"mag", quoted ("1")},
     {"left-margin", tree ("0")}, {"right-margin", tree ("0")}};
-  return html_exporter (target, source_url, options,
+  return html_exporter (target, options,
                         rendering_editor).run (source, env);
 }
 

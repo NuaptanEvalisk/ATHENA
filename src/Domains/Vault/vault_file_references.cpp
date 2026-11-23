@@ -149,8 +149,6 @@ athena_vault_file_reference_argument (tree t, int& index) {
     { index= 1; return true; }
   if (is_compound (t, "cardlink") && N(t) >= 2)
     { index= 1; return true; }
-  if ((is_func (t, INCLUDE) || is_compound (t, "include")) && N(t) >= 1)
-    { index= 0; return true; }
   return false;
 }
 

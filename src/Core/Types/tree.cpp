@@ -332,8 +332,6 @@ is_multi_paragraph (tree t) {
   case ACTIVE:
   case VAR_ACTIVE:
     return is_multi_paragraph (t[N(t)-1]);
-  case VAR_INCLUDE:
-    return true;
   case WITH_PACKAGE:
     return is_multi_paragraph (t[N(t)-1]);
   case LOCUS:

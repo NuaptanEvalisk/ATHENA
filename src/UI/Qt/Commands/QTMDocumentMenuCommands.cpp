@@ -191,9 +191,6 @@ QTMCommandRegistry::registerDocumentMenuCommands () {
         out, "macro/extract-package", QObject::tr ("Extract style package"),
         QObject::tr ("Macros"), writable);
       append_item (
-        out, "aux/inclusions", QObject::tr ("Inclusions"),
-        QObject::tr ("Refresh resources"), true);
-      append_item (
         out, "aux/pictures", QObject::tr ("Pictures"),
         QObject::tr ("Refresh resources"), true);
       append_item (
@@ -348,8 +345,6 @@ QTMCommandRegistry::registerDocumentMenuCommands () {
         return submit_business (context, "document-extract-style-file");
       if (key == QStringLiteral ("macro/extract-package"))
         return submit_business (context, "document-extract-style-package");
-      if (key == QStringLiteral ("aux/inclusions"))
-        return submit_business (context, "document-refresh-inclusions", false);
       if (key == QStringLiteral ("aux/pictures"))
         return submit_business (context, "document-refresh-pictures", false);
       if (key == QStringLiteral ("statistics"))

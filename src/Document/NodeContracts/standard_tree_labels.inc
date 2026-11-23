@@ -269,8 +269,6 @@
         fixed (1, 1, BIFORM) -> variable (0) -> regular (1));
   init (EXTERN, "extern",
         repeat (1, 1, BIFORM) -> code (0) -> regular (1)); // func and args
-  init (VAR_INCLUDE, "include*", fixed (1) -> url_type (0));
-  init (INCLUDE, "include", fixed (1) -> url_type (0));
   init (WITH_PACKAGE, "with-package",
         fixed (1, 1, BIFORM) -> with_like () ->
         string_type (0) -> regular (1) -> accessible (1));

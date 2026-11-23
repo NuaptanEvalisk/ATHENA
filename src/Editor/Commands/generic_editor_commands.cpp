@@ -802,12 +802,6 @@ generic_display_card_as_link (tree t) {
 }
 
 void
-generic_make_include (url target) {
-  get_current_editor ()->insert_tree (
-    compound ("include", delta_unix (target)));
-}
-
-void
 generic_make_experimental_build_warning () {
   get_current_editor ()->insert_tree (compound ("experimental-build-warning"));
 }

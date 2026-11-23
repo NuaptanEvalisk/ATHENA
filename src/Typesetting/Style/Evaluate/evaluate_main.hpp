@@ -69,7 +69,6 @@ tree evaluate_if (tree t);
 tree evaluate_case (tree t);
 tree evaluate_while (tree t);
 tree evaluate_for_each (tree t);
-tree evaluate_include (tree t);
 tree evaluate_use_package (tree t);
 
 /* Computational markup */
@@ -158,7 +157,6 @@ tree evaluate_point (tree t);
 
 /* Other routines */
 class url;
-tree load_inclusion (url u);
 bool is_percentage (tree t, string s);
 bool is_percentage (tree t);
 double as_percentage (tree t);

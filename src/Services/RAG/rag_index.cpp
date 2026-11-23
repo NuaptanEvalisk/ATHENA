@@ -394,7 +394,7 @@ plain_text_into (const tree& t, std::string& out) {
 
   tree_label l= L(t);
   if (l == LABEL || l == REFERENCE || l == PAGEREF || l == IMAGE ||
-      l == INCLUDE || l == WRITE || l == GET_ATTACHMENT)
+      l == WRITE || l == GET_ATTACHMENT)
     return;
   if ((l == WITH || l == STYLE_WITH || l == VAR_STYLE_WITH) && N(t) > 0) {
     plain_text_into (t[N(t) - 1], out);

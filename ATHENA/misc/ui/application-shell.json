@@ -1198,7 +1198,6 @@
             { "command": "editor.insert.link.reference" },
             { "command": "editor.insert.link.pageref" },
             { "separator": true },
-            { "command": "editor.insert.link.include" },
             { "command": "editor.insert.link.slink" },
             { "command": "editor.insert.link.hlink" },
             { "command": "editor.insert.link.cardlink" },

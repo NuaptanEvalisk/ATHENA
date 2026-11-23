@@ -205,7 +205,6 @@ valid_business_id (const QString& id) {
     "insert-material-citation",
     "insert-referenced-materials",
     "open-latex-formula-dialog",
-    "insert-include-dialog",
     "insert-link-image-dialog",
     "insert-inline-image-dialog",
     "insert-thumbnails-dialog",
@@ -224,7 +223,6 @@ valid_business_id (const QString& id) {
     "document-refresh-materials",
     "document-extract-style-file",
     "document-extract-style-package",
-    "document-refresh-inclusions",
     "document-refresh-pictures",
     "document-statistics",
     "open-document-paragraph-format",
@@ -352,8 +350,6 @@ execute_business_id (editor ed, const QString& id) {
     materials_insert_references ();
   else if (id == "open-latex-formula-dialog")
     math_open_latex_dialog ();
-  else if (id == "insert-include-dialog")
-    generic_insert_include_dialog ();
   else if (id == "insert-link-image-dialog")
     generic_insert_link_image_dialog ();
   else if (id == "insert-inline-image-dialog")
@@ -389,8 +385,6 @@ execute_business_id (editor ed, const QString& id) {
     source_extract_style (true);
   else if (id == "document-extract-style-package")
     source_extract_style (false);
-  else if (id == "document-refresh-inclusions")
-    get_server ()->inclusions_gc ();
   else if (id == "document-refresh-pictures")
     tools_picture_gc ();
   else if (id == "document-statistics")

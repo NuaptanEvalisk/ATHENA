@@ -130,12 +130,6 @@ rewrite_impl (tree t) {
       return r;
     }
 #endif // CLASSICAL_MACRO_EXPANSION
-  case VAR_INCLUDE:
-    {
-      url base_file_name (as_string (std_env ["base-file-name"]));
-      url file_name= url_system (evaluate_string (t[0]));
-      return load_inclusion (relative (base_file_name, file_name));
-    }
   case REWRITE_INACTIVE:
     {
 #ifdef CLASSICAL_MACRO_EXPANSION      

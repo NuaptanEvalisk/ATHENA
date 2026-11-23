@@ -568,9 +568,6 @@
     <arg type="content" />
     <arg type="int" />
   </binding>
-  <binding name="tree-load-inclusion" native="load_inclusion" returns="tree">
-    <arg type="url" />
-  </binding>
   <binding name="tree-as-string" native="tree_as_string" returns="string">
     <arg type="content" />
   </binding>
@@ -2324,9 +2321,6 @@
   <binding name="tree-import" native="import_tree" returns="tree">
     <arg type="url" />
     <arg type="string" />
-  </binding>
-  <binding name="tree-inclusion" native="load_inclusion" returns="tree">
-    <arg type="url" />
   </binding>
   <binding name="tree-export" native="export_tree" returns="bool">
     <arg type="tree" />

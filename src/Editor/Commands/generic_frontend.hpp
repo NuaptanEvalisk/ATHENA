@@ -5,7 +5,6 @@
 #include "tree.hpp"
 #include "url.hpp"
 void generic_insert_dialog (string kind);
-void generic_insert_include_dialog ();
 void generic_insert_link_image_dialog ();
 void generic_insert_inline_image_dialog ();
 void generic_insert_thumbnails_dialog ();

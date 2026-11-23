@@ -54,7 +54,6 @@ bool texmacs_started= false;
 * Execution of commands
 ******************************************************************************/
 
-void reset_inclusions ();
 extern string printing_dpi;
 extern string printing_on;
 extern int nr_windows;
@@ -335,13 +334,6 @@ tm_server_rep::set_default_zoom_factor (double zoom) {
 double
 tm_server_rep::get_default_zoom_factor () {
   return def_zoomf;
-}
-
-void
-tm_server_rep::inclusions_gc (string which) {
-  (void) which;
-  reset_inclusions ();
-  typeset_update_all ();
 }
 
 void

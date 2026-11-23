@@ -422,8 +422,6 @@ initialize_default_env () {
   env ("pageref")= tree (MACRO, "Id",
 			 tree (LOCUS, copy (ref_id), copy (ln3),
                                /*copy (ln5),*/ preftxt));
-  env ("include")= tree (MACRO, "name",
-			 tree (VAR_INCLUDE, tree (ARG, "name")));
 
   /* further standard macros */
   env ("error")=

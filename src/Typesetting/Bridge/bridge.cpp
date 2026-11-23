@@ -183,10 +183,7 @@ make_bridge (typesetter ttt, tree st, path ip) {
     return bridge_eval (ttt, st, ip);
   case EXTERN:
   case DERIVED_DIRECTORY:
-  case VAR_INCLUDE:
     return bridge_rewrite (ttt, st, ip);
-  case INCLUDE:
-    return bridge_compound (ttt, st, ip);
   case TRANSCLUDE:
     return bridge_transclude (ttt, st, ip);
   case STYLE_ONLY:

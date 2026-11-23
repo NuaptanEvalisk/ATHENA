@@ -606,12 +606,6 @@ concater_rep::typeset_impl (tree t, path ip) {
   case DERIVED_DIRECTORY:
     typeset_rewrite (t, ip);
     break;
-  case VAR_INCLUDE:
-    typeset_include (t, ip);
-    break;
-  case INCLUDE:
-    typeset_compound (t, ip);
-    break;
   case TRANSCLUDE:
     typeset_transclude (t, ip);
     break;

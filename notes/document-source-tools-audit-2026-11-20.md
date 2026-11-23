@@ -1,6 +1,7 @@
 # Document source and resource commands
 
-Audit date: 2026-11-20. This is an inventory, not a removal proposal already applied.
+Audit date: 2026-11-20. Updated 2026-11-23 after removing legacy file inclusion.
+The other features described below remain implemented.
 
 ## Menu ownership
 
@@ -32,12 +33,22 @@ Relevant implementation: `src/Editor/Commands/source_commands.cpp`,
 
 | Entry | Actual implementation | Scope |
 | --- | --- | --- |
-| Inclusions | `tm_server_rep::inclusions_gc()` | Calls `reset_inclusions()` and requests typesetting updates for all views. This is invalidation/reloading, not deleting source files. |
 | Pictures | `tools_picture_gc()` | Resets the picture cache and requests typesetting updates for all views. Does not remove image files. |
 
-The menu sounds document-local, but these invalidate shared resources. These
-remain useful when external resources have changed without automatic detection;
-they are not the same as realtime vault maintenance or rebuilding indexes.
+The menu sounds document-local, but picture refresh invalidates shared resources.
+It remains useful when external resources have changed without automatic detection;
+it is not the same as realtime vault maintenance or rebuilding indexes.
+
+Legacy `include` / `include*`, its insertion commands, source shortcut,
+backslash `input` command, global inclusion cache and Inclusions refresh entry
+have been removed without a compatibility path. HTML expansion, PDF attachment
+collection and vault asset handling no longer recognize the old inclusion node.
+
+Vault transclusion is independent and remains supported. It resolves UUIDs,
+decodes source documents and extracts anchored ranges through
+`src/Domains/References/transclusion_cache.cpp`, with its own caches. It never
+used the retired `load_inclusion()` cache. This removal does not affect style
+package loading either.
 
 `Refresh referenced materials` is a separate command. It updates Material
 citations and the referenced-materials list in the current document using its

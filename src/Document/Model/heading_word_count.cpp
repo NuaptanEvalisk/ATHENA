@@ -48,7 +48,7 @@ bool
 athena_heading_skip_text (tree t) {
   string tag= athena_tree_tag (t);
   return tag == "label" || tag == "reference" || tag == "pageref" ||
-         tag == "image" || tag == "include" || tag == "bibliography" ||
+         tag == "image" || tag == "bibliography" ||
          tag == "folded-hidden";
 }
 

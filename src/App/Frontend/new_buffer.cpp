@@ -1382,31 +1382,3 @@ buffer_save (url name) {
   }
   return r;
 }
-
-/******************************************************************************
-* Loading inclusions
-******************************************************************************/
-
-static hashmap<string,tree> document_inclusions ("");
-
-void
-reset_inclusions () {
-  document_inclusions = hashmap<string,tree> ("");
-}
-
-void
-reset_inclusion (url name) {
-  string name_s= as_string (name);
-  document_inclusions -> reset (name_s);
-}
-
-tree
-load_inclusion (url name) {
-  // url name= relative (base_file_name, file_name);
-  string name_s= as_string (name);
-  if (document_inclusions->contains (name_s))
-    return document_inclusions [name_s];
-  tree doc= extract_document (import_tree (name, "generic"));
-  if (!is_func (doc, _ERROR)) document_inclusions (name_s)= doc;
-  return doc;
-}

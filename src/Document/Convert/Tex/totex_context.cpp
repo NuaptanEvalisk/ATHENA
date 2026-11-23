@@ -1475,7 +1475,7 @@ core_noop_key (string key) {
     "quote-value", "drd-props", "arg", "quote-arg", "experimental-build-warning",
     "xmacro", "get-label", "get-arity", "map-args", "eval-args", "mark", "eval",
     "quasi", "unquote*", "copy", "if", "if*", "case", "while", "for-each",
-    "extern", "include", "use-package", "or", "xor", "and", "not", "plus",
+    "extern", "use-package", "or", "xor", "and", "not", "plus",
     "minus", "times", "over", "div", "mod", "merge", "length", "range",
     "find-file", "is-tuple", "look-up", "equal", "unequal", "less", "lesseq",
     "greater", "greatereq", "cm-length", "mm-length", "in-length", "pt-length",

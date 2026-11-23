@@ -346,8 +346,7 @@ edit_dynamic_rep::make_compound (tree_label l, int n, path replace_input) {
       insert_tree (t, p);
       return true;
     }
-    if ((block_macro && (!table_macro) &&
-         l != INCLUDE && l != VAR_INCLUDE) ||
+    if ((block_macro && (!table_macro)) ||
         (l == make_tree_label ("footnote")) ||
         (l == make_tree_label ("footnote-anchor")) ||
         (l == make_tree_label ("note-footnote")) ||

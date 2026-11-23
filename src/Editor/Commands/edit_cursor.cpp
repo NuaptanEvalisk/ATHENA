@@ -840,9 +840,7 @@ edit_cursor_rep::search_label (string s, bool local) {
   if (!is_nil (p)) return p;
   if (!is_nil (eb)) {
     p= eb->find_tag (s);
-    if (!is_nil (p) &&
-        !is_func (subtree (et, path_up (p)), INCLUDE))
-      return p;
+    if (!is_nil (p)) return p;
   }
   tree val= buf->data->ref[s];
   url u;
