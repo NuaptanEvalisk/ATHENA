@@ -8,6 +8,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "UI/Qt/Materials/QTMMaterialsManager.hpp"
 
 #include "Materials/Model/materials_recognition.hpp"
@@ -820,7 +821,7 @@ QTMMaterialsManager::reidentifySelected () {
                      : qstr (error));
     return;
   }
-  fs::path source= store->vault_root () / fs::u8path (attachment->stored_path);
+  fs::path source= store->vault_root () / athena::filesystem::from_utf8 (attachment->stored_path);
   QString source_path= QString::fromUtf8 (source.u8string ().c_str ());
 
   MaterialRecognitionResult recognition;
@@ -948,7 +949,7 @@ QTMMaterialsManager::importBibtex () {
   std::vector<MaterialRecord> imported;
   std::string error;
   if (!athena_materials_import_bibtex (
-        fs::u8path (stdstr (path)), imported, error)) {
+        athena::filesystem::from_utf8 (stdstr (path)), imported, error)) {
     QMessageBox::warning (this, "Import BibTeX", qstr (error));
     return;
   }
@@ -1278,7 +1279,7 @@ QTMMaterialsManager::importFiles (const QStringList& files,
           options.progress ("Starting recognition");
           PreparedRecognition& item= prepared[(size_t) index];
           item.recognized= athena_material_recognize_file (
-            fs::u8path (stdstr (file)), options, item.result, item.error);
+            athena::filesystem::from_utf8 (stdstr (file)), options, item.result, item.error);
           completed.fetch_add (1);
         }
       });
@@ -1349,7 +1350,7 @@ QTMMaterialsManager::importFiles (const QStringList& files,
       options.cancelled= [&] { return progress.wasCanceled (); };
       options.progress ("Starting recognition");
       recognized= athena_material_recognize_file (
-        fs::u8path (stdstr (file)), options, recognition, error);
+        athena::filesystem::from_utf8 (stdstr (file)), options, recognition, error);
       cancelled= progress.wasCanceled () ||
                   error == "Material recognition cancelled";
     }
@@ -1420,7 +1421,7 @@ QTMMaterialsManager::importFiles (const QStringList& files,
         continue;
       }
       MaterialImportResult imported;
-      if (!store->import_file (*existing, fs::u8path (stdstr (file)),
+      if (!store->import_file (*existing, athena::filesystem::from_utf8 (stdstr (file)),
                                "document", false, imported, error)) {
         if (review_recognition) {
           progress.hide ();
@@ -1440,7 +1441,7 @@ QTMMaterialsManager::importFiles (const QStringList& files,
     material.identifiers= recognition.identifiers;
     MaterialImportResult imported;
     if (!store->import_material_file (
-          material, fs::u8path (stdstr (file)), "document", true,
+          material, athena::filesystem::from_utf8 (stdstr (file)), "document", true,
           imported, error)) {
       if (review_recognition) {
         progress.hide ();
@@ -1475,7 +1476,7 @@ QTMMaterialsManager::openAttachment (int row) {
   MaterialsStore* store= vault_get_materials_store ();
   if (item == nullptr || store == nullptr) return;
   QString relative= item->data (Qt::UserRole).toString ();
-  fs::path path= store->vault_root () / fs::u8path (stdstr (relative));
+  fs::path path= store->vault_root () / athena::filesystem::from_utf8 (stdstr (relative));
   QDesktopServices::openUrl (QUrl::fromLocalFile (QString::fromUtf8 (path.u8string ().c_str ())));
 }
 

@@ -6,6 +6,7 @@
 * This software falls under the GNU general public license version 3 or later.
 *******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Editor/Commands/global_transformation.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 
@@ -80,7 +81,7 @@ athena_global_transformation_prepare (
       !athena_vaultfile_read (plan.root, info, error)) return false;
   if (!info.maintenance_summary_path.empty ())
     infrastructure.insert (
-      path_key (plan.root / fs::u8path (info.maintenance_summary_path)));
+      path_key (plan.root / athena::filesystem::from_utf8 (info.maintenance_summary_path)));
 
   std::vector<fs::path> documents= scan_ath_documents (plan.root);
   documents.erase (

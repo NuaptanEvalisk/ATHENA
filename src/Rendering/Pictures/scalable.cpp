@@ -36,13 +36,13 @@ public:
   scalable_image_rep (url u2, SI w2, SI h2, tree e2, SI px2):
     u (u2), w (w2), h (h2), eff (e2), px (px2) {
       picture_cache_reserve (u, w/px, h/px, eff, px); }
-  ~scalable_image_rep () {
+  ~scalable_image_rep () override {
     picture_cache_release (u, w/px, h/px, eff, px); }
 
-  scalable_kind get_type () { return scalable_image; }
-  void* get_handle () { return (void*) this; }
-  url get_name () { return u; }
-  tree get_effect () { return eff; }
+  scalable_kind get_type () override { return scalable_image; }
+  void* get_handle () override { return (void*) this; }
+  url get_name () override { return u; }
+  tree get_effect () override { return eff; }
 
   picture get_picture () override {
     if (px <= 0 || w/px <= 0 || h/px <= 0) return picture ();
@@ -56,15 +56,15 @@ public:
     rs << e->get_logical_extents (input_rs);
     rs << e->get_extents (input_rs); }
 
-  rectangle get_logical_extents () {
+  rectangle get_logical_extents () override {
     if (N(rs) == 0) init_extents ();
     return rs[0]; }
 
-  rectangle get_physical_extents () {
+  rectangle get_physical_extents () override {
     if (N(rs) == 0) init_extents ();
     return rs[1]; }
 
-  void draw (renderer ren, SI x, SI y, int alpha) {
+  void draw (renderer ren, SI x, SI y, int alpha) override {
     if (px != ren->pixel) {
       picture_cache_release (u, w/px, h/px, eff, px);
       px= ren->pixel;

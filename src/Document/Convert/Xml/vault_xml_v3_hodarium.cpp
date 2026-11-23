@@ -9,6 +9,7 @@
 #include "interop_document_source.hpp"
 
 #include <QByteArray>
+#include <QByteArrayView>
 #include <QCryptographicHash>
 #include <QFile>
 #include <QUrl>
@@ -673,8 +674,8 @@ vault_v3_hodarium_audit audit_external_hodarium_v3 (
   // the same fingerprint across repeated disconnected preflight/staging.
   QCryptographicHash complete (QCryptographicHash::Sha256);
   for (const auto& [name, digest]: fingerprints) {
-    complete.addData (name.data (), qsizetype (name.size ()));
-    complete.addData ("\0", 1);
+    complete.addData (QByteArrayView (name.data (), qsizetype (name.size ())));
+    complete.addData (QByteArrayView ("\0", 1));
     complete.addData (digest);
   }
   stats.state_fingerprint= complete.result ().toHex ().toStdString ();

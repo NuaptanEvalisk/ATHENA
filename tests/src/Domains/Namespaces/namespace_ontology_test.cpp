@@ -6,6 +6,7 @@
 * This software falls under the GNU general public license version 3 or later.
 *******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include <QtTest/QtTest>
 #include <QTemporaryDir>
 
@@ -109,7 +110,7 @@ void
 NamespaceOntologyTest::incrementallyMaintainsMembers () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   std::string error;
   QVERIFY2 (athena_vaultfile_write (root, AthenaVaultfileInfo {}, error),
             error.c_str ());
@@ -296,7 +297,7 @@ NamespaceOntologyTest::sortersRetainGenerations () {
   using namespace athena_namespaces;
   QTemporaryDir temporary ("/home/felix/tmp/athena-luau-runtime-XXXXXX");
   QVERIFY (temporary.isValid ());
-  fs::path source= fs::u8path (temporary.path ().toStdString ()) / "sorter.luau";
+  fs::path source= athena::filesystem::from_utf8 (temporary.path ().toStdString ()) / "sorter.luau";
   string path (source.c_str ());
   path.ensure_transferable ();
   auto write_sorter= [&] (bool descending) {
@@ -409,7 +410,7 @@ NamespaceOntologyTest::sorterContractsFailAtomically () {
   using namespace athena_namespaces;
   QTemporaryDir temporary ("/home/felix/tmp/athena-luau-contract-XXXXXX");
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::path source= root / "sorter.luau";
   string path (source.c_str ());
   path.ensure_transferable ();
@@ -536,7 +537,7 @@ NamespaceOntologyTest::structuralSorterCompositions () {
   using namespace athena_namespaces;
   QTemporaryDir temporary ("/home/felix/tmp/athena-luau-composition-XXXXXX");
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   std::string vaultfile_error;
   QVERIFY2 (athena_vaultfile_write (root, AthenaVaultfileInfo {},
                                     vaultfile_error),
@@ -726,7 +727,7 @@ void
 NamespaceOntologyTest::migratesSortersWithExplicitMapping () {
   QTemporaryDir temporary ("/home/felix/tmp/athena-luau-migration-XXXXXX");
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::create_directories (root / "dependencies");
   std::string vaultfile_error;
   QVERIFY2 (athena_vaultfile_write (

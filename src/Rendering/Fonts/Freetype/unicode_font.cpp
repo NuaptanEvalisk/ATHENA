@@ -146,31 +146,31 @@ struct unicode_font_rep: font_rep {
 
   unsigned int read_unicode_char (string s, int& i);
   unsigned int ligature_replace (unsigned int c, string s, int& i);
-  bool   supports (string c);
-  void   get_extents (string s, metric& ex);
-  void   get_xpositions (string s, SI* xpos, bool ligf);
-  void   get_xpositions (string s, SI* xpos);
-  void   draw_fixed (renderer ren, string s, SI x, SI y, bool ligf);
-  void   draw_fixed (renderer ren, string s, SI x, SI y);
-  font   magnify (double zoomx, double zoomy);
-  void   advance_glyph (string s, int& pos, bool ligf);
-  glyph  get_glyph (string s);
-  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng);
+  bool   supports (string c) override;
+  void   get_extents (string s, metric& ex) override;
+  void   get_xpositions (string s, SI* xpos, bool ligf) override;
+  void   get_xpositions (string s, SI* xpos) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y, bool ligf) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y) override;
+  font   magnify (double zoomx, double zoomy) override;
+  void   advance_glyph (string s, int& pos, bool ligf) override;
+  glyph  get_glyph (string s) override;
+  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng) override;
   bool physical_source (athena::text::physical_font_source& out) const override {
     return fng->physical_source (out);
   }
   athena::text::shaped_text shape_utf8 (
     std::string_view text, std::size_t begin, std::size_t end,
     const athena::text::shaping_options& options) override;
-  double get_left_slope  (string s);
-  double get_right_slope (string s);
-  SI     get_left_correction  (string s);
-  SI     get_right_correction (string s);
-  SI     get_lsub_correction  (string s);
-  SI     get_lsup_correction  (string s);
-  SI     get_rsub_correction  (string s);
-  SI     get_rsup_correction  (string s);
-  SI     get_wide_correction  (string s, int mode);
+  double get_left_slope  (string s) override;
+  double get_right_slope (string s) override;
+  SI     get_left_correction  (string s) override;
+  SI     get_right_correction (string s) override;
+  SI     get_lsub_correction  (string s) override;
+  SI     get_lsup_correction  (string s) override;
+  SI     get_rsub_correction  (string s) override;
+  SI     get_rsup_correction  (string s) override;
+  SI     get_wide_correction  (string s, int mode) override;
 };
 
 /******************************************************************************

@@ -21,6 +21,9 @@
 ### --------------------------------------------------------------------
 
 cmake_minimum_required (VERSION 3.13)
+if (POLICY CMP0167)
+  cmake_policy (SET CMP0167 NEW)
+endif ()
 
 set (CMAKE_CXX_STANDARD 20)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -105,7 +108,7 @@ if (ATHENA_PLATFORM_IPADOS AND TARGET mimalloc-static AND NOT TARGET mimalloc)
   add_library (mimalloc INTERFACE)
   target_link_libraries (mimalloc INTERFACE mimalloc-static)
 endif ()
-find_package (Boost REQUIRED)
+find_package (Boost CONFIG REQUIRED)
 
 function (athena_link_allocator target)
   target_link_libraries (${target} PRIVATE mimalloc)
@@ -404,6 +407,9 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(immer)
 set_property(DIRECTORY "${immer_SOURCE_DIR}" PROPERTY EXCLUDE_FROM_ALL TRUE)
+get_target_property(ATHENA_IMMER_INCLUDE_DIRS immer INTERFACE_INCLUDE_DIRECTORIES)
+set_property(TARGET immer APPEND PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
+  ${ATHENA_IMMER_INCLUDE_DIRS})
 ### --------------------------------------------------------------------
 ### Luau compiler and bytecode VM (namespace sorters; no native CodeGen/JIT)
 ### --------------------------------------------------------------------
@@ -420,7 +426,11 @@ FetchContent_Declare(
   GIT_TAG        2d88f9b5facaa9e4ec91247b39ae8251bd49a244
   GIT_SHALLOW    TRUE
 )
+set(ATHENA_SAVED_AUTOMOC ${CMAKE_AUTOMOC})
+set(CMAKE_AUTOMOC OFF)
 FetchContent_MakeAvailable(luau)
+set(CMAKE_AUTOMOC ${ATHENA_SAVED_AUTOMOC})
+unset(ATHENA_SAVED_AUTOMOC)
 
 ### --------------------------------------------------------------------
 ### HTML5 DOM, parser and serializer (Lexbor 3.0.1, Apache-2.0)
@@ -704,7 +714,6 @@ endif ()
 # Global include paths are transitional until the giant athena_body archive is
 # partitioned into separately compiled modules with target-local interfaces.
 set (ATHENA_Include_Dirs
-  ${immer_SOURCE_DIR}
   ${ATHENA_BINARY_DIR}/src/Infrastructure
   ${ATHENA_SOURCE_DIR}/src
   ${ATHENA_SOURCE_DIR}/src/App/Boot
@@ -752,7 +761,6 @@ set (ATHENA_Include_Dirs
   ${ATHENA_SOURCE_DIR}/src/Integrations/Imlib2
   ${ATHENA_SOURCE_DIR}/src/Integrations/Ispell
   ${ATHENA_SOURCE_DIR}/src/Integrations/Openssl
-  ${ATHENA_SOURCE_DIR}/src/Integrations/PEGLib
   ${ATHENA_SOURCE_DIR}/src/Integrations/Sqlite3
   ${ATHENA_SOURCE_DIR}/src/Interop/Adapters
   ${ATHENA_SOURCE_DIR}/src/Interop/Engine
@@ -1142,6 +1150,11 @@ if (ATHENA_GUI STREQUAL "Qt" OR ATHENA_GUI STREQUAL "Qt6")
   set(NCNN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
   set(NCNN_BUILD_INSTALL OFF CACHE BOOL "" FORCE)
   FetchContent_MakeAvailable(ncnn)
+  if (MSVC)
+    target_compile_options(ncnn PRIVATE /w)
+  else ()
+    target_compile_options(ncnn PRIVATE -w)
+  endif ()
 
   ### --------------------------------------------------------------------
   ### Qt Advanced Docking System
@@ -1155,6 +1168,14 @@ if (ATHENA_GUI STREQUAL "Qt" OR ATHENA_GUI STREQUAL "Qt6")
   endif ()
   add_subdirectory(3rdparty/athena-ads)
   set(ADS_LIBRARIES qt6advanceddocking)
+  get_target_property(ATHENA_ADS_INCLUDE_DIRS ${ADS_LIBRARIES} INTERFACE_INCLUDE_DIRECTORIES)
+  set_property(TARGET ${ADS_LIBRARIES} APPEND PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
+    ${ATHENA_ADS_INCLUDE_DIRS})
+  if (MSVC)
+    target_compile_options(${ADS_LIBRARIES} PRIVATE /w)
+  else ()
+    target_compile_options(${ADS_LIBRARIES} PRIVATE -w)
+  endif ()
   if (NOT APPLE AND NOT WIN32)
     set_target_properties (${ADS_LIBRARIES} PROPERTIES
       SKIP_BUILD_RPATH TRUE
@@ -1216,6 +1237,9 @@ elseif (ATHENA_PLATFORM_IPADOS)
 endif ()
 
 include_directories (${ATHENA_Include_Dirs})
+# Keep diagnostics enabled for ATHENA while treating vendored headers as external.
+include_directories (SYSTEM ${immer_SOURCE_DIR}
+  ${ATHENA_SOURCE_DIR}/src/Integrations/PEGLib)
 include_directories (${ZSTD_INCLUDE_DIRS})
 include_directories (${LIBSODIUM_INCLUDE_DIRS})
 if (NOT ATHENA_PLATFORM_IPADOS)

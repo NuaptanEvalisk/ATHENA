@@ -45,42 +45,42 @@ private:
     frame* coordinate_frame= nullptr);
 public:
   edit_graphics_rep ();
-  ~edit_graphics_rep ();
+  ~edit_graphics_rep () override;
 
   path   graphics_path ();
-  bool   inside_graphics (bool b);
-  bool   inside_active_graphics (bool b);
-  bool   over_graphics (SI x, SI y);
-  frame  find_frame (bool last= false);
-  void   find_limits (point& lim1, point& lim2);
-  bool   find_graphical_region (SI& x1, SI& y1, SI& x2, SI& y2);
-  tree   find_point (point p);
-  bool   mouse_graphics (string s, SI x, SI y, int m, time_t t, array<double> d);
-  void   refresh_native_ink_interaction ();
-  void   mark_native_ink_interaction_dirty ();
-  native_drawing_tool get_native_drawing_tool () const;
-  void   set_native_drawing_tool (native_drawing_tool tool);
+  bool   inside_graphics (bool b) override;
+  bool   inside_active_graphics (bool b) override;
+  bool   over_graphics (SI x, SI y) override;
+  frame  find_frame (bool last= false) override;
+  void   find_limits (point& lim1, point& lim2) override;
+  bool   find_graphical_region (SI& x1, SI& y1, SI& x2, SI& y2) override;
+  tree   find_point (point p) override;
+  bool   mouse_graphics (string s, SI x, SI y, int m, time_t t, array<double> d) override;
+  void   refresh_native_ink_interaction () override;
+  void   mark_native_ink_interaction_dirty () override;
+  native_drawing_tool get_native_drawing_tool () const override;
+  void   set_native_drawing_tool (native_drawing_tool tool) override;
   void   set_native_drawing_property (
-    native_drawing_property property, std::uint64_t value);
+    native_drawing_property property, std::uint64_t value) override;
   void   commit_native_drawing_gesture (
     native_drawing_tool tool, const native_ink_sample* samples,
-    std::size_t count);
+    std::size_t count) override;
   void   commit_native_drawing_shape (
     native_drawing_shape shape,
-    const native_ink_sample* samples, std::size_t count);
+    const native_ink_sample* samples, std::size_t count) override;
   void   commit_native_drawing_recognition (
-    const native_shape_recognition_result& result);
+    const native_shape_recognition_result& result) override;
   void   commit_native_drawing_text (
     bool math, const native_ink_sample* samples, std::size_t count);
   void   commit_native_drawing_transform (
     native_drawing_transform transform,
-    const native_ink_sample* samples, std::size_t count);
+    const native_ink_sample* samples, std::size_t count) override;
   void   commit_native_drawing_insert_space (
     bool horizontal, const native_ink_sample* samples,
-    std::size_t count);
-  void   commit_native_drawing_trim ();
+    std::size_t count) override;
+  void   commit_native_drawing_trim () override;
   void   commit_native_ink_stroke (const native_ink_sample* samples,
-                                   std::size_t count);
+                                   std::size_t count) override;
   void   collect_native_ink_graphics (tree t, path p, bool in_diagram,
                                       std::vector<path>& result);
   tree   native_ink_property (path graphics, string name, tree fallback);
@@ -113,7 +113,7 @@ public:
                                         std::size_t count);
   void   select_native_drawing_lasso (const native_ink_sample* samples,
                                       std::size_t count);
-  bool   native_ink_cursor_mode ();
+  bool   native_ink_cursor_mode () override;
   path   native_graphics_canvas_path ();
   bool   native_graphics_canvas_focused ();
   tree   native_graphics_canvas_geometry () override;
@@ -151,7 +151,7 @@ public:
     path graphics, SI x1, SI y1, SI x2, SI y2);
   bool   native_graphics_group_or_ungroup (path graphics);
   bool   native_graphics_group_event (string type, SI x, SI y, int modifiers);
-  void   back_in_text_at (tree t, path p, bool forward);
+  void   back_in_text_at (tree t, path p, bool forward) override;
 };
 
 #endif // defined EDIT_GRAPHICS_H

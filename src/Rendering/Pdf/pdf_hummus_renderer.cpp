@@ -9,6 +9,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Rendering/Pdf/pdf_hummus_renderer.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 #include "boot.hpp"
@@ -208,13 +209,13 @@ class pdf_hummus_renderer_rep : public renderer_rep {
     pdf_hummus_renderer_rep *ren;
   public:
     DestinationsWriter(pdf_hummus_renderer_rep *_ren) : ren(_ren) {}
-    virtual ~DestinationsWriter(){}
+    ~DestinationsWriter() override{}
     
     // IDocumentContextExtender implementation
-    virtual PDFHummus::EStatusCode OnCatalogWrite(CatalogInformation* inCatalogInformation,
+    PDFHummus::EStatusCode OnCatalogWrite(CatalogInformation* inCatalogInformation,
                                                   DictionaryContext* inCatalogDictionaryContext,
                                                   ObjectsContext* inPDFWriterObjectContext,
-                                                  PDFHummus::DocumentContext* inDocumentContext)
+                                                  PDFHummus::DocumentContext* inDocumentContext) override
     {
       ren->on_catalog_write (inCatalogInformation, inCatalogDictionaryContext, inPDFWriterObjectContext, inDocumentContext);
       return eSuccess;
@@ -235,54 +236,54 @@ class pdf_hummus_renderer_rep : public renderer_rep {
 public:
   pdf_hummus_renderer_rep (url pdf_file_name, int dpi, int nr_pages,
                            string ptype, bool landsc, double paper_w, double paper_h);
-  ~pdf_hummus_renderer_rep ();
-  bool is_printer ();
-  bool is_started ();
-  void next_page ();
+  ~pdf_hummus_renderer_rep () override;
+  bool is_printer () override;
+  bool is_started () override;
+  void next_page () override;
   
-  void set_transformation (frame fr);
-  void reset_transformation ();
+  void set_transformation (frame fr) override;
+  void reset_transformation () override;
   
-  void  set_clipping (SI x1, SI y1, SI x2, SI y2, bool restore= false);
+  void  set_clipping (SI x1, SI y1, SI x2, SI y2, bool restore= false) override;
   
-  pencil get_pencil ();
-  brush get_background ();
-  void  set_pencil (pencil pen2);
-  void  set_brush (brush b2);
-  void  set_background (brush b2);
+  pencil get_pencil () override;
+  brush get_background () override;
+  void  set_pencil (pencil pen2) override;
+  void  set_brush (brush b2) override;
+  void  set_background (brush b2) override;
 
-  void  clear_device (SI x1, SI y1, SI x2, SI y2) {
+  void  clear_device (SI x1, SI y1, SI x2, SI y2) override {
     (void) x1; (void) y1; (void) x2; (void) y2; };
 
-  void  draw (int char_code, font_glyphs fn, SI x, SI y);
+  void  draw (int char_code, font_glyphs fn, SI x, SI y) override;
   void draw_utf8 (const athena::text::shaped_text& run,
                   std::string_view source, SI x, SI y) override;
-  void  line (SI x1, SI y1, SI x2, SI y2);
-  void  lines (array<SI> x, array<SI> y);
-  void  clear (SI x1, SI y1, SI x2, SI y2);
-  void  fill (SI x1, SI y1, SI x2, SI y2);
-  void  arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta);
-  void  fill_arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta);
-  void  polygon (array<SI> x, array<SI> y, bool convex=true);
+  void  line (SI x1, SI y1, SI x2, SI y2) override;
+  void  lines (array<SI> x, array<SI> y) override;
+  void  clear (SI x1, SI y1, SI x2, SI y2) override;
+  void  fill (SI x1, SI y1, SI x2, SI y2) override;
+  void  arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta) override;
+  void  fill_arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta) override;
+  void  polygon (array<SI> x, array<SI> y, bool convex=true) override;
   
-  void draw_picture (picture p, SI x, SI y, int alpha);
+  void draw_picture (picture p, SI x, SI y, int alpha) override;
   url picture_file (picture p);
   void draw_picture_scaled (picture p, SI x, SI y, SI w, SI h, int alpha) override;
-  void draw_scalable (scalable im, SI x, SI y, int alpha);
-  renderer shadow (picture& pic, SI x1, SI y1, SI x2, SI y2);
-  void fetch (SI x1, SI y1, SI x2, SI y2, renderer ren, SI x, SI y);
-  void new_shadow (renderer& ren);
-  void delete_shadow (renderer& ren);
-  void get_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2);
-  void put_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2);
-  void apply_shadow (SI x1, SI y1, SI x2, SI y2);
+  void draw_scalable (scalable im, SI x, SI y, int alpha) override;
+  renderer shadow (picture& pic, SI x1, SI y1, SI x2, SI y2) override;
+  void fetch (SI x1, SI y1, SI x2, SI y2, renderer ren, SI x, SI y) override;
+  void new_shadow (renderer& ren) override;
+  void delete_shadow (renderer& ren) override;
+  void get_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2) override;
+  void put_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2) override;
+  void apply_shadow (SI x1, SI y1, SI x2, SI y2) override;
 
   /************************ subroutines hyperlinks ***************************/
   
-  void anchor (string label, SI x1, SI y1, SI x2, SI y2);
-  void href (string label, SI x1, SI y1, SI x2, SI y2);
-  void toc_entry (string kind, string title, SI x, SI y);
-  void set_metadata (string kind, string val);
+  void anchor (string label, SI x1, SI y1, SI x2, SI y2) override;
+  void href (string label, SI x1, SI y1, SI x2, SI y2) override;
+  void toc_entry (string kind, string title, SI x, SI y) override;
+  void set_metadata (string kind, string val) override;
   void flush_metadata ();
 };
 
@@ -613,7 +614,7 @@ public:
   pdf_image_rep(url _u, ObjectIDType _id)
     : u(_u), id(_id)
   { image_size (u, w, h); } 
-  ~pdf_image_rep() {}
+  ~pdf_image_rep() override {}
 
   bool flush_jpg (PDFWriter& pdfw, url image);
 #ifndef PDFHUMMUS_NO_PNG
@@ -647,7 +648,7 @@ public:
 		   double _scale_x, double _scale_y, ObjectIDType _id)
     : im (_im), w (_w), h (_h), sx (_sx), sy (_sy),
       scale_x (_scale_x), scale_y (_scale_y), id (_id) {}
-  ~pdf_pattern_rep () {}
+  ~pdf_pattern_rep () override {}
 
   void flush (PDFWriter& pdfw) {
     const double matrix[]= { scale_x, 0, 0, scale_y, (double) sx, (double) sy };
@@ -1249,7 +1250,7 @@ pdf_font_issues () {
 
 static bool
 no_font_issues (const std::string& file) {
-  const auto leaf= athena::text::utf8_bytes (std::filesystem::u8path (file).filename ().u8string ());
+  const auto leaf= athena::text::utf8_bytes (athena::filesystem::from_utf8 (file).filename ().u8string ());
   return !pdf_font_issues ()->contains (string (leaf.data (), leaf.size ()));
 }
 
@@ -1279,7 +1280,7 @@ pdf_hummus_renderer_rep::make_pdf_font (string fontname, font_glyphs glyphs)
   string fname;
   if (physical) {
     filename= source.file.file_utf8;
-    const auto leaf= athena::text::utf8_bytes (std::filesystem::u8path (filename).filename ().u8string ());
+    const auto leaf= athena::text::utf8_bytes (athena::filesystem::from_utf8 (filename).filename ().u8string ());
     fname= string (leaf.data (), leaf.size ());
   }
   else {

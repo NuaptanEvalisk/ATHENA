@@ -22,7 +22,7 @@ struct worker_state {
   std::mutex mutex;
   std::condition_variable wake;
   std::thread thread;
-  std::shared_ptr<const snapshot> published= std::make_shared<snapshot> ();
+  std::atomic<std::shared_ptr<const snapshot>> published {std::make_shared<snapshot> ()};
   ~worker_state () {
     stopping= true; wake.notify_all ();
     if (thread.joinable ()) thread.join ();
@@ -122,7 +122,7 @@ public:
         value->files[id]= file;
         if (!target.empty ()) value->by_target[target].push_back ({id, target, file});
       }
-    std::atomic_store (&state ().published, std::shared_ptr<const snapshot> (value));
+    state ().published.store (std::shared_ptr<const snapshot> (value));
   }
 };
 
@@ -205,12 +205,12 @@ void run (vault_context_handle vault) {
 }
 }
 
-std::shared_ptr<const snapshot> read () { return std::atomic_load (&state ().published); }
+std::shared_ptr<const snapshot> read () { return state ().published.load (); }
 void stop () {
   auto& worker= state ();
   worker.stopping= true; worker.wake.notify_all ();
   if (worker.thread.joinable ()) worker.thread.join ();
-  std::atomic_store (&worker.published, std::shared_ptr<const snapshot> (std::make_shared<snapshot> ()));
+  worker.published.store (std::make_shared<snapshot> ());
   background::publish (background::worker::prooftrack, {});
 }
 void start (vault_context_handle vault) {

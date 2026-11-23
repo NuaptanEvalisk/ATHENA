@@ -111,9 +111,9 @@ change_box_rep::graphical_select (SI x1, SI y1, SI x2, SI y2) {
 struct move_box_rep: public change_box_rep {
   SI dx, dy;
   move_box_rep (path ip, box b, SI x, SI y, bool fl1, bool fl2);
-  int get_type () { return MOVE_BOX; }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
+  int get_type () override { return MOVE_BOX; }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
   std::optional<SI> top_accent_attachment () override {
     auto anchor= bs[0]->top_accent_attachment ();
     if (anchor) *anchor += sx (0);
@@ -123,7 +123,7 @@ struct move_box_rep: public change_box_rep {
     athena::text::math_kern_corner corner, SI height) override {
     return bs[0]->math_script_kern (corner, height - sy (0));
   }
-  operator tree () { return tree (TUPLE, "move", (tree) bs[0]); }
+  operator tree () override { return tree (TUPLE, "move", (tree) bs[0]); }
 };
 
 move_box_rep::move_box_rep (path ip, box b, SI x, SI y, bool fl1, bool fl2):
@@ -150,20 +150,20 @@ struct move_delimiter_box_rep: public move_box_rep {
   SI bot, top;
   move_delimiter_box_rep (path ip, box b, SI x, SI y, SI bot2, SI top2):
     move_box_rep (ip, b, x, y, false, true), bot (bot2), top (top2) {}
-  operator tree () {
+  operator tree () override {
     return tree (TUPLE, "move_delimiter", (tree) bs[0]); }
-  void get_bracket_extents (SI& lo, SI& hi) {
+  void get_bracket_extents (SI& lo, SI& hi) override {
     lo= bot; hi= top; }
 };
 
 struct shift_box_rep: public change_box_rep {
   SI dx, dy;
   shift_box_rep (path ip, box b, SI x, SI y, bool fl1, bool fl2);
-  int get_type () { return MOVE_BOX; }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
-  operator tree () { return tree (TUPLE, "shift", (tree) bs[0]); }
-  void get_bracket_extents (SI& lo, SI& hi);
+  int get_type () override { return MOVE_BOX; }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
+  operator tree () override { return tree (TUPLE, "shift", (tree) bs[0]); }
+  void get_bracket_extents (SI& lo, SI& hi) override;
 };
 
 shift_box_rep::shift_box_rep (path ip, box b, SI x, SI y, bool fl1, bool fl2):
@@ -205,9 +205,9 @@ shift_box_rep::get_bracket_extents (SI& lo, SI& hi) {
 struct resize_box_rep: public change_box_rep {
   resize_box_rep (path ip, box b, SI x1, SI y1, SI x2, SI y2,
 		  bool child_flag, bool adjust);
-  operator tree () { return tree (TUPLE, "resize", (tree) bs[0]); }
-  void get_bracket_extents (SI& lo, SI& hi) { lo= y1; hi= y2; }
-  gr_selections graphical_select (SI x, SI y, SI dist);
+  operator tree () override { return tree (TUPLE, "resize", (tree) bs[0]); }
+  void get_bracket_extents (SI& lo, SI& hi) override { lo= y1; hi= y2; }
+  gr_selections graphical_select (SI x, SI y, SI dist) override;
 };
 
 resize_box_rep::resize_box_rep (
@@ -233,10 +233,10 @@ resize_box_rep::graphical_select (SI x, SI y, SI dist) {
 
 struct vresize_box_rep: public change_box_rep {
   vresize_box_rep (path ip, box b, SI y1, SI y2);
-  operator tree () { return tree (TUPLE, "vresize", (tree) bs[0]); }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
-  void get_bracket_extents (SI& lo, SI& hi) { lo= y1; hi= y2; }
+  operator tree () override { return tree (TUPLE, "vresize", (tree) bs[0]); }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
+  void get_bracket_extents (SI& lo, SI& hi) override { lo= y1; hi= y2; }
 };
 
 vresize_box_rep::vresize_box_rep (path ip, box b, SI Y1, SI Y2):
@@ -264,10 +264,10 @@ vresize_box_rep::expand_glyphs (int mode, double factor) {
 struct vcorrect_box_rep: public change_box_rep {
   SI top_cor, bot_cor;
   vcorrect_box_rep (path ip, box b, SI top_cor, SI bot_cor);
-  operator tree () { return tree (TUPLE, "vcorrect", (tree) bs[0]); }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
-  void get_bracket_extents (SI& lo, SI& hi) { lo= y1; hi= y2; }
+  operator tree () override { return tree (TUPLE, "vcorrect", (tree) bs[0]); }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
+  void get_bracket_extents (SI& lo, SI& hi) override { lo= y1; hi= y2; }
 };
 
 vcorrect_box_rep::vcorrect_box_rep (path ip, box b, SI top_cor2, SI bot_cor2):
@@ -311,12 +311,12 @@ struct transformed_box_rep: public change_box_rep {
   frame fr;
 public:
   transformed_box_rep (path ip, box b, frame fr);
-  operator tree () { return tree (TUPLE, "transform", (tree) bs[0]); }
-  void pre_display (renderer &ren);
-  void post_display (renderer &ren);
+  operator tree () override { return tree (TUPLE, "transform", (tree) bs[0]); }
+  void pre_display (renderer &ren) override;
+  void post_display (renderer &ren) override;
   //cursor find_cursor (path bp);
   //selection find_selection (path lbp, path rbp);
-  void get_bracket_extents (SI& lo, SI& hi) { lo= y1; hi= y2; }
+  void get_bracket_extents (SI& lo, SI& hi) override { lo= y1; hi= y2; }
 };
 
 transformed_box_rep::transformed_box_rep (path ip, box b, frame fr2):
@@ -352,11 +352,11 @@ struct effect_box_rep: public change_box_rep {
   effect eff;
 public:
   effect_box_rep (path ip, array<box> bs, tree eff);
-  operator tree () { return tree (TUPLE, "effect", eff_t); }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
-  void redraw (renderer ren, path p, rectangles& l);
-  void get_bracket_extents (SI& lo, SI& hi) { lo= y1; hi= y2; }
+  operator tree () override { return tree (TUPLE, "effect", eff_t); }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
+  void redraw (renderer ren, path p, rectangles& l) override;
+  void get_bracket_extents (SI& lo, SI& hi) override { lo= y1; hi= y2; }
 };
 
 effect_box_rep::effect_box_rep (path ip, array<box> bs, tree eff2):
@@ -436,17 +436,17 @@ struct clip_box_rep: public change_box_rep {
 public:
   clip_box_rep (path ip, box b, SI x1, SI y1, SI x2, SI y2,
 		tree xt, tree yt, SI scx, SI scy);
-  operator tree () { return tree (TUPLE, "clip", (tree) bs[0]); }
-  int get_type () {
+  operator tree () override { return tree (TUPLE, "clip", (tree) bs[0]); }
+  int get_type () override {
     return xt!=UNINIT || yt!=UNINIT? SCROLL_BOX: change_box_rep::get_type(); }
-  tree get_info (tree in) {
+  tree get_info (tree in) override {
     if (in == "scroll-x") return xt;
     else if (in == "scroll-y") return yt;
     else return box_rep::get_info (in); }
-  void pre_display (renderer &ren);
-  void post_display (renderer &ren);
-  selection find_selection (path lbp, path rbp);
-  void get_bracket_extents (SI& lo, SI& hi) { lo= y1; hi= y2; }
+  void pre_display (renderer &ren) override;
+  void post_display (renderer &ren) override;
+  selection find_selection (path lbp, path rbp) override;
+  void get_bracket_extents (SI& lo, SI& hi) override { lo= y1; hi= y2; }
 };
 
 clip_box_rep::clip_box_rep (
@@ -490,10 +490,10 @@ struct repeat_box_rep: public change_box_rep {
   SI xoff;
   bool under;
   repeat_box_rep (path ip, box b, box repeat, SI xoff, bool under);
-  operator tree () { return tree (TUPLE, "repeat", (tree) bs[0]); }
-  int reindex (int i, int item, int n);
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
+  operator tree () override { return tree (TUPLE, "repeat", (tree) bs[0]); }
+  int reindex (int i, int item, int n) override;
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
 };
 
 repeat_box_rep::repeat_box_rep (path ip, box b, box r2, SI xoff2, bool u2):
@@ -552,13 +552,13 @@ struct cell_box_rep: public change_box_rep {
   brush fg, bg, old_bg;
   cell_box_rep (path ip, box b, SI x0, SI y0, SI x1, SI y1, SI x2, SI y2,
 		SI bl, SI br, SI bb, SI bt, brush fg, brush bg);
-  operator tree () { return tree (TUPLE, "cell", (tree) bs[0]); }
-  box  adjust_kerning (int mode, double factor);
-  box  expand_glyphs (int mode, double factor);
-  void get_cell_extents (SI& l, SI& r);
-  box  adjust_cell_geometry (SI dx, SI dl, SI dr);
-  void pre_display (renderer &ren);
-  void post_display (renderer &ren);
+  operator tree () override { return tree (TUPLE, "cell", (tree) bs[0]); }
+  box  adjust_kerning (int mode, double factor) override;
+  box  expand_glyphs (int mode, double factor) override;
+  void get_cell_extents (SI& l, SI& r) override;
+  box  adjust_cell_geometry (SI dx, SI dl, SI dr) override;
+  void pre_display (renderer &ren) override;
+  void post_display (renderer &ren) override;
 };
 
 cell_box_rep::cell_box_rep (
@@ -662,10 +662,10 @@ struct block_background_box_rep: public change_box_rep {
   array<path> sources;
   block_background_box_rep (path ip, box b, array<rectangle> rs2,
                             array<brush> bg2, array<path> sources2);
-  operator tree () { return tree (TUPLE, "block-background", (tree) bs[0]); }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
-  void pre_display (renderer& ren);
+  operator tree () override { return tree (TUPLE, "block-background", (tree) bs[0]); }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
+  void pre_display (renderer& ren) override;
 };
 
 block_background_box_rep::block_background_box_rep (
@@ -732,7 +732,7 @@ public:
     position ();
     finalize ();
   }
-  inline ~remember_box_rep () {
+  inline ~remember_box_rep () override {
     if (logs_owner) {
       rectangles& logs= *logs_owner;
       logs= rectangles (rectangle (ox+x3, oy+y3, ox+x4, oy+y4), logs);
@@ -741,7 +741,7 @@ public:
     }
   }
   inline void position_at (
-      SI x, SI y, const std::shared_ptr<rectangles>& journal) {
+      SI x, SI y, const std::shared_ptr<rectangles>& journal) override {
     rectangles& logs= *journal;
     x += x0; y += y0;
     if (!logs_owner) logs= rectangles (rectangle (0, 0, 0, 0), logs);
@@ -750,7 +750,7 @@ public:
     logs= rectangles (rectangle (ox+x3, oy+y3, ox+x4, oy+y4), logs);
     logs_owner= journal;
   }
-  inline void display (renderer ren) {
+  inline void display (renderer ren) override {
     ren->apply_shadow (x1, y1, x2, y2);
   }
 };
@@ -768,20 +768,20 @@ struct locus_box_rep: public change_box_rep, public inline_link_source {
   locus_box_rep (path ip, box b, list<string> ids, SI pixel);
   locus_box_rep (path ip, box b, list<string> ids, SI pixel, string _rep,
                  string _anchor, bool cursor_transparent);
-  operator tree () { return tree (TUPLE, "locus"); }
-  tree get_info (tree query) {
+  operator tree () override { return tree (TUPLE, "locus"); }
+  tree get_info (tree query) override {
     if (query != "locus-ids") return box_rep::get_info (query);
     tree result (TUPLE);
     for (auto current= ids; !is_nil (current); current= current->next)
       result << current->item;
     return result;
   }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
-  tree message (tree type, SI x, SI y, rectangles& rs);
-  void loci (SI x, SI y, SI delta, list<string>& ids2, rectangles& rs);
-  void collect_page_numbers (hashmap<string,tree>& h, tree page);
-  void post_display (renderer &ren);
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
+  tree message (tree type, SI x, SI y, rectangles& rs) override;
+  void loci (SI x, SI y, SI delta, list<string>& ids2, rectangles& rs) override;
+  void collect_page_numbers (hashmap<string,tree>& h, tree page) override;
+  void post_display (renderer &ren) override;
   bool inline_link (box& body, inline_link_info& link) override {
     if (!cursor_transparent || sx(0) != 0 || sy(0) != 0) return false;
     body= bs[0];
@@ -873,12 +873,12 @@ struct tag_box_rep: public change_box_rep {
   tree keys;
   path tip;
   tag_box_rep (path ip, path tip, box b, tree keys);
-  operator tree () { return tree (TUPLE, "tag", bs[0]); }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
+  operator tree () override { return tree (TUPLE, "tag", bs[0]); }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
   tree tag (tree t, SI x, SI y, SI delta);
-  void collect_page_numbers (hashmap<string,tree>& h, tree page);
-  path find_tag (string name);
+  void collect_page_numbers (hashmap<string,tree>& h, tree page) override;
+  path find_tag (string name) override;
 };
 
 tag_box_rep::tag_box_rep (path ip, path tip2, box b, tree keys2):
@@ -923,7 +923,7 @@ tag_box_rep::find_tag (string search) {
 
 struct note_box_rep: public change_box_rep {
   note_box_rep (path ip, box b, box note, SI nx, SI ny);
-  operator tree () { return tree (TUPLE, "note", bs[0], bs[1]); }
+  operator tree () override { return tree (TUPLE, "note", bs[0], bs[1]); }
 };
 
 note_box_rep::note_box_rep (path ip, box b, box note, SI nx, SI ny):
@@ -949,8 +949,8 @@ struct text_at_box_rep: public move_box_rep {
   SI axis;
   SI pad;
   text_at_box_rep (path ip, box b, SI x, SI y, SI hx, SI hy, SI axis, SI pad);
-  gr_selections graphical_select (SI x, SI y, SI dist);
-  operator tree () { return tree (TUPLE, "text-at", (tree) bs[0]); }
+  gr_selections graphical_select (SI x, SI y, SI dist) override;
+  operator tree () override { return tree (TUPLE, "text-at", (tree) bs[0]); }
   /*
   void pre_display (renderer &ren) {
     array<SI> xs, ys;
@@ -1043,8 +1043,8 @@ text_at_box_rep::graphical_select (SI x, SI y, SI dist) {
 struct relay_box_rep: public change_box_rep {
   array<tree> args;
   relay_box_rep (path ip, box b, array<tree> a);
-  operator tree ();
-  tree message (tree type, SI x, SI y, rectangles& rs);
+  operator tree () override;
+  tree message (tree type, SI x, SI y, rectangles& rs) override;
 };
 
 relay_box_rep::relay_box_rep (path ip, box b, array<tree> a):

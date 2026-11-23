@@ -228,34 +228,34 @@ public:
   void draw_link_peek (renderer ren);
   void refresh_node_references (bool document);
   edit_interface_rep ();
-  ~edit_interface_rep ();
+  ~edit_interface_rep () override;
   operator tree ();
-  void suspend ();
-  void resume ();
-  void keyboard_focus_on (string field);
-  void broadcast_message (string message);
+  void suspend () override;
+  void resume () override;
+  void keyboard_focus_on (string field) override;
+  void broadcast_message (string message) override;
   void get_size (SI& wx, SI& wy);
 
   /* routines for dealing with shrinked coordinates */
-  int  get_pixel_size ();
-  SI   get_visible_width ();
-  SI   get_visible_height ();
-  SI   get_window_width ();
-  SI   get_window_height ();
-  SI   get_window_x ();
-  SI   get_window_y ();
-  SI   get_canvas_x ();
-  SI   get_canvas_y ();
-  SI   get_scroll_x ();
-  SI   get_scroll_y ();
-  SI   get_cursor_x ();
-  SI   get_cursor_y ();
+  int  get_pixel_size () override;
+  SI   get_visible_width () override;
+  SI   get_visible_height () override;
+  SI   get_window_width () override;
+  SI   get_window_height () override;
+  SI   get_window_x () override;
+  SI   get_window_y () override;
+  SI   get_canvas_x () override;
+  SI   get_canvas_y () override;
+  SI   get_scroll_x () override;
+  SI   get_scroll_y () override;
+  SI   get_cursor_x () override;
+  SI   get_cursor_y () override;
   void set_zoom_factor (double zoom);
-  void invalidate (SI x1, SI y1, SI x2, SI y2);
-  void invalidate (rectangles rs);
-  void invalidate_all ();
+  void invalidate (SI x1, SI y1, SI x2, SI y2) override;
+  void invalidate (rectangles rs) override;
+  void invalidate_all () override;
   void update_visible ();
-  void scroll_to (SI x, SI y);
+  void scroll_to (SI x, SI y) override;
   void scroll_to_if_user_unchanged (SI x, SI y,
                                     std::uint64_t user_scroll_generation);
   void set_extents (SI x1, SI y1, SI x2, SI y2);
@@ -278,75 +278,75 @@ public:
   void draw_with_stored (renderer win, rectangle r);
 
   /* handle changes */
-  void notify_change (int env_set, int env_unset = 0);
+  void notify_change (int env_set, int env_unset = 0) override;
   void source_indexes_changed (path p, bool text_only) override;
   void live_spelling_announce (modification mod) override;
   void publish_live_spelling () override;
-  bool has_changed (int question);
-  int  idle_time (int event_type= ANY_EVENT);
-  int  change_time ();
-  void update_menus ();
+  bool has_changed (int question) override;
+  int  idle_time (int event_type= ANY_EVENT) override;
+  int  change_time () override;
+  void update_menus () override;
   int  find_alt_selection_index (range_set alt_sel, SI y, int b, int e);
-  void apply_changes ();
+  void apply_changes () override;
 
   /* miscellaneous */
   void compute_env_rects (path p, path focus, rectangles& rs, bool recurse,
                          SI outline_width, const cursor_navigation&);
   void cursor_visible ();
   void selection_visible ();
-  void full_screen_mode (bool flag);
-  void before_menu_action ();
-  void after_menu_action ();
-  void cancel_menu_action ();
-  cursor search_cursor (path p);
-  selection search_selection (path start, path end);
-  rectangle get_window_extents ();
+  void full_screen_mode (bool flag) override;
+  void before_menu_action () override;
+  void after_menu_action () override;
+  void cancel_menu_action () override;
+  cursor search_cursor (path p) override;
+  selection search_selection (path start, path end) override;
+  rectangle get_window_extents () override;
 
   /* keyboard handling */
-  int  get_input_mode ();
-  void set_input_mode (int mode);
-  void set_input_normal ();
-  bool in_normal_mode ();
-  bool in_search_mode ();
-  bool in_spell_mode ();
-  bool kbd_get_command (string which, string& help, command& cmd);
+  int  get_input_mode () override;
+  void set_input_mode (int mode) override;
+  void set_input_normal () override;
+  bool in_normal_mode () override;
+  bool in_search_mode () override;
+  bool in_spell_mode () override;
+  bool kbd_get_command (string which, string& help, command& cmd) override;
   void cancel_pre_edit ();
   void delay_pre_edit (string key, time_t time);
   void delay_reference_preview ();
   void queue_pre_edit (std::string key, time_t time, std::uint64_t generation, int delay);
-  void interrupt_shortcut ();
+  void interrupt_shortcut () override;
   bool try_shortcut (string comb);
-  tree kbd (string s);
-  tree kbd_shortcut (string s);
-  void key_press (string key);
+  tree kbd (string s) override;
+  tree kbd_shortcut (string s) override;
+  void key_press (string key) override;
   bool commutative_diagram_keypress (string key);
   path commutative_diagram_body_path ();
-  void emulate_keyboard (string keys, string action= "");
-  bool complete_try ();
+  void emulate_keyboard (string keys, string action= "") override;
+  bool complete_try () override;
   bool complete_try_realtime ();
-  void complete_start (string prefix, array<string> compls);
-  void complete_choose (std::uint64_t session, int index, bool activate= false);
-  bool complete_keypress (string key);
+  void complete_start (string prefix, array<string> compls) override;
+  void complete_choose (std::uint64_t session, int index, bool activate= false) override;
+  bool complete_keypress (string key) override;
 
   /* mouse handling */
-  void mouse_any (string s, SI x, SI y, int m, time_t t, array<double> d);
-  bool mouse_message (string message, SI x, SI y);
+  void mouse_any (string s, SI x, SI y, int m, time_t t, array<double> d) override;
+  bool mouse_message (string message, SI x, SI y) override;
   bool commutative_diagram_pointer_event (
     string message, double x, double y, path diagram_path);
   void commutative_diagram_action (
     native_cd_action action, string first= "", string second= "") override;
-  color mouse_clickable_color ();
-  void mouse_click (SI x, SI y);
-  bool mouse_extra_click (SI x, SI y);
-  void mouse_drag (SI x, SI y);
-  void mouse_select (SI x, SI y, int mods, bool drag);
-  void mouse_paste (SI x, SI y);
-  void mouse_adjust (SI x, SI y, int mods);
+  color mouse_clickable_color () override;
+  void mouse_click (SI x, SI y) override;
+  bool mouse_extra_click (SI x, SI y) override;
+  void mouse_drag (SI x, SI y) override;
+  void mouse_select (SI x, SI y, int mods, bool drag) override;
+  void mouse_paste (SI x, SI y) override;
+  void mouse_adjust (SI x, SI y, int mods) override;
   void mouse_touch_context (SI x, SI y, std::uint64_t request);
   void publish_context_menu (SI x, SI y, int mods,
                              actor_popup_menu_snapshot popup);
-  void mouse_adjust_selection (SI x, SI y, int mods);
-  void mouse_scroll (SI x, SI y, bool up);
+  void mouse_adjust_selection (SI x, SI y, int mods) override;
+  void mouse_scroll (SI x, SI y, bool up) override;
   bool selected_image_path (path& p);
   bool image_bounds (path p, rectangle& r);
   rectangles image_resize_handles (rectangle r);
@@ -364,10 +364,10 @@ public:
   array<heading_cell_bracket> heading_cell_brackets ();
   bool heading_cell_bracket_at (SI x, SI y, heading_cell_bracket& bracket);
   void select_heading_cell (heading_cell_bracket bracket);
-  cursor get_cursor ();
-  array<SI> get_mouse_position ();
-  void set_pointer (string name);
-  void set_pointer (string curs_name, string mask_name);
+  cursor get_cursor () override;
+  array<SI> get_mouse_position () override;
+  void set_pointer (string name) override;
+  void set_pointer (string curs_name, string mask_name) override;
   void update_mouse_loci ();
   void update_focus_loci ();
 
@@ -381,32 +381,32 @@ public:
   void set_right_footer ();
   tree live_statistics_footer ();
   void set_footer ();
-  void set_status_hint (tree l, tree r= "");
-  void set_message (tree l, tree r= "", bool temp= false);
-  void recall_message ();
-  void handle_center_message_state (bool active);
+  void set_status_hint (tree l, tree r= "") override;
+  void set_message (tree l, tree r= "", bool temp= false) override;
+  void recall_message () override;
+  void handle_center_message_state (bool active) override;
 
   /* event handlers */
-  bool is_editor_widget ();
-  bool is_embedded_widget ();
-  void handle_get_size_hint (SI& w, SI& h);
+  bool is_editor_widget () override;
+  bool is_embedded_widget () override;
+  void handle_get_size_hint (SI& w, SI& h) override;
   void handle_notify_resize (
     SI w, SI h, SI old_vy2, bool old_viewport_valid,
     std::uint64_t old_programmatic_scroll_generation,
-    std::uint64_t old_user_scroll_generation);
-  void handle_keypress (string key, time_t t);
-  void handle_text_input (string text, time_t t);
-  void handle_keyboard_focus (bool has_focus, time_t t);
+    std::uint64_t old_user_scroll_generation) override;
+  void handle_keypress (string key, time_t t) override;
+  void handle_text_input (string text, time_t t) override;
+  void handle_keyboard_focus (bool has_focus, time_t t) override;
   bool open_enunciation_slot (string field, int index,
                               uint64_t expected_request= 0) override;
-  void handle_cursor_blink (bool visible);
-  void handle_user_scroll (time_t t);
-  void handle_mouse (string k, SI x, SI y, int m, time_t t, array<double> d);
+  void handle_cursor_blink (bool visible) override;
+  void handle_user_scroll (time_t t) override;
+  void handle_mouse (string k, SI x, SI y, int m, time_t t, array<double> d) override;
   double handle_get_zoom_factor () override;
   path document_position_at (SI widget_x, SI widget_y) override;
-  void handle_set_zoom_factor (double zoomf);
-  void handle_clear (renderer win, SI x1, SI y1, SI x2, SI y2);
-  void handle_repaint (renderer win, SI x1, SI y1, SI x2, SI y2);
+  void handle_set_zoom_factor (double zoomf) override;
+  void handle_clear (renderer win, SI x1, SI y1, SI x2, SI y2) override;
+  void handle_repaint (renderer win, SI x1, SI y1, SI x2, SI y2) override;
 
   friend class tm_window_rep;
 };

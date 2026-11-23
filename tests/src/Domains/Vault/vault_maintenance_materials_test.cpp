@@ -4,6 +4,7 @@
 * COPYRIGHT  : (C) 2026  Felix
 *******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include <QtTest/QtTest>
 
 #include "Materials/Model/materials.hpp"
@@ -55,7 +56,7 @@ VaultMaintenanceMaterialsTest::skipsVaultWithoutMaterialsDatabase () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
   VaultMaintenanceContext context;
-  context.root= fs::u8path (temporary.path ().toStdString ());
+  context.root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   AthenaVaultfileInfo info;
   std::string error;
   QVERIFY2 (athena_vaultfile_write (context.root, info, error), error.c_str ());
@@ -72,7 +73,7 @@ void
 VaultMaintenanceMaterialsTest::canonicalizesPurgesAndReportsMissingAttachments () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   AthenaVaultfileInfo info;
   std::string error;
   QVERIFY2 (athena_vaultfile_write (root, info, error), error.c_str ());

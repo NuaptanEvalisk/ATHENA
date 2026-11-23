@@ -20,54 +20,54 @@ struct concat_box_rep: public composite_box_rep {
   array<SI> spc;
   bool indent;
   concat_box_rep (path ip, array<box> bs, array<SI> spc, bool indent);
-  operator tree ();
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
+  operator tree () override;
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
 
-  void      display (renderer ren);
+  void      display (renderer ren) override;
   void      finalize ();
-  void      clear_incomplete (rectangles& rs, SI pixel, int i, int i1, int i2);
-  bool      access_allowed ();
+  void      clear_incomplete (rectangles& rs, SI pixel, int i, int i1, int i2) override;
+  bool      access_allowed () override;
   void      position (array<SI> spc);
   int       count_left (int i);
   int       count_right (int i);
 
   int       get_first ();
   int       get_last ();
-  double    left_slope ();
-  double    right_slope ();
-  SI        left_correction ();
-  SI        right_correction ();
-  SI        lsub_correction ();
-  SI        lsup_correction ();
-  SI        rsub_correction ();
-  SI        rsup_correction ();
-  SI        sub_lo_base (int level);
-  SI        sub_hi_lim  (int level);
-  SI        sup_lo_lim  (int level);
-  SI        sup_lo_base (int level);
-  SI        sup_hi_lim  (int level);
-  SI        wide_correction (int mode);
+  double    left_slope () override;
+  double    right_slope () override;
+  SI        left_correction () override;
+  SI        right_correction () override;
+  SI        lsub_correction () override;
+  SI        lsup_correction () override;
+  SI        rsub_correction () override;
+  SI        rsup_correction () override;
+  SI        sub_lo_base (int level) override;
+  SI        sub_hi_lim  (int level) override;
+  SI        sup_lo_lim  (int level) override;
+  SI        sup_lo_base (int level) override;
+  SI        sup_hi_lim  (int level) override;
+  SI        wide_correction (int mode) override;
   std::optional<SI> top_accent_attachment () override;
   std::optional<SI> math_script_kern (
     athena::text::math_kern_corner corner, SI height) override;
-  void      get_bracket_extents (SI& lo, SI& hi);
+  void      get_bracket_extents (SI& lo, SI& hi) override;
 
   int       find_any_child (SI x, SI y, SI delta, SI& delta_out);
   int       find_accessible_child (SI x, SI y, SI delta, SI& delta_out);
-  int       find_child (SI x, SI y, SI delta, bool force);
-  path      find_box_path (SI x, SI y, SI delta, bool force, bool& found);
-  path      find_tree_path (path bp);
-  cursor    find_cursor (path bp);
-  selection find_selection (path lbp, path rbp);
+  int       find_child (SI x, SI y, SI delta, bool force) override;
+  path      find_box_path (SI x, SI y, SI delta, bool force, bool& found) override;
+  path      find_tree_path (path bp) override;
+  cursor    find_cursor (path bp) override;
+  selection find_selection (path lbp, path rbp) override;
 
-  tree      message (tree t, SI x, SI y, rectangles& rs);
-  void      loci (SI x, SI y, SI delta, list<string>& ids, rectangles& rs);
-  SI        get_leaf_offset (string search);
+  tree      message (tree t, SI x, SI y, rectangles& rs) override;
+  void      loci (SI x, SI y, SI delta, list<string>& ids, rectangles& rs) override;
+  SI        get_leaf_offset (string search) override;
 
-  box       transform (frame fr);
-  gr_selections graphical_select (SI x, SI y, SI dist);
-  gr_selections graphical_select (SI x1, SI y1, SI x2, SI y2);
+  box       transform (frame fr) override;
+  gr_selections graphical_select (SI x, SI y, SI dist) override;
+  gr_selections graphical_select (SI x1, SI y1, SI x2, SI y2) override;
 };
 
 concat_box_rep::operator tree () {
@@ -674,10 +674,10 @@ public:
   std::shared_ptr<rectangles> logs_owner;
   SI          ox, oy;
   phrase_box_rep (path ip, array<box> bs, array<SI> spc);
-  ~phrase_box_rep ();
+  ~phrase_box_rep () override;
   void position_at (SI x, SI y,
-                    const std::shared_ptr<rectangles>& change_log);
-  void display (renderer ren);
+                    const std::shared_ptr<rectangles>& change_log) override;
+  void display (renderer ren) override;
 };
 
 phrase_box_rep::phrase_box_rep (path ip, array<box> bs, array<SI> spc):

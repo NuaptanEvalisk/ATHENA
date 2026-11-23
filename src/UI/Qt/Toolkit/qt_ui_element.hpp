@@ -63,16 +63,16 @@ class qt_ui_element_rep: public qt_widget_rep {
     
 public:  
   qt_ui_element_rep (types _type, blackbox _load);
-  virtual ~qt_ui_element_rep(); 
+  ~qt_ui_element_rep() override;
 
-  virtual widget make_popup_widget ();
+  widget make_popup_widget () override;
   
-  virtual QAction*         as_qaction ();
-  virtual QWidget*         as_qwidget (QWidget* parent_widget);
-  virtual QLayoutItem*     as_qlayoutitem (QWidget* parent_widget);
-  virtual QList<QAction*>* get_qactionlist();
-  virtual QList<QAction*>* get_fresh_qactionlist();
-  virtual bool             requires_menu_scrolling () const;
+  QAction*         as_qaction () override;
+  QWidget*         as_qwidget (QWidget* parent_widget) override;
+  QLayoutItem*     as_qlayoutitem (QWidget* parent_widget) override;
+  QList<QAction*>* get_qactionlist() override;
+  QList<QAction*>* get_fresh_qactionlist() override;
+  bool             requires_menu_scrolling () const override;
 
   template<class X1> static qt_widget create (types _type, X1 x1) {
     return tm_new <qt_ui_element_rep> (_type, close_box<X1>(x1));
@@ -121,8 +121,8 @@ public:
   
   QTMPixmapOrImage render (double pixel_ratio);
   
-  virtual QAction* as_qaction ();
-  virtual QWidget* as_qwidget (QWidget* parent_widget);
+  QAction* as_qaction () override;
+  QWidget* as_qwidget (QWidget* parent_widget) override;
 };
 
 /*! A wrapper widget executing a quit command upon SLOT_DESTROY. */
@@ -134,8 +134,8 @@ public:
     : tmwid (_tmwid), quit (_quit) {
     add_child (tmwid);
   }
-  QWidget* as_qwidget (QWidget* parent_widget) { return concrete(tmwid)->as_qwidget(parent_widget); }
-  void send (slot s, blackbox val) {
+  QWidget* as_qwidget (QWidget* parent_widget) override { return concrete(tmwid)->as_qwidget(parent_widget); }
+  void send (slot s, blackbox val) override {
     switch (s) {
       case SLOT_DESTROY:
         if (! is_nil (quit)) quit ();
@@ -169,6 +169,6 @@ public:
   
   void apply () override { if (qwid) cmd (); }
 
-  tm_ostream& print (tm_ostream& out) { return out << "<command qt_choice>"; }
+  tm_ostream& print (tm_ostream& out) override { return out << "<command qt_choice>"; }
 };
 #endif

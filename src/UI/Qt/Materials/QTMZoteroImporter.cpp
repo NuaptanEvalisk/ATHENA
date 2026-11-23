@@ -8,6 +8,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "UI/Qt/Materials/QTMZoteroImporter.hpp"
 
 #include "Materials/Model/materials.hpp"
@@ -526,7 +527,7 @@ qtm_import_zotero_library (QWidget* parent, MaterialsStore& store,
         if (target) continue;
         std::string sha256;
         if (!MaterialsStore::file_sha256 (
-              fs::u8path (stdstr (local)), sha256, store_error))
+              athena::filesystem::from_utf8 (stdstr (local)), sha256, store_error))
           break;
         std::optional<std::string> owner= store.material_for_sha256 (
           sha256, store_error);
@@ -636,7 +637,7 @@ qtm_import_zotero_library (QWidget* parent, MaterialsStore& store,
       bool make_primary= !have_primary;
       std::string role= make_primary ? "document" : "supplement";
       if (!store.import_file (*target,
-                              fs::u8path (stdstr (resolved.local_path)), role,
+                              athena::filesystem::from_utf8 (stdstr (resolved.local_path)), role,
                               make_primary, imported, store_error)) {
         result.attachments_unavailable++;
         store_error.clear ();

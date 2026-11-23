@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Typesetting/boxes.hpp"
+#include <atomic>
 #include <memory>
 #include <vector>
 
@@ -24,13 +25,12 @@ struct live_radioactive_snapshot {
   std::vector<live_radioactive_span> spans;
 };
 struct live_radioactive_decorations {
-  std::shared_ptr<const live_radioactive_snapshot> current;
+  std::atomic<std::shared_ptr<const live_radioactive_snapshot>> current;
   std::shared_ptr<const live_radioactive_snapshot> read () const {
-    return std::atomic_load_explicit (&current, std::memory_order_acquire);
+    return current.load (std::memory_order_acquire);
   }
   void publish (std::shared_ptr<const live_radioactive_snapshot> next) {
-    std::atomic_store_explicit (&current, std::move (next),
-                                std::memory_order_release);
+    current.store (std::move (next), std::memory_order_release);
   }
 };
 

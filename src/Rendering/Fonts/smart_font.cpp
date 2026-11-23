@@ -976,25 +976,25 @@ struct smart_font_rep: font_rep {
   void   initialize_font (int nr);
   int    adjusted_dpi (string fam, string var, string ser, string sh, int att);
 
-  bool   supports (string c);
-  void   get_extents (string s, metric& ex);
-  void   get_xpositions (string s, SI* xpos);
-  void   get_xpositions (string s, SI* xpos, SI xk);
-  void   draw_fixed (renderer ren, string s, SI x, SI y);
-  void   draw_fixed (renderer ren, string s, SI x, SI y, SI xk);
-  font   magnify (double zoomx, double zoomy);
-  void   advance_glyph (string s, int& pos, bool ligf);
-  glyph  get_glyph (string s);
-  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng);
-  double get_left_slope  (string s);
-  double get_right_slope (string s);
-  SI     get_left_correction  (string s);
-  SI     get_right_correction (string s);
-  SI     get_lsub_correction  (string s);
-  SI     get_lsup_correction  (string s);
-  SI     get_rsub_correction  (string s);
-  SI     get_rsup_correction  (string s);
-  SI     get_wide_correction  (string s, int mode);
+  bool   supports (string c) override;
+  void   get_extents (string s, metric& ex) override;
+  void   get_xpositions (string s, SI* xpos) override;
+  void   get_xpositions (string s, SI* xpos, SI xk) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y, SI xk) override;
+  font   magnify (double zoomx, double zoomy) override;
+  void   advance_glyph (string s, int& pos, bool ligf) override;
+  glyph  get_glyph (string s) override;
+  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng) override;
+  double get_left_slope  (string s) override;
+  double get_right_slope (string s) override;
+  SI     get_left_correction  (string s) override;
+  SI     get_right_correction (string s) override;
+  SI     get_lsub_correction  (string s) override;
+  SI     get_lsup_correction  (string s) override;
+  SI     get_rsub_correction  (string s) override;
+  SI     get_rsup_correction  (string s) override;
+  SI     get_wide_correction  (string s, int mode) override;
 };
 
 smart_font_rep::smart_font_rep (

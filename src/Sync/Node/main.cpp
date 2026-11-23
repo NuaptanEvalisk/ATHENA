@@ -1,4 +1,5 @@
 /* Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later. */
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Sync/State/hodarium_worker.hpp"
 #include "Sync/State/hodarium_application.hpp"
 #include "Domains/Vault/vaultfile_json.hpp"
@@ -159,7 +160,7 @@ int main (int argc, char** argv) {
       QSslConfiguration::setDefaultConfiguration (configuration);
     }
     const auto command= arguments.front ().toStdString ();
-    const auto state= fs::absolute (fs::u8path (required ("state"))).lexically_normal ();
+    const auto state= fs::absolute (athena::filesystem::from_utf8 (required ("state"))).lexically_normal ();
     if (command == "status") {
       QFile file (QString::fromStdString ((state / "status.json").string ()));
       if (!file.open (QIODevice::ReadOnly)) throw std::runtime_error ("No daemon status is available");
@@ -177,7 +178,7 @@ int main (int argc, char** argv) {
     fs::create_directories (state / "keys");
     configure_private_key_directory ((state / "keys").string ());
     if (command == "init-vault") {
-      auto root= fs::weakly_canonical (fs::absolute (fs::u8path (required ("root"))));
+      auto root= fs::weakly_canonical (fs::absolute (athena::filesystem::from_utf8 (required ("root"))));
       separate_state (fs::canonical (state), root);
       initialize_vault (root);
       std::cout << "Initialized " << root << '\n';
@@ -189,7 +190,7 @@ int main (int argc, char** argv) {
       auto profile= settings.find (group);
       if (!profile) throw std::invalid_argument ("Unknown Hodarium group");
       if (command == "bind") {
-        const auto root= fs::canonical (fs::u8path (required ("root")));
+        const auto root= fs::canonical (athena::filesystem::from_utf8 (required ("root")));
         separate_state (fs::canonical (state), root);
         detail::require_v3_document_vault (root);
         settings.bind_vault ({group, required ("vault"), root, true, parser.isSet ("allow-code-resources")});

@@ -8,6 +8,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Materials/Model/materials.hpp"
 #include "Materials/Model/materials_document.hpp"
 #include "Materials/Model/materials_engine.hpp"
@@ -118,7 +119,7 @@ void
 MaterialsTest::vaultfileDefaultsAndRoundTrip () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
 
   AthenaVaultfileInfo info;
   std::string error;
@@ -149,7 +150,7 @@ void
 MaterialsTest::migratesUnrecognizedReviewState () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::path database= root / "materials.sqlite";
   sqlite3* db= nullptr;
   QCOMPARE (sqlite3_open (database.string ().c_str (), &db), SQLITE_OK);
@@ -264,7 +265,7 @@ void
 MaterialsTest::rejectsPathsOutsideVault () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   AthenaVaultfileInfo info;
   info.materials_directory= "../outside";
   MaterialsStore store;
@@ -277,7 +278,7 @@ void
 MaterialsTest::createsSearchesAndUpdatesMaterials () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   MaterialsStore store;
   std::string error;
   QVERIFY2 (store.open (root, AthenaVaultfileInfo {}, error), error.c_str ());
@@ -323,7 +324,7 @@ void
 MaterialsTest::canonicalizesAndDeduplicatesFiles () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   MaterialsStore store;
   std::string error;
   QVERIFY2 (store.open (root, AthenaVaultfileInfo {}, error), error.c_str ());
@@ -357,7 +358,7 @@ void
 MaterialsTest::canonicalizesStoredFilenamesAndFindsOrphans () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   MaterialsStore store;
   std::string error;
   QVERIFY2 (store.open (root, AthenaVaultfileInfo {}, error), error.c_str ());
@@ -404,7 +405,7 @@ void
 MaterialsTest::deduplicatesMaterialImportsWithDifferentFilenames () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   MaterialsStore store;
   std::string error;
   QVERIFY2 (store.open (root, AthenaVaultfileInfo {}, error), error.c_str ());
@@ -447,7 +448,7 @@ void
 MaterialsTest::preservesAliasesAndPrimaryAttachmentOnMerge () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   MaterialsStore store;
   std::string error;
   QVERIFY2 (store.open (root, AthenaVaultfileInfo {}, error), error.c_str ());
@@ -487,7 +488,7 @@ void
 MaterialsTest::recognizesMetadataAndIdentifiersWithoutUsingFilename () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::path source= root / "paper2.pdf";
   QVERIFY (write_bytes (source, "%PDF test"));
 
@@ -549,7 +550,7 @@ void
 MaterialsTest::recognizesIsbnThroughOpenLibrary () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::path source= root / "book.pdf";
   QVERIFY (write_bytes (source, "%PDF test"));
 
@@ -623,7 +624,7 @@ void
 MaterialsTest::recognizesJournalMastheadWithoutIdentifiers () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::path source= root / "scan.pdf";
   fs::path metadata= root / "metadata-extractor";
   fs::path text= root / "text-extractor";
@@ -694,7 +695,7 @@ MaterialsTest::recognizesLocalSpringerTitlePages () {
      {"Haim Brezis"}}
   };
   for (const Expected& expected: examples) {
-    fs::path source= fs::u8path (directory.toStdString ()) / expected.file;
+    fs::path source= athena::filesystem::from_utf8 (directory.toStdString ()) / expected.file;
     QVERIFY2 (fs::exists (source), source.string ().c_str ());
     MaterialRecognitionOptions options;
     MaterialRecognitionResult recognized;
@@ -721,7 +722,7 @@ MaterialsTest::recognizesLocalSpringerTitlePages () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
   fs::path empty_text_extractor=
-    fs::u8path (temporary.path ().toStdString ()) / "empty-pdftotext";
+    athena::filesystem::from_utf8 (temporary.path ().toStdString ()) / "empty-pdftotext";
   QVERIFY (write_bytes (empty_text_extractor, "#!/bin/sh\nexit 0\n"));
   fs::permissions (empty_text_extractor,
                    fs::perms::owner_read | fs::perms::owner_write |
@@ -731,7 +732,7 @@ MaterialsTest::recognizesLocalSpringerTitlePages () {
   ocr_options.pdf_pages= 1;
   MaterialRecognitionResult ocr_recognized;
   std::string ocr_error;
-  fs::path ocr_source= fs::u8path (directory.toStdString ()) /
+  fs::path ocr_source= athena::filesystem::from_utf8 (directory.toStdString ()) /
                        "978-3-319-17368-9.pdf";
   QVERIFY2 (athena_material_recognize_file (
               ocr_source, ocr_options, ocr_recognized, ocr_error),
@@ -749,7 +750,7 @@ MaterialsTest::recognizesLocalImportedSolutionManual () {
   QString path= qEnvironmentVariable ("ATHENA_IMPORTED_MATERIAL_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_IMPORTED_MATERIAL_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -773,7 +774,7 @@ MaterialsTest::preservesCorroboratedChinesePdfMetadata () {
   QString path= qEnvironmentVariable ("ATHENA_CHINESE_MATERIAL_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_CHINESE_MATERIAL_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -798,7 +799,7 @@ MaterialsTest::normalizesCjkCreatorCredits () {
   QString path= qEnvironmentVariable ("ATHENA_CJK_CREDIT_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_CJK_CREDIT_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -824,7 +825,7 @@ MaterialsTest::recognizesScannedCjkBookCover () {
   QString path= qEnvironmentVariable ("ATHENA_SCANNED_CJK_BOOK_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_SCANNED_CJK_BOOK_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -848,7 +849,7 @@ MaterialsTest::recognizesTextLayerBookTitlePage () {
   QString path= qEnvironmentVariable ("ATHENA_TEXT_LAYER_BOOK_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_TEXT_LAYER_BOOK_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -890,7 +891,7 @@ MaterialsTest::recognizesDiverseTextTitlePages () {
      {"Stephen Wolfram"}}
   };
   for (const Expected& expected: examples) {
-    fs::path source= fs::u8path (directory.toStdString ()) / expected.file;
+    fs::path source= athena::filesystem::from_utf8 (directory.toStdString ()) / expected.file;
     QVERIFY2 (fs::exists (source), source.string ().c_str ());
     MaterialRecognitionOptions options;
     MaterialRecognitionResult recognized;
@@ -912,7 +913,7 @@ MaterialsTest::selectsCjkOcrWithoutTextHint () {
   QString path= qEnvironmentVariable ("ATHENA_IMAGE_ONLY_CJK_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_IMAGE_ONLY_CJK_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -934,7 +935,7 @@ MaterialsTest::preservesMeaningfulEmbeddedTitleAgainstOcr () {
   QString path= qEnvironmentVariable ("ATHENA_EMBEDDED_TITLE_FIXTURE");
   if (path.isEmpty ())
     QSKIP ("ATHENA_EMBEDDED_TITLE_FIXTURE is not configured");
-  fs::path source= fs::u8path (path.toStdString ());
+  fs::path source= athena::filesystem::from_utf8 (path.toStdString ());
   QVERIFY2 (fs::exists (source), source.string ().c_str ());
   MaterialRecognitionOptions options;
   MaterialRecognitionResult recognized;
@@ -957,7 +958,7 @@ void
 MaterialsTest::cancelsBlockingRecognition () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   fs::path source= root / "book.pdf";
   fs::path extractor= root / "blocking-extractor";
   QVERIFY (write_bytes (source, "%PDF test"));
@@ -1031,7 +1032,7 @@ void
 MaterialsTest::importsBibtexAndRendersCsl () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path bib= fs::u8path (temporary.path ().toStdString ()) / "library.bib";
+  fs::path bib= athena::filesystem::from_utf8 (temporary.path ().toStdString ()) / "library.bib";
   QVERIFY (write_bytes (
     bib,
     "@book{tu2011,\n"
@@ -1190,7 +1191,7 @@ MaterialsTest::parsesZoteroLibraryAndTracksSource () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
   MaterialsStore store;
-  QVERIFY2 (store.open (fs::u8path (temporary.path ().toStdString ()),
+  QVERIFY2 (store.open (athena::filesystem::from_utf8 (temporary.path ().toStdString ()),
                         AthenaVaultfileInfo {}, error), error.c_str ());
   MaterialRecord stored= article.material;
   QVERIFY2 (store.create (stored, error), error.c_str ());
@@ -1204,7 +1205,7 @@ void
 MaterialsTest::rendersMaterialInfoWithGenericMacros () {
   QTemporaryDir temporary;
   QVERIFY (temporary.isValid ());
-  fs::path root= fs::u8path (temporary.path ().toStdString ());
+  fs::path root= athena::filesystem::from_utf8 (temporary.path ().toStdString ());
   std::string error;
   QVERIFY2 (athena_vaultfile_write (root, AthenaVaultfileInfo {}, error),
             error.c_str ());
@@ -1219,7 +1220,7 @@ MaterialsTest::rendersMaterialInfoWithGenericMacros () {
     "A Note on the Fr\xC3\xA9" "chet Theorem", "Nowak", "1995");
   material.item_type= "journalArticle";
   QVERIFY2 (store->create (material, error), error.c_str ());
-  fs::path source= root / fs::u8path ("fr\xC3\xA9" "chet.pdf");
+  fs::path source= root / athena::filesystem::from_utf8 ("fr\xC3\xA9" "chet.pdf");
   QVERIFY (write_bytes (source, "%PDF-1.7\n"));
   MaterialImportResult imported;
   QVERIFY2 (store->import_file (material.uuid, source, "document", true,
@@ -1235,10 +1236,10 @@ MaterialsTest::rendersMaterialInfoWithGenericMacros () {
   tree link;
   QVERIFY (find_compound (page, "hlink", link));
   QVERIFY (N(link) == 2 && is_atomic (link[1]));
-  fs::path target= fs::u8path (std::string (as_charp (link[1]->label),
+  fs::path target= athena::filesystem::from_utf8 (std::string (as_charp (link[1]->label),
                                            N(link[1]->label)));
   QCOMPARE (target.u8string (),
-            (root / fs::u8path (imported.attachment.stored_path)).u8string ());
+            (root / athena::filesystem::from_utf8 (imported.attachment.stored_path)).u8string ());
   QVERIFY (fs::exists (target));
 
   vault_close ();

@@ -1,4 +1,5 @@
 // Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later.
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Editor/Commands/global_transformation_frontend.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 #include "Interop/Adapters/interop_document_codec.hpp"
@@ -138,7 +139,7 @@ operation_result propose_global_transformation (
         !item.contains ("before") || !item.contains ("after"))
       return {"INVALID_ARGUMENT", "Each document requires path, before and after"};
     const auto name= item["path"].get<std::string> ();
-    const auto path= std::filesystem::u8path (name);
+    const auto path= athena::filesystem::from_utf8 (name);
     if (name.empty () || path.is_absolute () || path.extension () != ".ath" ||
         athena::text::utf8_bytes (path.lexically_normal ().generic_u8string ()) != name ||
         *path.begin () == ".." || !paths.insert (name).second)

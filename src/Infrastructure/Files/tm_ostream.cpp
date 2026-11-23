@@ -32,10 +32,6 @@
 #include <unistd.h>
 #endif
 
-#ifndef HAVE_SNPRINTF
-#warning "security issue: snprintf not available, potential buffer overflows"
-#endif
-
 namespace {
 
 std::mutex athena_log_mutex;
@@ -518,144 +514,94 @@ tm_ostream::operator << (bool b) {
 
 tm_ostream&
 tm_ostream::operator << (char c) {
-  static char _buf[8];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 8, "%c", c);
-#else
-  int n = sprintf (_buf, "%c", c);
-#endif
-  rep->write (_buf, n);
+  rep->write (&c, 1);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (short sh) {
-  static char _buf[32];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 32, "%hd", sh);
-#else
-  int n = sprintf (_buf, "%hd", sh);
-#endif
+  char _buf[32];
+  int n = std::snprintf (_buf, sizeof (_buf), "%hd", sh);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (unsigned short ush) {
-  static char _buf[32];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 32, "%hu", ush);
-#else
-  int n = sprintf (_buf, "%hu", ush);
-#endif
+  char _buf[32];
+  int n = std::snprintf (_buf, sizeof (_buf), "%hu", ush);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (int i) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%d", i);
-#else
-  int n = sprintf (_buf, "%d", i);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%d", i);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (unsigned int ui) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%u", ui);
-#else
-  int n = sprintf (_buf, "%u", ui);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%u", ui);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (long l) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%ld", l);
-#else
-  int n = sprintf (_buf, "%ld", l);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%ld", l);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (unsigned long ul) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%lu", ul);
-#else
-  int n = sprintf (_buf, "%lu", ul);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%lu", ul);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (long long ll) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%lld", ll);
-#else
-  int n = sprintf (_buf, "%lld", ll);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%lld", ll);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (unsigned long long ull) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%llu", ull);
-#else
-  int n = sprintf (_buf, "%llu", ull);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%llu", ull);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (float f) {
-  static char _buf[32];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 32, "%g", f);
-#else
-  int n = sprintf (_buf, "%g", f);
-#endif
+  char _buf[32];
+  int n = std::snprintf (_buf, sizeof (_buf), "%g", f);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (double d) {
-  static char _buf[64];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 64, "%g", d);
-#else
-  int n = sprintf (_buf, "%g", d);
-#endif
+  char _buf[64];
+  int n = std::snprintf (_buf, sizeof (_buf), "%g", d);
   rep->write (_buf, n);
   return *this;
 }
 
 tm_ostream&
 tm_ostream::operator << (long double ld) {
-  static char _buf[128];
-#ifdef HAVE_SNPRINTF
-  int n = snprintf (_buf, 128, "%Lg", ld);
-#else
-  int n = sprintf (_buf, "%Lg", ld);
-#endif
+  char _buf[128];
+  int n = std::snprintf (_buf, sizeof (_buf), "%Lg", ld);
   rep->write (_buf, n);
   return *this;
 }

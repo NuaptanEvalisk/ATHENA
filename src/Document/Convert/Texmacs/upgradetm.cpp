@@ -1806,11 +1806,6 @@ upgrade_doc_language (tree t) {
 
 static thread_local hashset<string> std_textual_envs;
 
-static array<string>&
-operator << (array<string>& a, const char* s) {
-  return a << string (s);
-}
-
 static bool
 is_std_textual_env (string s) {
   if (N(std_textual_envs) == 0) {

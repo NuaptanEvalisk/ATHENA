@@ -4,6 +4,7 @@
 * COPYRIGHT  : (C) 2026  Felix
 *******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Domains/Vault/vault_maintenance_internal.hpp"
 
 #include "Materials/Model/materials.hpp"
@@ -31,7 +32,7 @@ vault_maintenance_pass_maintain_materials (VaultMaintenanceContext& ctx) {
     return VaultMaintenancePassResult::failure (
       "failed to read Materials paths from Vaultfile.json: " + error);
 
-  fs::path database_rel= fs::u8path (info.materials_db_path);
+  fs::path database_rel= athena::filesystem::from_utf8 (info.materials_db_path);
   if (!valid_vault_relative_path (database_rel))
     return VaultMaintenancePassResult::failure (
       "Materials database path is not vault-relative");

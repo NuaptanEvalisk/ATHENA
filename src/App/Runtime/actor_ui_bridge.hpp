@@ -406,7 +406,7 @@ private:
   std::unordered_map<std::uint64_t, std::function<void()>> continuations_;
   std::uint64_t next_continuation_= 1;
   struct atomic_viewport {
-    std::shared_ptr<viewport_follow_state> cursor_follow;
+    std::atomic<std::shared_ptr<viewport_follow_state>> cursor_follow;
     std::atomic<SI> visible_x1 {0};
     std::atomic<SI> visible_y1 {0};
     std::atomic<SI> visible_x2 {0};

@@ -264,7 +264,7 @@ struct xkerning_rep: concrete_struct {
   SI right;
   xkerning_rep (SI p, SI l, SI r):
     padding (p), left (l), right (r) {}
-  ~xkerning_rep() {}
+  ~xkerning_rep() override {}
 };
 
 class xkerning {
@@ -289,44 +289,44 @@ struct text_box_rep: public box_rep {
 
   text_box_rep (path ip, int pos, string s, font fn, pencil pen, xkerning xk,
                 brush bg);
-  operator tree () { return str; }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
+  operator tree () override { return str; }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
 
-  void      display (renderer ren);
+  void      display (renderer ren) override;
   void      draw_link_ink (renderer ren, pencil ink) override;
-  double    left_slope ();
-  double    right_slope ();
-  SI        left_correction ();
-  SI        right_correction ();
-  SI        lsub_correction ();
-  SI        lsup_correction ();
-  SI        rsub_correction ();
-  SI        rsup_correction ();
-  SI        sub_lo_base (int level);
-  SI        sub_hi_lim  (int level);
-  SI        sup_lo_lim  (int level);
-  SI        sup_lo_base (int level);
-  SI        sup_hi_lim  (int level);
-  SI        wide_correction (int mode);
+  double    left_slope () override;
+  double    right_slope () override;
+  SI        left_correction () override;
+  SI        right_correction () override;
+  SI        lsub_correction () override;
+  SI        lsup_correction () override;
+  SI        rsub_correction () override;
+  SI        rsup_correction () override;
+  SI        sub_lo_base (int level) override;
+  SI        sub_hi_lim  (int level) override;
+  SI        sup_lo_lim  (int level) override;
+  SI        sup_lo_base (int level) override;
+  SI        sup_hi_lim  (int level) override;
+  SI        wide_correction (int mode) override;
 
-  path      find_box_path (SI x, SI y, SI delta, bool force, bool& found);
-  path      find_lip ();
-  path      find_rip ();
-  path      find_right_box_path ();
-  path      find_box_path (path p, bool& found);
-  path      find_tree_path (path bp);
-  cursor    find_cursor (path bp);
-  selection find_selection (path lbp, path rbp);
+  path      find_box_path (SI x, SI y, SI delta, bool force, bool& found) override;
+  path      find_lip () override;
+  path      find_rip () override;
+  path      find_right_box_path () override;
+  path      find_box_path (path p, bool& found) override;
+  path      find_tree_path (path bp) override;
+  cursor    find_cursor (path bp) override;
+  selection find_selection (path lbp, path rbp) override;
 
-  int       get_type ();
-  int       get_leaf_left_pos ();
-  int       get_leaf_right_pos ();
-  string    get_leaf_string ();
-  font      get_leaf_font ();
-  pencil    get_leaf_pencil ();
-  brush     get_leaf_background ();
-  SI        get_leaf_offset (string search);
+  int       get_type () override;
+  int       get_leaf_left_pos () override;
+  int       get_leaf_right_pos () override;
+  string    get_leaf_string () override;
+  font      get_leaf_font () override;
+  pencil    get_leaf_pencil () override;
+  brush     get_leaf_background () override;
+  SI        get_leaf_offset (string search) override;
 };
 
 /******************************************************************************

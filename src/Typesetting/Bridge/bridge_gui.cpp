@@ -31,17 +31,17 @@ public:
   bridge_ornamented_rep (typesetter ttt, tree st, path ip, int idx);
   void initialize ();
 
-  void notify_assign (path p, tree u);
-  void notify_insert (path p, tree u);
-  void notify_remove (path p, int nr);
-  bool notify_macro  (int type, string var, int level, path p, tree u);
-  void notify_change ();
+  void notify_assign (path p, tree u) override;
+  void notify_insert (path p, tree u) override;
+  void notify_remove (path p, int nr) override;
+  bool notify_macro  (int type, string var, int level, path p, tree u) override;
+  void notify_change () override;
   bool refresh_radioactive_children () override {
     return !is_nil (body) && body->refresh_radioactive_links ();
   }
 
-  void my_exec_until (path p);
-  bool my_typeset_will_be_complete ();
+  void my_exec_until (path p) override;
+  bool my_typeset_will_be_complete () override;
   void typeset_ornament_stack (int desired_status,
                                array<page_item>& l2, stack_border& sb2);
   box  typeset_ornament (int desired_status);
@@ -375,7 +375,7 @@ class bridge_canvas_rep: public bridge_ornamented_rep {
 public:
   bridge_canvas_rep (typesetter ttt, tree st, path ip):
     bridge_ornamented_rep (ttt, st, ip, N(st) - 1) {}
-  void my_typeset (int desired_status);
+  void my_typeset (int desired_status) override;
 };
 
 bridge
@@ -423,7 +423,7 @@ class bridge_ornament_rep: public bridge_ornamented_rep {
 public:
   bridge_ornament_rep (typesetter ttt, tree st, path ip):
     bridge_ornamented_rep (ttt, st, ip, 0) {}
-  void my_typeset (int desired_status);
+  void my_typeset (int desired_status) override;
 };
 
 bridge
@@ -520,7 +520,7 @@ class bridge_art_box_rep: public bridge_ornamented_rep {
 public:
   bridge_art_box_rep (typesetter ttt, tree st, path ip):
     bridge_ornamented_rep (ttt, st, ip, 0) {}
-  void my_typeset (int desired_status);
+  void my_typeset (int desired_status) override;
 };
 
 bridge

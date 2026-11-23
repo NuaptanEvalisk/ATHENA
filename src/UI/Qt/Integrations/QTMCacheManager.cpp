@@ -5,6 +5,7 @@
 *******************************************************************************
 * This software falls under the GNU general public license version 3 or later.
 ******************************************************************************/
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "UI/Qt/Integrations/QTMCacheManager.hpp"
 
 #include "App/Runtime/server.hpp"
@@ -123,7 +124,7 @@ QString current_stamp (const fs::path& path) {
 
 fs::path to_path (const QString& name) {
   const auto utf8= name.toUtf8 ();
-  return fs::u8path (std::string (utf8.constData (), utf8.size ()));
+  return athena::filesystem::from_utf8 (std::string (utf8.constData (), utf8.size ()));
 }
 
 QString from_path (const fs::path& path) {

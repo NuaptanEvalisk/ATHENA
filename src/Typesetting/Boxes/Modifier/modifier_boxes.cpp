@@ -184,11 +184,11 @@ class direct_link_box_rep: public modifier_box_rep, public inline_link_source {
   }
 public:
   direct_link_box_rep (path ip, box b, string ref);
-  operator tree () { return tuple ("direct-link", (tree) b); }
-  box  adjust_kerning (int mode, double factor);
-  box  expand_glyphs (int mode, double factor);
-  tree message (tree type, SI x, SI y, rectangles& rs);
-  void post_display (renderer& ren);
+  operator tree () override { return tuple ("direct-link", (tree) b); }
+  box  adjust_kerning (int mode, double factor) override;
+  box  expand_glyphs (int mode, double factor) override;
+  tree message (tree type, SI x, SI y, rectangles& rs) override;
+  void post_display (renderer& ren) override;
   bool inline_link (box& body, inline_link_info& link) override {
     body= b;
     link= {list<string> (), ref, "", 0};
@@ -237,10 +237,10 @@ class symbol_box_rep: public modifier_box_rep {
   int n;
 public:
   symbol_box_rep (path ip, box b, int n);
-  operator tree () { return tree (TUPLE, "symbol", subbox(0)); }
-  box    adjust_kerning (int mode, double factor);
-  box    expand_glyphs (int mode, double factor);
-  path   find_box_path (SI x, SI y, SI delta, bool force, bool& found);
+  operator tree () override { return tree (TUPLE, "symbol", subbox(0)); }
+  box    adjust_kerning (int mode, double factor) override;
+  box    expand_glyphs (int mode, double factor) override;
+  path   find_box_path (SI x, SI y, SI delta, bool force, bool& found) override;
 };
 
 symbol_box_rep::symbol_box_rep (path ip, box b2, int n2):
@@ -289,25 +289,25 @@ class shorter_box_rep: public modifier_box_rep {
   int pos, len;
 public:
   shorter_box_rep (path ip, box b, int len);
-  operator tree () { return tuple ("shorter", subbox(0)); }
-  box    adjust_kerning (int mode, double factor);
-  box    expand_glyphs (int mode, double factor);
-  path   find_box_path (SI x, SI y, SI delta, bool force, bool& found);
-  path   find_rip ();
-  path   find_right_box_path ();
+  operator tree () override { return tuple ("shorter", subbox(0)); }
+  box    adjust_kerning (int mode, double factor) override;
+  box    expand_glyphs (int mode, double factor) override;
+  path   find_box_path (SI x, SI y, SI delta, bool force, bool& found) override;
+  path   find_rip () override;
+  path   find_right_box_path () override;
   std::optional<athena::text::caret_affinity> cursor_affinities (path bp) override;
   std::optional<SI> top_accent_attachment () override {
     return len == b->get_leaf_right_pos () - pos ?
       b->top_accent_attachment () : std::nullopt;
   }
-  int    get_type ();
-  int    get_leaf_left_pos ();
-  int    get_leaf_right_pos ();
-  string get_leaf_string ();
-  font   get_leaf_font ();
-  pencil get_leaf_pencil ();
-  brush  get_leaf_background ();
-  SI     get_leaf_offset (string search);
+  int    get_type () override;
+  int    get_leaf_left_pos () override;
+  int    get_leaf_right_pos () override;
+  string get_leaf_string () override;
+  font   get_leaf_font () override;
+  pencil get_leaf_pencil () override;
+  brush  get_leaf_background () override;
+  SI     get_leaf_offset (string search) override;
 };
 
 shorter_box_rep::shorter_box_rep (path ip, box b2, int len2):
@@ -409,11 +409,11 @@ shorter_box_rep::get_leaf_offset (string search) {
 class frozen_box_rep: public modifier_box_rep {
 public:
   frozen_box_rep (path ip, box b);
-  operator tree () { return tree (TUPLE, "frozen", subbox(0)); }
-  box  adjust_kerning (int mode, double factor);
-  box  expand_glyphs (int mode, double factor);
-  path find_lip ();
-  path find_rip ();
+  operator tree () override { return tree (TUPLE, "frozen", subbox(0)); }
+  box  adjust_kerning (int mode, double factor) override;
+  box  expand_glyphs (int mode, double factor) override;
+  path find_lip () override;
+  path find_rip () override;
 };
 
 frozen_box_rep::frozen_box_rep (path ip, box b2):
@@ -447,59 +447,59 @@ struct macro_box_rep: public composite_box_rep {
   font big_fn; // big character font if non nil
   int  btype;
   macro_box_rep (path ip, box b, font big_fn, int btype);
-  operator tree () { return tree (TUPLE, "macro", (tree) bs[0]); }
-  box adjust_kerning (int mode, double factor);
-  box expand_glyphs (int mode, double factor);
+  operator tree () override { return tree (TUPLE, "macro", (tree) bs[0]); }
+  box adjust_kerning (int mode, double factor) override;
+  box expand_glyphs (int mode, double factor) override;
 
-  int       find_child (SI x, SI y, SI delta, bool force);
-  path      find_box_path (SI x, SI y, SI delta, bool force, bool& found);
-  path      find_lip ();
-  path      find_rip ();
-  path      find_box_path (path p, bool& found);
-  path      find_tree_path (path bp);
-  cursor    find_cursor (path bp);
-  selection find_selection (path lbp, path rbp);
-  int       get_type ();
-  string    get_leaf_string ();
-  font      get_leaf_font ();
-  pencil    get_leaf_pencil ();
-  brush     get_leaf_background ();
-  SI        get_leaf_offset (string search);
+  int       find_child (SI x, SI y, SI delta, bool force) override;
+  path      find_box_path (SI x, SI y, SI delta, bool force, bool& found) override;
+  path      find_lip () override;
+  path      find_rip () override;
+  path      find_box_path (path p, bool& found) override;
+  path      find_tree_path (path bp) override;
+  cursor    find_cursor (path bp) override;
+  selection find_selection (path lbp, path rbp) override;
+  int       get_type () override;
+  string    get_leaf_string () override;
+  font      get_leaf_font () override;
+  pencil    get_leaf_pencil () override;
+  brush     get_leaf_background () override;
+  SI        get_leaf_offset (string search) override;
 
-  double left_slope () { return bs[0]->left_slope(); }
-  double right_slope () { return bs[0]->right_slope(); }
-  SI left_correction () { return bs[0]->left_correction(); }
-  SI right_correction () { return bs[0]->right_correction(); }
-  SI lsub_correction () { return bs[0]->lsub_correction(); }
-  SI lsup_correction () { return bs[0]->lsup_correction(); }
-  SI rsub_correction () {
+  double left_slope () override { return bs[0]->left_slope(); }
+  double right_slope () override { return bs[0]->right_slope(); }
+  SI left_correction () override { return bs[0]->left_correction(); }
+  SI right_correction () override { return bs[0]->right_correction(); }
+  SI lsub_correction () override { return bs[0]->lsub_correction(); }
+  SI lsup_correction () override { return bs[0]->lsup_correction(); }
+  SI rsub_correction () override {
     if (btype == BIG_OP_BOX && !is_nil (big_fn) &&
         athena::text::math_layout_metrics (big_fn))
       return -bs[0]->right_correction ();
     return bs[0]->rsub_correction();
   }
-  SI rsup_correction () {
+  SI rsup_correction () override {
     if (btype == BIG_OP_BOX && !is_nil (big_fn) &&
         athena::text::math_layout_metrics (big_fn))
       return 0;
     return bs[0]->rsup_correction();
   }
-  SI sub_lo_base (int l) {
+  SI sub_lo_base (int l) override {
     // second test separates small and large big operators
     return (!is_nil (big_fn)) && ((y2-y1) <= 3*big_fn->yx)?
       y1 - (l>0? 0: big_fn->yshift): box_rep::sub_lo_base (l); }
-  SI sub_hi_lim (int l) {
+  SI sub_hi_lim (int l) override {
     // second test separates small and large size big operators
     return (!is_nil (big_fn)) && ((y2-y1) <= 3*big_fn->yx)?
       y1 - (l>0? 0: big_fn->yshift) +
         bs[0]->sub_hi_lim (l) - bs[0]->sub_lo_base (l):
       box_rep::sub_hi_lim (l); }
-  SI sup_lo_base (int l) {
+  SI sup_lo_base (int l) override {
     if (is_nil (big_fn)) return box_rep::sup_lo_base (l);
     SI syx= big_fn->yx * script (big_fn->size, 1) / big_fn->size;
     if ((y2-y1) <= 3*big_fn->yx) syx -= (l<0? 0: big_fn->yshift);
     return y2- syx; }
-  SI wide_correction (int mode) {
+  SI wide_correction (int mode) override {
     return bs[0]->wide_correction (mode); }
   std::optional<SI> top_accent_attachment () override {
     auto anchor= bs[0]->top_accent_attachment ();
@@ -510,7 +510,7 @@ struct macro_box_rep: public composite_box_rep {
     athena::text::math_kern_corner corner, SI height) override {
     return bs[0]->math_script_kern (corner, height);
   }
-  void get_bracket_extents (SI& lo, SI& hi) {
+  void get_bracket_extents (SI& lo, SI& hi) override {
     bs[0]->get_bracket_extents (lo, hi); }
 };
 
@@ -554,20 +554,20 @@ struct macro_delimiter_box_rep: public macro_box_rep {
   SI dy;
   macro_delimiter_box_rep (path ip, box b, font fn, SI dy2):
     macro_box_rep (ip, b, fn, STD_BOX), dy (dy2) {}
-  operator tree () {
+  operator tree () override {
     return tree (TUPLE, "macro_delimiter", (tree) bs[0]); }
-  SI sub_lo_base (int l) {
+  SI sub_lo_base (int l) override {
     SI fb= l<=0? big_fn->ysub_lo_base: big_fn->ysub_lo_base + big_fn->yshift;
     fb += min (dy, 0);
     return min (y1, max (y1 - (l>0? 0: big_fn->yshift), fb)); }
-  SI sub_hi_lim (int l) {
+  SI sub_hi_lim (int l) override {
     return big_fn->ysub_hi_lim + min (dy, 0); }
-  SI sup_lo_base (int l) {
+  SI sup_lo_base (int l) override {
     SI fb= l>=0? big_fn->ysup_lo_base: big_fn->ysup_lo_base - big_fn->yshift;
     fb += max (dy, 0);
     SI ex= big_fn->yx;
     return max (y2 - ex, fb); }
-  SI sup_hi_lim (int l) {
+  SI sup_hi_lim (int l) override {
     SI fb= big_fn->ysup_hi_lim;
     fb += max (dy, 0);
     SI ex= big_fn->yx;

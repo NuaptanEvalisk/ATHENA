@@ -4,6 +4,7 @@
 * COPYRIGHT  : (C) 2026 Nuaptan Felix Evalisk
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Materials/Model/materials_schema.hpp"
 
 #include <QCoreApplication>
@@ -153,8 +154,8 @@ fs::path
 MaterialSchema::bundled_path () {
   if (const char* athena_path= std::getenv ("ATHENA_PATH"))
     if (*athena_path != '\0')
-      return fs::u8path (athena_path) / "misc/materials/zotero-schema.json";
-  fs::path executable= fs::u8path (
+      return athena::filesystem::from_utf8 (athena_path) / "misc/materials/zotero-schema.json";
+  fs::path executable= athena::filesystem::from_utf8 (
     QCoreApplication::applicationDirPath ().toUtf8 ().constData ());
   return executable.parent_path () / "misc/materials/zotero-schema.json";
 }

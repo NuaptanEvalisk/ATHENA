@@ -34,8 +34,8 @@ struct commutative_diagram_box_rep: public composite_box_rep {
     finalize ();
   }
 
-  operator tree () { return "commutative-diagram"; }
-  frame get_frame () { return fr; }
+  operator tree () override { return "commutative-diagram"; }
+  frame get_frame () override { return fr; }
 
   tree message (tree type, SI x, SI y, rectangles& rs) override {
     point p= fr [point (x, y)];
@@ -50,7 +50,7 @@ struct commutative_diagram_box_rep: public composite_box_rep {
     return event;
   }
 
-  void pre_display (renderer& ren) {
+  void pre_display (renderer& ren) override {
     ren->get_clipping (old_clip_x1, old_clip_y1,
                        old_clip_x2, old_clip_y2);
     ren->extra_clipping (x1, y1, x2, y2);
@@ -74,7 +74,7 @@ struct commutative_diagram_box_rep: public composite_box_rep {
     }
   }
 
-  void post_display (renderer& ren) {
+  void post_display (renderer& ren) override {
     ren->set_clipping (old_clip_x1, old_clip_y1,
                        old_clip_x2, old_clip_y2, true);
   }

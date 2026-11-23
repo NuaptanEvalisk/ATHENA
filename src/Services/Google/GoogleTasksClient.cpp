@@ -96,10 +96,10 @@ GoogleTasksClient::listTaskLists (ListsCallback callback) {
 
 void
 GoogleTasksClient::listTaskListsOnQt (ListsResult callback) {
-  authorizedRequest ([=] (const QString& token) {
+  authorizedRequest ([=, this] (const QString& token) {
     QUrl url ("https://tasks.googleapis.com/tasks/v1/users/@me/lists");
     QNetworkReply* reply= networkManager ()->get (jsonRequest (url, token));
-    QObject::connect (reply, &QNetworkReply::finished, reply, [=] () {
+    QObject::connect (reply, &QNetworkReply::finished, reply, [=, this] () {
       QByteArray body= reply->readAll ();
       if (reply->error () != QNetworkReply::NoError) {
         QString error= replyError (reply, body, reply->errorString ());
@@ -151,7 +151,7 @@ GoogleTasksClient::listTasksOnQt (QString taskListId, bool showCompleted,
     callback ({}, "No task list selected.");
     return;
   }
-  authorizedRequest ([=] (const QString& token) {
+  authorizedRequest ([=, this] (const QString& token) {
     QSharedPointer<QVector<GoogleTask>> accumulated (
       new QVector<GoogleTask>);
     listTasksPage (taskListId, showCompleted, QString (), token, accumulated,
@@ -174,7 +174,7 @@ GoogleTasksClient::listTasksPage (
     if (!pageToken.isEmpty ()) query.addQueryItem ("pageToken", pageToken);
     url.setQuery (query);
     QNetworkReply* reply= networkManager ()->get (jsonRequest (url, token));
-    QObject::connect (reply, &QNetworkReply::finished, reply, [=] () {
+    QObject::connect (reply, &QNetworkReply::finished, reply, [=, this] () {
       QByteArray body= reply->readAll ();
       if (reply->error () != QNetworkReply::NoError) {
         QString error= replyError (reply, body, reply->errorString ());
@@ -247,7 +247,7 @@ GoogleTasksClient::insertTaskDetailedOnQt (QString taskListId,
     callback (false, GoogleTask (), "Task list and title are required.");
     return;
   }
-  authorizedRequest ([=] (const QString& token) {
+  authorizedRequest ([=, this] (const QString& token) {
     QUrl url ("https://tasks.googleapis.com/tasks/v1/lists/" +
               QString::fromLatin1 (QUrl::toPercentEncoding (taskListId)) +
               "/tasks");
@@ -255,7 +255,7 @@ GoogleTasksClient::insertTaskDetailedOnQt (QString taskListId,
     payload["title"]= trimmed;
     QNetworkReply* reply= networkManager ()->post (
       jsonRequest (url, token), QJsonDocument (payload).toJson ());
-    QObject::connect (reply, &QNetworkReply::finished, reply, [=] () {
+    QObject::connect (reply, &QNetworkReply::finished, reply, [=, this] () {
       QByteArray body= reply->readAll ();
       bool ok= reply->error () == QNetworkReply::NoError;
       QString error= ok? QString (): replyError (reply, body,
@@ -315,7 +315,7 @@ GoogleTasksClient::setTaskCompletedOnQt (QString taskListId,
     callback (false, "Task list and task are required.");
     return;
   }
-  authorizedRequest ([=] (const QString& token) {
+  authorizedRequest ([=, this] (const QString& token) {
     QUrl url ("https://tasks.googleapis.com/tasks/v1/lists/" +
               QString::fromLatin1 (QUrl::toPercentEncoding (taskListId)) +
               "/tasks/" +
@@ -325,7 +325,7 @@ GoogleTasksClient::setTaskCompletedOnQt (QString taskListId,
     if (!completed) payload["completed"]= QJsonValue ();
     QNetworkReply* reply= networkManager ()->sendCustomRequest (
       jsonRequest (url, token), "PATCH", QJsonDocument (payload).toJson ());
-    QObject::connect (reply, &QNetworkReply::finished, reply, [=] () {
+    QObject::connect (reply, &QNetworkReply::finished, reply, [=, this] () {
       QByteArray body= reply->readAll ();
       bool ok= reply->error () == QNetworkReply::NoError;
       QString error= ok? QString (): replyError (reply, body,

@@ -26,11 +26,11 @@ protected:
   bool searching_forwards= false;
 
 protected:
-  cursor& the_cursor ();
-  cursor& the_ghost_cursor ();
+  cursor& the_cursor () override;
+  cursor& the_ghost_cursor () override;
 
-  bool cursor_is_accessible ();
-  path make_cursor_accessible (path p, bool forwards);
+  bool cursor_is_accessible () override;
+  path make_cursor_accessible (path p, bool forwards) override;
   path make_cursor_accessible (path p, bool forwards, const cursor_navigation&);
   void go_horizontal (bool forwards);
   path tree_path (path sp, SI x, SI y, SI delta, bool source= false) override;
@@ -46,42 +46,42 @@ protected:
 
 public:
   edit_cursor_rep ();
-  ~edit_cursor_rep ();
+  ~edit_cursor_rep () override;
 
   /* visual cursor movement */
-  void go_to (SI x, SI y, bool absolute= true);
-  void go_left_physical ();
-  void go_right_physical ();
-  void go_left ();
-  void go_right ();
-  void go_up ();
-  void go_down ();
-  void go_start_line ();
-  void go_end_line ();
-  void go_page_up ();
-  void go_page_down ();
+  void go_to (SI x, SI y, bool absolute= true) override;
+  void go_left_physical () override;
+  void go_right_physical () override;
+  void go_left () override;
+  void go_right () override;
+  void go_up () override;
+  void go_down () override;
+  void go_start_line () override;
+  void go_end_line () override;
+  void go_page_up () override;
+  void go_page_down () override;
 
   /* logical cursor movement */
   void adjust_cursor ();
-  void go_to_here ();
-  void go_to (path p);
-  void go_to_correct (path p);
-  void go_to_start (path p);
-  void go_to_end (path p);
-  void go_to_border (path p, bool at_start);
-  void go_start ();
-  void go_end ();
-  void go_start_paragraph ();
-  void go_end_paragraph ();
-  void go_start_of (tree_label what);
-  void go_end_of (tree_label what);
-  void go_start_with (string var, string val);
-  void go_end_with (string var, string val);
+  void go_to_here () override;
+  void go_to (path p) override;
+  void go_to_correct (path p) override;
+  void go_to_start (path p) override;
+  void go_to_end (path p) override;
+  void go_to_border (path p, bool at_start) override;
+  void go_start () override;
+  void go_end () override;
+  void go_start_paragraph () override;
+  void go_end_paragraph () override;
+  void go_start_of (tree_label what) override;
+  void go_end_of (tree_label what) override;
+  void go_start_with (string var, string val) override;
+  void go_end_with (string var, string val) override;
 
   /* other cursor routines */
-  path search_label (string s, bool local);
-  void go_to_label (string s);
-  tree get_labels ();
+  path search_label (string s, bool local) override;
+  void go_to_label (string s) override;
+  tree get_labels () override;
 };
 
 #endif // defined EDIT_CURSOR_H

@@ -29,26 +29,26 @@ struct poor_rubber_font_rep: font_rep {
   font   get_font (int nr);
   int    search_font (string s, string& r);
 
-  bool   supports (string c);
-  void   get_extents (string s, metric& ex);
-  void   draw_fixed (renderer ren, string s, SI x, SI y);
-  void   draw_fixed (renderer ren, string s, SI x, SI y, SI xk);
-  font   magnify (double zoomx, double zoomy);
-  glyph  get_glyph (string s);
-  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng);
+  bool   supports (string c) override;
+  void   get_extents (string s, metric& ex) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y, SI xk) override;
+  font   magnify (double zoomx, double zoomy) override;
+  glyph  get_glyph (string s) override;
+  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng) override;
   bool   math_source_base (font& out) const override {
     out= base;
     return true;
   }
-  double get_left_slope  (string s);
-  double get_right_slope (string s);
-  SI     get_left_correction  (string s);
-  SI     get_right_correction (string s);
-  SI     get_lsub_correction  (string s);
-  SI     get_lsup_correction  (string s);
-  SI     get_rsub_correction  (string s);
-  SI     get_rsup_correction  (string s);
-  SI     get_wide_correction  (string s, int mode);
+  double get_left_slope  (string s) override;
+  double get_right_slope (string s) override;
+  SI     get_left_correction  (string s) override;
+  SI     get_right_correction (string s) override;
+  SI     get_lsub_correction  (string s) override;
+  SI     get_lsup_correction  (string s) override;
+  SI     get_rsub_correction  (string s) override;
+  SI     get_rsup_correction  (string s) override;
+  SI     get_wide_correction  (string s, int mode) override;
 };
 
 /******************************************************************************

@@ -243,7 +243,7 @@ struct queued_run {
 };
 
 class shaping_service {
-  std::shared_ptr<cache_pair> mapped;
+  std::atomic<std::shared_ptr<cache_pair>> mapped;
   std::mutex mutex;
   std::condition_variable changed;
   // A single batch contains each complete request at most once. Repeated
@@ -381,7 +381,7 @@ class shaping_service {
       auto root= location ();
       if (root.empty ()) return;
       auto storage= std::make_shared<cache_pair> (root);
-      std::atomic_store_explicit (&mapped, storage, std::memory_order_release);
+      mapped.store (storage, std::memory_order_release);
       for (;;) {
         std::unordered_map<std::string, queued_run> batch;
         {
@@ -428,13 +428,12 @@ public:
     }
     changed.notify_all ();
     if (writer.joinable ()) writer.join ();
-    std::atomic_store_explicit (&mapped, std::shared_ptr<cache_pair> {},
-                                std::memory_order_release);
+    mapped.store ({}, std::memory_order_release);
   }
 
   std::optional<cached_shaping_run> lookup (
       const shaping_cache_key& key, const shaping_options& options) {
-    auto storage= std::atomic_load_explicit (&mapped, std::memory_order_acquire);
+    auto storage= mapped.load (std::memory_order_acquire);
     if (!storage) return {};
     try {
       auto& db= storage->select (key.math);

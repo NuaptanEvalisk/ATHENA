@@ -12,6 +12,7 @@
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -241,7 +242,7 @@ void open_startup_documents () {
     AthenaVaultfileInfo info;
     std::string error;
     if (!athena_vaultfile_read (
-          std::filesystem::u8path (std::string (path.data (), N(path))), info, error)) {
+          athena::filesystem::from_utf8 (std::string (path.data (), N(path))), info, error)) {
       cerr << "ATHENA: could not open Vault: " << error.c_str () << "\n";
       std::exit (1);
     }

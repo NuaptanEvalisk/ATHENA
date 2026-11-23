@@ -1,4 +1,5 @@
 /* Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later. */
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Sync/Hodarium/client_settings.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 #include "Sync/Hodarium/control_http.hpp"
@@ -285,7 +286,7 @@ std::vector<vault_binding> client_settings::vaults (const std::string& group) co
   detail::statement st (db_, "SELECT vault,root,enabled,allow_code_resources FROM vault_bindings WHERE hodarium=? ORDER BY vault");
   st.text (1, group);
   std::vector<vault_binding> result;
-  while (st.row ()) result.push_back ({group, st.bytes (0), std::filesystem::u8path (st.bytes (1)),
+  while (st.row ()) result.push_back ({group, st.bytes (0), athena::filesystem::from_utf8 (st.bytes (1)),
     sqlite3_column_int (st.value, 2) != 0, sqlite3_column_int (st.value, 3) != 0});
   return result;
 }
@@ -301,7 +302,7 @@ void client_settings::bind_vault (const vault_binding& binding) {
   if (!profile || profile->member.empty ()) throw std::invalid_argument ("Vault binding requires an admitted device");
   statement previous (db_, "SELECT root FROM vault_bindings");
   while (previous.row ()) {
-    auto path= std::filesystem::u8path (previous.bytes (0));
+    auto path= athena::filesystem::from_utf8 (previous.bytes (0));
     auto a= root.begin (), b= path.begin ();
     while (a != root.end () && b != path.end () && *a == *b) { ++a; ++b; }
     if (a == root.end () || b == path.end ())

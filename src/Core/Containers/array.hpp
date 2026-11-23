@@ -78,7 +78,7 @@ TMPL int hash (array<T> a);
 #ifdef STRING_H
 // Function parameters participating in template signature resolution are never
 // cast implicitely. 
-inline array<string>& operator << (array<string>& a, char* x) {
+inline array<string>& operator << (array<string>& a, const char* x) {
   return a << string(x); }
 #endif
 

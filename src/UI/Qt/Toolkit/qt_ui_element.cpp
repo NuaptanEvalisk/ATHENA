@@ -104,7 +104,7 @@ class qt_key_command_rep: public command_rep {
 public:
   qt_key_command_rep(string ks_) : ks(ks_) { }
   
-  void apply () {
+  void apply () override {
     if (!N(ks)) {
       std_warning << "qt_key_command_rep::apply(): empty key sequence" << LF;
       return;
@@ -127,7 +127,7 @@ public:
 	}
   }
   
-  tm_ostream& print (tm_ostream& out) { return out << "<command qt_key>"; }
+  tm_ostream& print (tm_ostream& out) override { return out << "<command qt_key>"; }
 };
 
 
@@ -146,9 +146,9 @@ class qt_toggle_command_rep: public command_rep {
   
 public:
   qt_toggle_command_rep(QCheckBox* w, command c) : qwid(w), cmd(c) { }
-  void apply () { if (qwid) cmd (); }
+  void apply () override { if (qwid) cmd (); }
 
-  tm_ostream& print (tm_ostream& out) { return out << "<command qt_toggle>"; }
+  tm_ostream& print (tm_ostream& out) override { return out << "<command qt_toggle>"; }
 };
 
 /*! Ad-hoc command to be used with enum widgets.
@@ -163,12 +163,12 @@ class qt_enum_command_rep: public command_rep {
   
 public:
   qt_enum_command_rep(QComboBox* w, command c) : qwid(w), cmd(c) {}
-  void apply () { 
+  void apply () override {
     if (qwid)
       cmd ();
   }
   
-  tm_ostream& print (tm_ostream& out) { return out << "<command qt_enum>"; }
+  tm_ostream& print (tm_ostream& out) override { return out << "<command qt_enum>"; }
 };
 
 

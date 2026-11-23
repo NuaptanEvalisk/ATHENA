@@ -45,16 +45,16 @@ public:
 		       int begin, int end, bool divide);
   void rebalance ();
 
-  void notify_assign (path p, tree u);
-  void notify_insert (path p, tree u);
-  void notify_remove (path p, int nr);
-  bool notify_macro  (int type, string var, int l, path p, tree u);
-  void notify_change ();
+  void notify_assign (path p, tree u) override;
+  void notify_insert (path p, tree u) override;
+  void notify_remove (path p, int nr) override;
+  bool notify_macro  (int type, string var, int l, path p, tree u) override;
+  void notify_change () override;
   bool refresh_radioactive_children () override;
 
-  void my_exec_until (path p);
-  bool my_typeset_will_be_complete ();
-  void my_typeset (int desired_status);
+  void my_exec_until (path p) override;
+  bool my_typeset_will_be_complete () override;
+  void my_typeset (int desired_status) override;
 };
 
 bridge

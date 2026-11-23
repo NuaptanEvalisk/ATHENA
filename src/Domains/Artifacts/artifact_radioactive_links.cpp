@@ -123,7 +123,7 @@ struct MatchPart {
 struct AsyncMatchCompletion;
 struct AsyncMatchMailbox {
   std::atomic<std::uint64_t> wanted {0};
-  std::shared_ptr<const AsyncMatchCompletion> result;
+  std::atomic<std::shared_ptr<const AsyncMatchCompletion>> result;
 };
 
 struct MatchQuery {
@@ -156,7 +156,7 @@ struct AthenaArtifactRadioactiveDependencies {
 
 namespace {
 
-std::shared_ptr<const RadioactiveIndex> cached_index;
+std::atomic<std::shared_ptr<const RadioactiveIndex>> cached_index;
 std::mutex index_build_mutex;
 std::atomic<std::uint64_t> requested_revision {1};
 std::uint64_t loaded_revision= 0;
@@ -240,7 +240,7 @@ void publish_index () {
          i != layer->nodes[0].children.constEnd (); ++i)
       next->overlay_heads[i.key ()].push_back (layer.get ());
   }
-  std::atomic_store_explicit (&cached_index,
+  cached_index.store (
     std::shared_ptr<const RadioactiveIndex> (std::move (next)), std::memory_order_release);
 }
 
@@ -850,8 +850,7 @@ class async_match_workers {
       auto output= std::make_shared<const AsyncMatchCompletion> (
         AsyncMatchCompletion {task.serial, task.index->matching_revision,
                               std::move (selected)});
-      std::atomic_store_explicit (&task.mailbox->result, std::move (output),
-                                  std::memory_order_release);
+      task.mailbox->result.store (std::move (output), std::memory_order_release);
       async_completion_epoch.fetch_add (1, std::memory_order_release);
     }
   }
@@ -1219,9 +1218,7 @@ void publish_live_matches (MatchQuery& query) {
 
 bool apply_async_completion (MatchQuery& query, const RadioactiveIndex& index) {
   if (!query.mailbox) return false;
-  auto completion= std::atomic_exchange_explicit (
-    &query.mailbox->result, std::shared_ptr<const AsyncMatchCompletion> {},
-    std::memory_order_acq_rel);
+  auto completion= query.mailbox->result.exchange ({}, std::memory_order_acq_rel);
   if (!completion || completion->serial != query.serial ||
       completion->revision != index.matching_revision) return false;
   query.pending= false;
@@ -1295,7 +1292,7 @@ std::vector<AthenaArtifactRadioactiveTreeMatch> cached_tree_matches (
 }
 
 std::shared_ptr<const RadioactiveIndex> active_index () {
-  return std::atomic_load_explicit (&cached_index, std::memory_order_acquire);
+  return cached_index.load (std::memory_order_acquire);
 }
 
 } // namespace
@@ -1470,8 +1467,7 @@ athena_artifact_radioactive_matches_for_records (
 bool
 athena_artifact_radioactive_record (
   const std::string& uuid, AthenaArtifactRecord& record) {
-  auto index= std::atomic_load_explicit (&cached_index,
-                                         std::memory_order_acquire);
+  auto index= cached_index.load (std::memory_order_acquire);
   if (!index) return false;
   const auto* found= lookup (*index, uuid);
   if (!found) return false;
@@ -1738,7 +1734,7 @@ void athena_artifact_radioactive_merge (
 bool athena_artifact_radioactive_baseline (
   const std::string& incarnation, const std::string& relative_path,
   std::vector<AthenaArtifactRecord>& records) {
-  const auto index= std::atomic_load_explicit (&cached_index, std::memory_order_acquire);
+  const auto index= cached_index.load (std::memory_order_acquire);
   if (!index || index->incarnation != incarnation || !index->base) return false;
   auto updated= index->saved.find (relative_path);
   const auto baseline= updated == index->saved.end () ? index->base : updated->second;

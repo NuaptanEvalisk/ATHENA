@@ -8,6 +8,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Materials/Model/materials.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 #include "Sync/State/hodarium_materials_database.hpp"
@@ -226,7 +227,7 @@ has_path_prefix (const fs::path& path, const fs::path& prefix) {
 bool
 safe_vault_path (const fs::path& root, const std::string& configured,
                  fs::path& result, std::string& error) {
-  fs::path relative= fs::u8path (configured);
+  fs::path relative= athena::filesystem::from_utf8 (configured);
   if (configured.empty () || relative.is_absolute ()) {
     error= "Materials paths in Vaultfile.json must be non-empty and "
            "relative to the vault";
@@ -661,22 +662,22 @@ fts_query (const std::string& query) {
 fs::path
 unique_destination (const fs::path& directory, const std::string& filename,
                     const std::string& material_uuid) {
-  fs::path requested= directory / fs::u8path (filename);
+  fs::path requested= directory / athena::filesystem::from_utf8 (filename);
   if (!fs::exists (requested)) return requested;
   fs::path stem= requested.stem ();
   fs::path extension= requested.extension ();
   std::string suffix= material_uuid.substr (0, std::min<size_t> (8,
                                       material_uuid.size ()));
   fs::path candidate= directory /
-    fs::u8path (athena::text::utf8_bytes (stem.u8string ()) + " [" + suffix + "]" + athena::text::utf8_bytes (extension.u8string ()));
+    athena::filesystem::from_utf8 (athena::text::utf8_bytes (stem.u8string ()) + " [" + suffix + "]" + athena::text::utf8_bytes (extension.u8string ()));
   if (!fs::exists (candidate)) return candidate;
   for (int index= 2; index<10000; ++index) {
-    candidate= directory / fs::u8path (
+    candidate= directory / athena::filesystem::from_utf8 (
       athena::text::utf8_bytes (stem.u8string ()) + " [" + suffix + "-" + std::to_string (index) + "]" +
       athena::text::utf8_bytes (extension.u8string ()));
     if (!fs::exists (candidate)) return candidate;
   }
-  return directory / fs::u8path (uuid_v4 () + athena::text::utf8_bytes (extension.u8string ()));
+  return directory / athena::filesystem::from_utf8 (uuid_v4 () + athena::text::utf8_bytes (extension.u8string ()));
 }
 
 } // namespace
@@ -836,7 +837,7 @@ MaterialsStore::apply_logical_change (
                             {a.material_uuid,a.uuid})) return logical_apply_result::dependency_missing;
       athena::filesystem::confined_root root (impl->root);
       try {
-        auto file= root.open (fs::u8path (a.stored_path));
+        auto file= root.open (athena::filesystem::from_utf8 (a.stored_path));
         const auto before= file.stat ();
         if (before.directory || before.size!=std::uint64_t(a.byte_size)) return logical_apply_result::dependency_missing;
         // Hash the pinned object, never reopen an attacker-replaceable path.
@@ -859,7 +860,7 @@ MaterialsStore::apply_logical_change (
         if (!opened || !digest.addData (&input)) throw std::runtime_error ("Could not hash Material attachment");
         const auto hash= digest.result ().toHex ().toStdString ();
         if (hash!=a.sha256 || !athena::filesystem::same_revision (before,file.stat ()) ||
-            !file.same_object (root.open (fs::u8path (a.stored_path))))
+            !file.same_object (root.open (athena::filesystem::from_utf8 (a.stored_path))))
           return logical_apply_result::dependency_missing;
       }
       catch (const std::system_error& e) {
@@ -1566,10 +1567,10 @@ MaterialsStore::remove (const std::string& uuid, bool remove_managed_files,
   std::vector<StagedFile> staged;
   if (remove_managed_files) {
     for (const MaterialAttachment& attachment: files) {
-      fs::path original= impl->root / fs::u8path (attachment.stored_path);
+      fs::path original= impl->root / athena::filesystem::from_utf8 (attachment.stored_path);
       if (!fs::exists (original)) continue;
       fs::path temporary= impl->files_path /
-        fs::u8path (".athena-material-delete-" + uuid_v4 () + ".part");
+        athena::filesystem::from_utf8 (".athena-material-delete-" + uuid_v4 () + ".part");
       std::error_code ec;
       fs::rename (original, temporary, ec);
       if (ec) {
@@ -1950,7 +1951,7 @@ MaterialsStore::import_file_with_sha256 (
   fs::path destination= unique_destination (impl->files_path, filename,
                                             canonical);
   fs::path temporary= impl->files_path /
-    fs::u8path (".athena-material-import-" + uuid_v4 () + ".part");
+    athena::filesystem::from_utf8 (".athena-material-import-" + uuid_v4 () + ".part");
   std::error_code ec;
   fs::copy_file (source, temporary, fs::copy_options::none, ec);
   if (ec) {
@@ -2099,7 +2100,7 @@ MaterialsStore::unreferenced_material_files (std::string& error) const {
   }
   int status;
   while ((status= sqlite3_step (query.get ())) == SQLITE_ROW)
-    referenced.insert ((impl->root / fs::u8path (
+    referenced.insert ((impl->root / athena::filesystem::from_utf8 (
       text_column (query.get (), 0))).lexically_normal ());
   if (status != SQLITE_DONE) {
     error= sqlite3_errmsg (impl->db);
@@ -2171,7 +2172,7 @@ MaterialsStore::canonicalize_filenames (
     file.material_uuid= text_column (query.get (), 1);
     file.stored_path= text_column (query.get (), 2);
     file.original=
-      (impl->root / fs::u8path (file.stored_path)).lexically_normal ();
+      (impl->root / athena::filesystem::from_utf8 (file.stored_path)).lexically_normal ();
     files.push_back (std::move (file));
   }
   if (status != SQLITE_DONE) {
@@ -2216,7 +2217,7 @@ MaterialsStore::canonicalize_filenames (
 
   auto reserve_target= [&] (const std::string& filename,
                             const std::string& uuid) {
-    fs::path requested= (impl->files_path / fs::u8path (filename))
+    fs::path requested= (impl->files_path / athena::filesystem::from_utf8 (filename))
                           .lexically_normal ();
     if (occupied.insert (requested).second) return requested;
     fs::path stem= requested.stem ();
@@ -2226,13 +2227,13 @@ MaterialsStore::canonicalize_filenames (
       std::string discriminator= " [" + suffix;
       if (index > 1) discriminator += "-" + std::to_string (index);
       discriminator += "]";
-      fs::path candidate= (impl->files_path / fs::u8path (
+      fs::path candidate= (impl->files_path / athena::filesystem::from_utf8 (
         athena::text::utf8_bytes (stem.u8string ()) + discriminator + athena::text::utf8_bytes (extension.u8string ())))
                              .lexically_normal ();
       if (occupied.insert (candidate).second) return candidate;
     }
     fs::path candidate= (impl->files_path /
-      fs::u8path (uuid_v4 () + athena::text::utf8_bytes (extension.u8string ()))).lexically_normal ();
+      athena::filesystem::from_utf8 (uuid_v4 () + athena::text::utf8_bytes (extension.u8string ()))).lexically_normal ();
     occupied.insert (candidate);
     return candidate;
   };
@@ -2267,7 +2268,7 @@ MaterialsStore::canonicalize_filenames (
   for (Rename& file: files) {
     if (!file.changed) continue;
     file.staged= impl->files_path /
-      fs::u8path (".athena-material-rename-" + uuid_v4 () + ".part");
+      athena::filesystem::from_utf8 (".athena-material-rename-" + uuid_v4 () + ".part");
     fs::rename (file.original, file.staged, ec);
     if (ec) {
       error= "Could not stage Material attachment for renaming: " +

@@ -41,53 +41,53 @@ class edit_dynamic_rep: virtual public editor_rep {
   void activate_hybrid (bool with_args_hint, const std::optional<command>& resolved);
 public:
   edit_dynamic_rep ();
-  ~edit_dynamic_rep ();
+  ~edit_dynamic_rep () override;
 
-  bool in_source ();
-  path find_dynamic (path p);
+  bool in_source () override;
+  path find_dynamic (path p) override;
 
-  void make_compound (tree_label l, int n);
+  void make_compound (tree_label l, int n) override;
   bool make_compound (tree_label l, int n,
-    const std::shared_ptr<const evaluation_environment_checkpoint>& context);
-  void activate ();
+    const std::shared_ptr<const evaluation_environment_checkpoint>& context) override;
+  void activate () override;
 
-  void go_to_argument (path p, bool start_flag);
-  void insert_argument (path p, bool forward);
-  void insert_argument (bool forward);
-  void remove_empty_argument (path p, bool forward);
-  void remove_argument (path p, bool forward);
-  void remove_argument (bool forward);
+  void go_to_argument (path p, bool start_flag) override;
+  void insert_argument (path p, bool forward) override;
+  void insert_argument (bool forward) override;
+  void remove_empty_argument (path p, bool forward) override;
+  void remove_argument (path p, bool forward) override;
+  void remove_argument (bool forward) override;
 
-  void back_monolithic (path p);
-  void back_general (path p, bool forward);
-  void back_in_general (tree t, path p, bool forward);
+  void back_monolithic (path p) override;
+  void back_general (path p, bool forward) override;
+  void back_in_general (tree t, path p, bool forward) override;
 
-  void make_with (string var, string val);
-  void insert_with (path p, string var, tree val);
-  void remove_with (path p, string var);
-  void back_in_with (tree t, path p, bool forward);
+  void make_with (string var, string val) override;
+  void insert_with (path p, string var, tree val) override;
+  void remove_with (path p, string var) override;
+  void back_in_with (tree t, path p, bool forward) override;
 
-  void make_mod_active (tree_label l);
+  void make_mod_active (tree_label l) override;
   void insert_style_with (path p, string var, string val);
-  void make_style_with (string var, string val);
+  void make_style_with (string var, string val) override;
 
-  void make_hybrid ();
-  void make_native_math_block (bool grid);
+  void make_hybrid () override;
+  void make_native_math_block (bool grid) override;
   bool convert_native_math_block_to_grid () override;
-  bool hybrid_name_context ();
-  bool hybrid_keypress (string key);
-  bool prepare_hybrid ();
-  void choose_hybrid (string name, bool activate);
-  bool activate_latex ();
+  bool hybrid_name_context () override;
+  bool hybrid_keypress (string key) override;
+  bool prepare_hybrid () override;
+  void choose_hybrid (string name, bool activate) override;
+  bool activate_latex () override;
   bool activate_latex (bool report_error);
-  void activate_hybrid (bool with_args_hint);
-  void prepare_pending_hybrid_activation ();
-  void resume_pending_hybrid_activation (std::uint64_t token);
-  void activate_symbol ();
+  void activate_hybrid (bool with_args_hint) override;
+  void prepare_pending_hybrid_activation () override;
+  void resume_pending_hybrid_activation (std::uint64_t token) override;
+  void activate_symbol () override;
 
-  bool make_return_before ();
-  bool make_return_after ();
-  void ensure_trailing_proof_paragraph ();
+  bool make_return_before () override;
+  bool make_return_after () override;
+  void ensure_trailing_proof_paragraph () override;
 };
 
 #endif // defined EDIT_DYNAMIC_H

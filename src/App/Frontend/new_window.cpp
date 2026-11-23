@@ -22,6 +22,7 @@
 #include "Editor/editor.hpp"
 #include "App/Runtime/execution_context.hpp"
 #include "Document/Persistence/document_persistence.hpp"
+#include <atomic>
 #include <memory>
 #include <vector>
 #include <string>
@@ -40,8 +41,8 @@ struct window_catalog_entry {
   std::string window, view, buffer;
 };
 using window_catalog= std::vector<window_catalog_entry>;
-std::shared_ptr<const window_catalog> published_windows=
-  std::make_shared<const window_catalog> ();
+std::atomic<std::shared_ptr<const window_catalog>> published_windows {
+  std::make_shared<const window_catalog> ()};
 
 std::string window_catalog_key (url value) {
   string text= as_string (value);
@@ -67,8 +68,7 @@ publish_window_catalog () {
   }
   std::shared_ptr<const window_catalog> next=
     std::make_shared<const window_catalog> (std::move (entries));
-  std::atomic_store_explicit (&published_windows, std::move (next),
-                              std::memory_order_release);
+  published_windows.store (std::move (next), std::memory_order_release);
 }
 
 /*
@@ -186,8 +186,7 @@ array<url>
 windows_list () {
   if (current_execution_context () != nullptr) {
     array<url> result;
-    auto catalog= std::atomic_load_explicit (&published_windows,
-                                            std::memory_order_acquire);
+    auto catalog= published_windows.load (std::memory_order_acquire);
     for (const auto& entry: *catalog)
       result << window_catalog_url (entry.window);
     return result;
@@ -235,8 +234,7 @@ array<url>
 buffer_to_windows (url name) {
   if (current_execution_context () != nullptr) {
     array<url> result;
-    auto catalog= std::atomic_load_explicit (&published_windows,
-                                            std::memory_order_acquire);
+    auto catalog= published_windows.load (std::memory_order_acquire);
     auto key= window_catalog_key (name);
     for (const auto& entry: *catalog)
       if (entry.buffer == key) result << window_catalog_url (entry.window);
@@ -253,8 +251,7 @@ buffer_to_windows (url name) {
 url
 window_to_buffer (url win) {
   if (current_execution_context () != nullptr) {
-    auto catalog= std::atomic_load_explicit (&published_windows,
-                                            std::memory_order_acquire);
+    auto catalog= published_windows.load (std::memory_order_acquire);
     auto key= window_catalog_key (win);
     for (const auto& entry: *catalog)
       if (entry.window == key) return window_catalog_url (entry.buffer);
@@ -266,8 +263,7 @@ window_to_buffer (url win) {
 url
 window_to_view (url win) {
   if (current_execution_context () != nullptr) {
-    auto catalog= std::atomic_load_explicit (&published_windows,
-                                            std::memory_order_acquire);
+    auto catalog= published_windows.load (std::memory_order_acquire);
     auto key= window_catalog_key (win);
     for (const auto& entry: *catalog)
       if (entry.window == key) return window_catalog_url (entry.view);

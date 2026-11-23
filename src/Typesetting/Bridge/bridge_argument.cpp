@@ -23,15 +23,15 @@ public:
   void initialize ();
   void initialize (string name, path head, tree body_t, path body_ip);
 
-  void notify_assign (path p, tree u);
-  bool notify_macro  (int type, string var, int level, path p, tree u);
-  void notify_change ();
+  void notify_assign (path p, tree u) override;
+  bool notify_macro  (int type, string var, int level, path p, tree u) override;
+  void notify_change () override;
   bool refresh_radioactive_children () override {
     return !is_nil (body) && body->refresh_radioactive_links ();
   }
 
-  bool my_typeset_will_be_complete ();
-  void my_typeset (int desired_status);
+  bool my_typeset_will_be_complete () override;
+  void my_typeset (int desired_status) override;
 };
 
 bridge_argument_rep::bridge_argument_rep (typesetter ttt, tree st, path ip):

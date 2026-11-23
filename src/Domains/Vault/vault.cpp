@@ -59,11 +59,11 @@ struct vault_public_snapshot {
   vault_context_handle context;
 };
 
-std::shared_ptr<const vault_public_snapshot> published_vault_snapshot=
+std::atomic<std::shared_ptr<const vault_public_snapshot>> published_vault_snapshot {
   std::make_shared<const vault_public_snapshot> (
-    vault_public_snapshot {false, "", "", "", "", 0, {}});
+    vault_public_snapshot {false, "", "", "", "", 0, {}})};
 std::atomic<const vault_public_snapshot*> published_vault_identity {
-  published_vault_snapshot.get ()};
+  published_vault_snapshot.load ().get ()};
 
 static string
 fresh_tm_string (const std::string& value) {
@@ -82,8 +82,7 @@ vault_snapshot () {
   // prevents address reuse; shared ownership is acquired only on a change.
   if (local.source.get () !=
       published_vault_identity.load (std::memory_order_acquire)) {
-    auto source= std::atomic_load_explicit (
-      &published_vault_snapshot, std::memory_order_acquire);
+    auto source= published_vault_snapshot.load (std::memory_order_acquire);
     local.info.name= fresh_tm_string (source->name);
     local.info.root= source->active ?
       url_system (fresh_tm_string (source->root)) : url_none ();
@@ -114,8 +113,7 @@ publish_vault_snapshot (bool active, const std::filesystem::path& root,
     vault_public_snapshot {
       active, root.string (), name, map_db.string (), namespace_db.string (),
       node_model_version, std::move (context)});
-  std::atomic_store_explicit (
-    &published_vault_snapshot, next, std::memory_order_release);
+  published_vault_snapshot.store (next, std::memory_order_release);
   published_vault_identity.store (next.get (), std::memory_order_release);
 }
 
@@ -123,8 +121,7 @@ publish_vault_snapshot (bool active, const std::filesystem::path& root,
 
 vault_context_handle
 vault_capture_context () {
-  return std::atomic_load_explicit (
-    &published_vault_snapshot, std::memory_order_acquire)->context;
+  return published_vault_snapshot.load (std::memory_order_acquire)->context;
 }
 
 bool

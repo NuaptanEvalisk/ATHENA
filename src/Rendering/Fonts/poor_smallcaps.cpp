@@ -25,25 +25,25 @@ struct poor_smallcaps_font_rep: font_rep {
 
   poor_smallcaps_font_rep (string name, font base);
   bool   native_text_source (athena::text::native_text_source& out) const override;
-  bool   supports (string c);
+  bool   supports (string c) override;
   void   advance (string s, int& pos, string& r, int& ch);
-  void   get_extents (string s, metric& ex);
-  void   get_xpositions (string s, SI* xpos);
-  void   get_xpositions (string s, SI* xpos, SI xk);
-  void   draw_fixed (renderer ren, string s, SI x, SI y);
-  void   draw_fixed (renderer ren, string s, SI x, SI y, SI xk);
-  font   magnify (double zoomx, double zoomy);
-  glyph  get_glyph (string s);
-  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng);
-  double get_left_slope  (string s);
-  double get_right_slope (string s);
-  SI     get_left_correction  (string s);
-  SI     get_right_correction (string s);
-  SI     get_lsub_correction  (string s);
-  SI     get_lsup_correction  (string s);
-  SI     get_rsub_correction  (string s);
-  SI     get_rsup_correction  (string s);
-  SI     get_wide_correction  (string s, int mode);
+  void   get_extents (string s, metric& ex) override;
+  void   get_xpositions (string s, SI* xpos) override;
+  void   get_xpositions (string s, SI* xpos, SI xk) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y) override;
+  void   draw_fixed (renderer ren, string s, SI x, SI y, SI xk) override;
+  font   magnify (double zoomx, double zoomy) override;
+  glyph  get_glyph (string s) override;
+  int    index_glyph (string s, font_metric& fnm, font_glyphs& fng) override;
+  double get_left_slope  (string s) override;
+  double get_right_slope (string s) override;
+  SI     get_left_correction  (string s) override;
+  SI     get_right_correction (string s) override;
+  SI     get_lsub_correction  (string s) override;
+  SI     get_lsup_correction  (string s) override;
+  SI     get_rsub_correction  (string s) override;
+  SI     get_rsup_correction  (string s) override;
+  SI     get_wide_correction  (string s, int mode) override;
 };
 
 bool

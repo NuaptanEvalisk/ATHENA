@@ -55,9 +55,9 @@ class printer_rep: public renderer_rep {
 public:
   printer_rep (url ps_file_name, int dpi, int nr_pages,
 	       string ptype, bool landsc, double paper_w, double paper_h);
-  ~printer_rep ();
-  bool is_printer ();
-  void next_page ();
+  ~printer_rep () override;
+  bool is_printer () override;
+  void next_page () override;
 
   /*********************** subroutines for printing **************************/
 
@@ -79,46 +79,46 @@ public:
 
   /************************ subroutines hyperlinks ***************************/
 
-  void anchor (string label, SI x1, SI y1, SI x2, SI y2);
-  void href (string label, SI x1, SI y1, SI x2, SI y2);
-  void toc_entry (string kind, string title, SI x, SI y);
+  void anchor (string label, SI x1, SI y1, SI x2, SI y2) override;
+  void href (string label, SI x1, SI y1, SI x2, SI y2) override;
+  void toc_entry (string kind, string title, SI x, SI y) override;
   void generate_toc_item (tree t);
   void generate_toc ();
-  void set_metadata (string kind, string val);
+  void set_metadata (string kind, string val) override;
   void generate_metadata ();
 
   /********************** routines from renderer.hpp *************************/
 
-  void set_transformation (frame fr);
-  void reset_transformation ();
+  void set_transformation (frame fr) override;
+  void reset_transformation () override;
 
-  void   set_clipping (SI x1, SI y1, SI x2, SI y2, bool restore= false);
-  pencil get_pencil ();
-  brush  get_background ();
-  void   set_pencil (pencil p);
-  void   set_background (brush b);
-  void   clear_device (SI, SI, SI, SI) {}
-  void   draw (int char_code, font_glyphs fn, SI x, SI y);
+  void   set_clipping (SI x1, SI y1, SI x2, SI y2, bool restore= false) override;
+  pencil get_pencil () override;
+  brush  get_background () override;
+  void   set_pencil (pencil p) override;
+  void   set_background (brush b) override;
+  void   clear_device (SI, SI, SI, SI) override {}
+  void   draw (int char_code, font_glyphs fn, SI x, SI y) override;
   void   draw_utf8 (const athena::text::shaped_text& run,
                    std::string_view source, SI x, SI y) override;
-  void   line (SI x1, SI y1, SI x2, SI y2);
-  void   lines (array<SI> x, array<SI> y);
-  void   clear (SI x1, SI y1, SI x2, SI y2);
-  void   fill (SI x1, SI y1, SI x2, SI y2);
-  void   arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta);
-  void   fill_arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta);
-  void   polygon (array<SI> x, array<SI> y, bool convex=true);
+  void   line (SI x1, SI y1, SI x2, SI y2) override;
+  void   lines (array<SI> x, array<SI> y) override;
+  void   clear (SI x1, SI y1, SI x2, SI y2) override;
+  void   fill (SI x1, SI y1, SI x2, SI y2) override;
+  void   arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta) override;
+  void   fill_arc (SI x1, SI y1, SI x2, SI y2, int alpha, int delta) override;
+  void   polygon (array<SI> x, array<SI> y, bool convex=true) override;
 
-  void fetch (SI x1, SI y1, SI x2, SI y2, renderer ren, SI x, SI y);
-  void new_shadow (renderer& ren);
-  void delete_shadow (renderer& ren);
-  void get_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2);
-  void put_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2);
-  void apply_shadow (SI x1, SI y1, SI x2, SI y2);
+  void fetch (SI x1, SI y1, SI x2, SI y2, renderer ren, SI x, SI y) override;
+  void new_shadow (renderer& ren) override;
+  void delete_shadow (renderer& ren) override;
+  void get_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2) override;
+  void put_shadow (renderer ren, SI x1, SI y1, SI x2, SI y2) override;
+  void apply_shadow (SI x1, SI y1, SI x2, SI y2) override;
 
-  renderer shadow (picture& pic, SI x1, SI y1, SI x2, SI y2);
-  void draw_picture (picture p, SI x, SI y, int alpha);
-  void draw_scalable (scalable im, SI x, SI y, int alpha);
+  renderer shadow (picture& pic, SI x1, SI y1, SI x2, SI y2) override;
+  void draw_picture (picture p, SI x, SI y, int alpha) override;
+  void draw_scalable (scalable im, SI x, SI y, int alpha) override;
   void image (string name, string eps, SI x1, SI y1, SI x2, SI y2,
               SI w, SI h, SI x, SI y, int alpha);
 };

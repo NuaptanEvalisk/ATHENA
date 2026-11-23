@@ -209,7 +209,7 @@ render_surface_png (const SurfaceRenderRequest& request,
   vtkNew<vtkDoubleArray> scalars;
   scalars->SetName ("surface-scalar");
   scalars->SetNumberOfComponents (1);
-  scalars->Allocate ((vtkIdType) request.cell_scalars.size ());
+  scalars->SetNumberOfTuples ((vtkIdType) request.cell_scalars.size ());
   for (std::size_t row=0; row+1<request.rows; ++row) {
     for (std::size_t column=0; column+1<request.columns; ++column) {
       vtkIdType ids[4] {
@@ -220,7 +220,7 @@ render_surface_png (const SurfaceRenderRequest& request,
       };
       cells->InsertNextCell (4, ids);
       const std::size_t scalar_index= row * (request.columns - 1) + column;
-      scalars->InsertNextValue (request.cell_scalars[scalar_index]);
+      scalars->SetValue ((vtkIdType) scalar_index, request.cell_scalars[scalar_index]);
     }
   }
 

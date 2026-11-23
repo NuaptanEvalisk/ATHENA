@@ -23,6 +23,7 @@
 
 #include <QApplication>
 #include <QByteArray>
+#include <QByteArrayView>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -444,7 +445,7 @@ QTMIconManager::buildBundledMathIcons (const QString& folder) {
   QCryptographicHash listHash (QCryptographicHash::Sha256);
   for (const QString& symbol: ordered) {
     listHash.addData (symbol.toUtf8 ());
-    listHash.addData ("\0", 1);
+    listHash.addData (QByteArrayView ("\0", 1));
   }
   details.insert ("symbols", QString::fromLatin1 (listHash.result ().toHex ()));
   QSaveFile manifest (folder + QStringLiteral ("/manifest.json"));

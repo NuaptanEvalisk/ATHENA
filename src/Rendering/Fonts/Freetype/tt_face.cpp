@@ -9,6 +9,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "font.hpp"
 #include "Rendering/Fonts/Freetype/tt_face.hpp"
 #include "Rendering/Fonts/Freetype/tt_file.hpp"
@@ -138,7 +139,7 @@ tt_face load_tt_face (const athena::text::font_file_source& source) {
   athena::text::require_utf8 (source.file_utf8);
   if (source.file_utf8.empty () || source.file_utf8.find ('\0') != std::string::npos ||
       source.file_utf8.size () > static_cast<std::size_t> (MAX_INT - 64) ||
-      !std::filesystem::u8path (source.file_utf8).is_absolute () ||
+      !athena::filesystem::from_utf8 (source.file_utf8).is_absolute () ||
       source.face_index < 0 || source.face_index > 0x7fffffffL ||
       source.design_coords.size () > 0xffff)
     throw std::invalid_argument ("Invalid physical font source");

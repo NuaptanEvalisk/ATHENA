@@ -41,12 +41,11 @@ public:
 
   void publish (names value) {
     snapshot next= std::make_shared<const names> (std::move (value));
-    std::atomic_store_explicit (&names_, std::move (next),
-                                std::memory_order_release);
+    names_.store (std::move (next), std::memory_order_release);
   }
 
   snapshot read () const {
-    return std::atomic_load_explicit (&names_, std::memory_order_acquire);
+    return names_.load (std::memory_order_acquire);
   }
 
   // GUI-owned metadata is copied only on membership/title changes. Visits
@@ -94,7 +93,7 @@ public:
   }
 
 private:
-  snapshot names_;
+  std::atomic<snapshot> names_;
   mutable std::mutex metadata_lock_;
   records metadata_;
 };

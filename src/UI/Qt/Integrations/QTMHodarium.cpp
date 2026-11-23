@@ -1,4 +1,5 @@
 /* Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later. */
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "UI/Qt/Integrations/QTMHodarium.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 #include "boot.hpp"
@@ -696,7 +697,7 @@ class conflicts_pane: public QWidget {
           };
           auto left= decode (revisions.at (0)), right= decode (revisions.at (1));
           auto source_url= [&] (const revision& value) {
-            auto path= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (value.relative_path)).u8string ());
+            auto path= athena::text::utf8_bytes ((binding_.root / athena::filesystem::from_utf8 (value.relative_path)).u8string ());
             return url_system (string (path.data (), path.size ()));
           };
           auto title= [&] (const revision& value) {
@@ -765,7 +766,7 @@ class conflicts_pane: public QWidget {
           auto filename= QFileDialog::getSaveFileName (owner, tr ("Export resource revision"),
             QString::fromStdString (std::filesystem::path (result.relative_path).filename ().string ()));
           if (filename.isEmpty ()) return;
-          auto destination= std::filesystem::weakly_canonical (std::filesystem::u8path (filename.toUtf8 ().toStdString ()));
+          auto destination= std::filesystem::weakly_canonical (athena::filesystem::from_utf8 (filename.toUtf8 ().toStdString ()));
           auto relative= destination.lexically_relative (binding_.root);
           if (!relative.empty () && !relative.is_absolute () && *relative.begin () != "..")
             throw std::runtime_error ("Export conflict inspection copies outside the bound Vault");
@@ -805,7 +806,7 @@ class conflicts_pane: public QWidget {
             auto document= athena::document_node::duplicate_source_nodes (source (result));
             auto name= url_scratch ("hodarium_copy_", ".ath");
             set_buffer_tree (name, document);
-            auto master= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (result.relative_path)).u8string ());
+            auto master= athena::text::utf8_bytes ((binding_.root / athena::filesystem::from_utf8 (result.relative_path)).u8string ());
             set_master_buffer (name, url_system (string (master.data (), master.size ())));
             new_buffer_in_new_window (name, document);
             status_->setText (tr ("Opened a separate copy with new identities. Save it under a new path; the original conflict remains."));
@@ -833,7 +834,7 @@ class conflicts_pane: public QWidget {
             if (draft_ && QMessageBox::question (this, tr ("Merge draft"), tr ("Start another merge draft? The previous editor buffer will remain open.")) != QMessageBox::Yes) return;
             draft_buffer_= url_scratch ("hodarium_merge_", ".ath");
             set_buffer_tree (draft_buffer_, document);
-            auto master= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (result.relative_path)).u8string ());
+            auto master= athena::text::utf8_bytes ((binding_.root / athena::filesystem::from_utf8 (result.relative_path)).u8string ());
             set_master_buffer (draft_buffer_, url_system (string (master.data (), master.size ())));
             new_buffer_in_new_window (draft_buffer_, document);
             set_title_buffer (draft_buffer_, from_qstring (tr ("Hodarium merge: %1").arg (QString::fromStdString (result.relative_path))));
@@ -917,7 +918,7 @@ class conflicts_pane: public QWidget {
               auto document= athena::document_node::duplicate_source_nodes (source (result));
               auto name= url_scratch ("hodarium_draft_", ".ath");
               set_buffer_tree (name, document);
-              auto master= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (result.relative_path)).u8string ());
+              auto master= athena::text::utf8_bytes ((binding_.root / athena::filesystem::from_utf8 (result.relative_path)).u8string ());
               set_master_buffer (name, url_system (string (master.data (), master.size ())));
               new_buffer_in_new_window (name, document); dialog.accept ();
             }
@@ -1117,7 +1118,7 @@ class manager: public QWidget {
       const auto path= directory->text ().trimmed ();
       auto id= mode->currentIndex () == 0 ? QUuid (identity->text ().trimmed ()) : QUuid::createUuid ();
       if (path.isEmpty () || id.isNull ()) { error->setText (tr ("Choose a local Vault and provide its shared UUID, or select Share a new Vault.")); return; }
-      vault_binding binding{group, id.toString (QUuid::WithoutBraces).toStdString (), std::filesystem::u8path (path.toStdString ()), true};
+      vault_binding binding{group, id.toString (QUuid::WithoutBraces).toStdString (), athena::filesystem::from_utf8 (path.toStdString ()), true};
       buttons->button (QDialogButtonBox::Ok)->setEnabled (false);
       service_->perform (&dialog, [binding] (worker& w) {
         AthenaVaultfileInfo info; std::string error;

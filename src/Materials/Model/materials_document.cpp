@@ -4,6 +4,7 @@
 * COPYRIGHT  : (C) 2026 Nuaptan Felix Evalisk
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Materials/Model/materials_document.hpp"
 #include "boot.hpp"
 
@@ -330,7 +331,7 @@ athena_material_info_page (const std::string& name) {
       body << compound ("subsection*", tree ("Attachments"));
       for (const MaterialAttachment& attachment: attachments) {
         std::string target= (store->vault_root () /
-                             std::filesystem::u8path (attachment.stored_path)).string ();
+                             athena::filesystem::from_utf8 (attachment.stored_path)).string ();
         body << compound (
           "paragraph*",
           compound ("hlink", text (attachment.canonical_name),

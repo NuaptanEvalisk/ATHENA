@@ -234,11 +234,11 @@ GoogleOAuth::authorizeTasks (QWidget*, BoolCallback callback) {
 
   bool* completed= new bool (false);
   QObject::connect (server, &QTcpServer::newConnection, server,
-                    [=] () mutable {
+                    [=, this] () mutable {
     QTcpSocket* socket= server->nextPendingConnection ();
     if (socket == nullptr) return;
     QObject::connect (socket, &QTcpSocket::readyRead, socket,
-                      [=] () mutable {
+                      [=, this] () mutable {
       if (*completed) return;
       QByteArray request= socket->readAll ();
       QList<QByteArray> lines= request.split ('\n');
@@ -307,7 +307,7 @@ GoogleOAuth::exchangeCode (const QString& code, const QString& verifier,
   q.addQueryItem ("grant_type", "authorization_code");
 
   QNetworkReply* reply= networkManager ()->post (request, form_body (q));
-  QObject::connect (reply, &QNetworkReply::finished, reply, [=] () {
+  QObject::connect (reply, &QNetworkReply::finished, reply, [=, this] () {
     QByteArray body= reply->readAll ();
     QJsonDocument doc= QJsonDocument::fromJson (body);
     QJsonObject root= doc.object ();
@@ -385,7 +385,7 @@ GoogleOAuth::refreshToken (TokenInfo token, TokenResult callback) {
   q.addQueryItem ("grant_type", "refresh_token");
 
   QNetworkReply* reply= networkManager ()->post (request, form_body (q));
-  QObject::connect (reply, &QNetworkReply::finished, reply, [=] () {
+  QObject::connect (reply, &QNetworkReply::finished, reply, [=, this] () {
     QByteArray body= reply->readAll ();
     QJsonDocument doc= QJsonDocument::fromJson (body);
     QJsonObject root= doc.object ();

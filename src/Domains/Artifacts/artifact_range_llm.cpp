@@ -6,6 +6,7 @@
 * This software falls under the GNU general public license version 3 or later.
 ******************************************************************************/
 
+#include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Domains/Artifacts/artifact_range_llm.hpp"
 #include "Services/RAG/llama_runtime.hpp"
 
@@ -811,17 +812,17 @@ athena_artifact_definition_range_cache_contract (
   static fs::file_time_type cached_modified;
   std::string fingerprint= "no-local-model";
   std::error_code error;
-  if (fs::is_regular_file (fs::u8path (model_path),error)) {
+  if (fs::is_regular_file (athena::filesystem::from_utf8 (model_path),error)) {
     std::lock_guard<std::mutex> lock (fingerprint_mutex);
-    const auto size= fs::file_size (fs::u8path (model_path));
-    const auto modified= fs::last_write_time (fs::u8path (model_path));
+    const auto size= fs::file_size (athena::filesystem::from_utf8 (model_path));
+    const auto modified= fs::last_write_time (athena::filesystem::from_utf8 (model_path));
     if (cached_path!=model_path || cached_size!=size || cached_modified!=modified || cached_fingerprint.empty ()) {
       QFile file (QString::fromUtf8 (model_path.data (),qsizetype (model_path.size ())));
       QCryptographicHash hash (QCryptographicHash::Sha256);
       if (!file.open (QIODevice::ReadOnly) || !hash.addData (&file))
         throw std::runtime_error ("Could not fingerprint artifact range model");
-      if (fs::file_size (fs::u8path (model_path))!=size ||
-          fs::last_write_time (fs::u8path (model_path))!=modified)
+      if (fs::file_size (athena::filesystem::from_utf8 (model_path))!=size ||
+          fs::last_write_time (athena::filesystem::from_utf8 (model_path))!=modified)
         throw std::runtime_error ("Artifact range model changed during fingerprinting");
       cached_fingerprint= "sha256:"+hash.result ().toHex ().toStdString ();
       cached_path= model_path; cached_size= size; cached_modified= modified;
