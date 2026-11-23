@@ -18,7 +18,8 @@
 #include "Domains/References/node_reference_export.hpp"
 
 static box
-apply_block_backgrounds (path ip, box b, array<brush> bg, array<path> sources) {
+apply_block_backgrounds (path ip, box b, array<brush> bg, array<path> sources,
+                         SI width) {
   array<rectangle> rs;
   array<brush> bs;
   array<path> owners;
@@ -31,8 +32,9 @@ apply_block_backgrounds (path ip, box b, array<brush> bg, array<path> sources) {
     int start= i;
     while (i+1<n && same_brush_instance (bg[i+1], bg[start]) &&
            sources[i+1] == sources[start]) i++;
-    SI x1= min ((SI) 0, b->x1);
-    SI x2= b->x2;
+    // Overfull siblings enlarge the stack, not the available background area.
+    SI x1= max ((SI) 0, b->x1);
+    SI x2= min (width, b->x2);
     SI y1= b->sy1 (i);
     SI y2= b->sy2 (start);
     if (x2 > x1 && y2 > y1) {
@@ -523,7 +525,9 @@ bridge_rep::typeset (int desired_status) {
                   output[i]->t[1] == PAGE_THIS_BG_COLOR))
           special_l << output[i];
       box lb= stack_box (path (ip), bs, spc);
-      lb= apply_block_backgrounds (path (ip), lb, bg, sources);
+      SI width, d1, d2, d3, d4, d5, d6, d7;
+      env->get_page_pars (width, d1, d2, d3, d4, d5, d6, d7);
+      lb= apply_block_backgrounds (path (ip), lb, bg, sources, width);
       if (first != -1) lb= move_box (path (ip), lb, 0, bs[first]->y2);
       array<page_item> new_l (1);
       new_l[0]= page_item (lb);
