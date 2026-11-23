@@ -5810,8 +5810,8 @@
       "help": "Insert a big figure",
       "actions": [
         {
-          "op": "make",
-          "tag": "big-figure"
+          "op": "editor-action",
+          "action": {"op": "business", "id": "insert-big-figure"}
         }
       ]
     },
