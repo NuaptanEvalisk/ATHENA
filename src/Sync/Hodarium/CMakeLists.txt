@@ -3,7 +3,7 @@ add_library(athena_hodarium STATIC revisions.cpp membership.cpp device_identity.
   peer_tls.cpp peer_connection.cpp peer_transport.cpp rendezvous.cpp peer_network.cpp
   revision_transfer.cpp peer_replication.cpp decisions.cpp decision_feed.cpp conflict_store.cpp vault_registration.cpp peer_secrets.cpp recovery.cpp)
 set_target_properties(athena_hodarium PROPERTIES AUTOMOC OFF)
-target_compile_features(athena_hodarium PUBLIC cxx_std_17)
+target_compile_features(athena_hodarium PUBLIC cxx_std_20)
 target_include_directories(athena_hodarium PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
   PRIVATE ${ATHENA_SOURCE_DIR}/src
     ${NLOHMANN_JSON_INCLUDE_DIR} ${LIBSODIUM_INCLUDE_DIRS} ${SQLITE3_INCLUDE_DIRS})

@@ -7,6 +7,7 @@
 *******************************************************************************/
 
 #include "Editor/Commands/global_transformation.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 
 #include "Domains/Vault/vault_maintenance_internal.hpp"
 #include "Domains/Vault/vaultfile_json.hpp"
@@ -93,7 +94,7 @@ athena_global_transformation_prepare (
   for (size_t index= 0; index<documents.size (); ++index) {
     const fs::path& path= documents[index];
     fs::path relative= path.lexically_relative (plan.root);
-    std::string relative_text= relative.generic_u8string ();
+    std::string relative_text= athena::text::utf8_bytes (relative.generic_u8string ());
     if (progress && !progress (index, documents.size (), relative_text)) {
       error= "cancelled";
       return false;
@@ -154,7 +155,7 @@ athena_global_transformation_commit (AthenaGlobalTransformationPlan& plan,
     if (!read_current (rewrite.path, current, error)) return false;
     if (current != rewrite.original) {
       error= "Document changed while the transformation was being prepared: " +
-             rewrite.relative_path.generic_u8string ();
+             athena::text::utf8_bytes (rewrite.relative_path.generic_u8string ());
       return false;
     }
   }
@@ -169,7 +170,7 @@ athena_global_transformation_commit (AthenaGlobalTransformationPlan& plan,
       fs::copy_file (rewrite.path, backup, fs::copy_options::none, ec);
     if (ec || !write_file_bytes (stage, rewrite.serialized)) {
       remove_stages (plan.rewrites, id);
-      error= "Could not stage " + rewrite.relative_path.generic_u8string ();
+      error= "Could not stage " + athena::text::utf8_bytes (rewrite.relative_path.generic_u8string ());
       return false;
     }
     std::error_code permission_error;
@@ -184,7 +185,7 @@ athena_global_transformation_commit (AthenaGlobalTransformationPlan& plan,
       remove_stages (plan.rewrites, id);
       if (error.empty ())
         error= "Document changed while transformed files were being staged: " +
-               rewrite.relative_path.generic_u8string ();
+               athena::text::utf8_bytes (rewrite.relative_path.generic_u8string ());
       return false;
     }
   }

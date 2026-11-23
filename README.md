@@ -174,7 +174,8 @@ Use the explicit application target; the default ALL target also builds other
 tools and staged resources. A new configuration needs the project's native
 CMake dependencies, including FreeType, HarfBuzz, ICU and LMDB. Commands are
 generated from XML and execute directly in C++; no Scheme interpreter or Guile
-runtime is built or linked. Intel oneAPI `icx`/`icpx` is the primary Linux toolchain.
+runtime is built or linked. A C++20-capable compiler and standard library are
+required. Intel oneAPI `icx`/`icpx` is the primary Linux toolchain.
 Optional NPU RAG requires a working OpenVINO/Intel NPU environment and
 separate compatible models; weights are not included in source releases.
 

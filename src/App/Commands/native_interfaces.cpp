@@ -10,6 +10,7 @@
 ******************************************************************************/
 
 #include "widget.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 
 #include "promise.hpp"
 #include "tree.hpp"
@@ -1068,7 +1069,7 @@ native_global_transformation_result (
     const std::string& message) {
   tree changed (TUPLE);
   for (const AthenaGlobalTransformationRewrite& rewrite: plan.rewrites)
-    changed << native_utf8_text (rewrite.relative_path.generic_u8string ());
+    changed << native_utf8_text (athena::text::utf8_bytes (rewrite.relative_path.generic_u8string ()));
   tree result (TUPLE);
   result << tree (status)
          << native_integer_text ((std::int64_t) plan.scanned)
@@ -1112,7 +1113,7 @@ athena_global_transformation_run (
     open_buffers[path.string ()]= buffers[i];
     if (buffer_modified (buffers[i]))
       modified << QString::fromStdString (
-        path.lexically_relative (root).generic_u8string ());
+        athena::text::utf8_bytes (path.lexically_relative (root).generic_u8string ()));
   }
   if (!modified.isEmpty ()) {
     QStringList shown= modified.mid (0, 12);

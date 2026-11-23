@@ -373,7 +373,7 @@ static string
 conv_sub (const string& ks) {
   string r(ks);
   r = replace (r, "hat", "^");
-  r = replace (r, "&", u8"﹠");
+  r = replace (r, "&", "\xEF\xB9\xA0");
   r = replace (r, "pageup", "pgup");
   r = replace (r, "pagedown", "pgdown");
   r = replace (r, "S-", "Shift+");

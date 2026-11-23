@@ -627,14 +627,14 @@ bool sync_worker::saved (const std::filesystem::path& path, const std::string& o
       revision snapshot;
       snapshot.vault= binding.vault; snapshot.object= object; snapshot.origin_member= profile.member;
       snapshot.format= document_revision_format; snapshot.semantic_version= document_revision_semantics;
-      snapshot.relative_path= relative.generic_u8string (); snapshot.payload= bytes;
+      snapshot.relative_path= athena::text::utf8_bytes (relative.generic_u8string ()); snapshot.payload= bytes;
       detail::validate_document_application_source (snapshot);
       auto& journal= journals[profile.pin.group];
       if (!journal) journal= std::make_unique<revision_store> (settings->revision_database_path (root, profile.pin.group));
       auto expected= journal->applied (binding.vault, object);
       if (expected) {
         auto previous= journal->offer (*expected);
-        if (!previous->metadata.deleted && previous->metadata.relative_path != relative.generic_u8string ()) {
+        if (!previous->metadata.deleted && previous->metadata.relative_path != athena::text::utf8_bytes (relative.generic_u8string ())) {
           athena::filesystem::confined_root confined (binding.root);
           bool still_present= true;
           try { (void) confined.open (previous->metadata.relative_path); }
@@ -644,7 +644,7 @@ bool sync_worker::saved (const std::filesystem::path& path, const std::string& o
           }
           if (still_present)
             throw std::invalid_argument ("Hodarium source UUID occurs at two paths: " +
-              previous->metadata.relative_path + " and " + relative.generic_u8string ());
+              previous->metadata.relative_path + " and " + athena::text::utf8_bytes (relative.generic_u8string ()));
         }
       }
       if (expected && !predecessor && !inventory)
@@ -836,7 +836,7 @@ athena::background::progress sync_worker::background_progress () {
           status.phase == profile_phase::disabled || status.phase == profile_phase::suspended) {
         value.state= phase::paused; value.caption= "Paused"; value.error_detail.clear ();
       }
-      value.detail= binding.root.filename ().u8string () + " (" + binding.vault + "): " + value.caption;
+      value.detail= athena::text::utf8_bytes (binding.root.filename ().u8string ()) + " (" + binding.vault + "): " + value.caption;
       if (traffic.sending.active || traffic.receiving.active)
         value.detail+= "\nCurrent transfers (bytes): sending " + std::to_string (traffic.sending.current) + "/" +
           std::to_string (traffic.sending.total) + ", receiving " + std::to_string (traffic.receiving.current) + "/" +

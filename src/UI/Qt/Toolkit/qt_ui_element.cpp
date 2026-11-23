@@ -572,7 +572,7 @@ qt_ui_element_rep::as_qaction () {
 	if (use_native_menubar &&
 	    QApplication::inputMethod()->locale().territory()
 	    != QLocale::UnitedStates) {
-	  QString tmp= act->text () + u8" ┊ "
+	  QString tmp= act->text () + QStringLiteral (" ┊ ")
 	    + qks.toString(QKeySequence::NativeText).replace (", ", " ");
 	  tmp.replace ("&", "&&");
 	  act->setText(tmp);

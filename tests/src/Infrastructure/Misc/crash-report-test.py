@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix="athena-crash-report-") as temporary:
     root = Path(temporary)
     binary = root / "probe"
     subprocess.run([
-        args.compiler, "-std=c++17", "-O1", "-pthread", "-I", str(args.source_dir / "src"),
+        args.compiler, "-std=c++20", "-O1", "-pthread", "-I", str(args.source_dir / "src"),
         "-I", str(args.build_dir / "src/Infrastructure"),
         str(args.source_dir / "tests/src/Infrastructure/Misc/crash-report-probe.cc"),
         str(args.source_dir / "src/Infrastructure/Misc/crash_report.cpp"), "-o", str(binary),

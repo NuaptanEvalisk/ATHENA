@@ -10,6 +10,7 @@
 ******************************************************************************/
 
 #include "Rendering/Pdf/pdf_hummus_renderer.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 #include "boot.hpp"
 #include "page_type.hpp"
 #include "Rendering/Fonts/Freetype/tt_file.hpp"
@@ -1248,7 +1249,7 @@ pdf_font_issues () {
 
 static bool
 no_font_issues (const std::string& file) {
-  const auto leaf= std::filesystem::u8path (file).filename ().u8string ();
+  const auto leaf= athena::text::utf8_bytes (std::filesystem::u8path (file).filename ().u8string ());
   return !pdf_font_issues ()->contains (string (leaf.data (), leaf.size ()));
 }
 
@@ -1278,7 +1279,7 @@ pdf_hummus_renderer_rep::make_pdf_font (string fontname, font_glyphs glyphs)
   string fname;
   if (physical) {
     filename= source.file.file_utf8;
-    const auto leaf= std::filesystem::u8path (filename).filename ().u8string ();
+    const auto leaf= athena::text::utf8_bytes (std::filesystem::u8path (filename).filename ().u8string ());
     fname= string (leaf.data (), leaf.size ());
   }
   else {

@@ -19,7 +19,7 @@ probe = args.source_dir / "tests/src/Infrastructure/Misc/stacktrace-symbolize-pr
 with tempfile.TemporaryDirectory(prefix="athena-stacktrace-") as temporary:
     root = Path(temporary)
     library = root / "library with spaces.so"
-    common = [args.compiler, "-std=c++17", "-g", "-O0", "-I", str(source)]
+    common = [args.compiler, "-std=c++20", "-g", "-O0", "-I", str(source)]
     subprocess.run(common + ["-fPIC", "-shared", "-DPROBE_LIBRARY", str(probe),
         str(source / "System/Misc/stacktrace_symbolize.cpp"),
         "-ldl", "-o", str(library)], check=True, timeout=60)

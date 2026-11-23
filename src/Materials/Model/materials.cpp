@@ -9,6 +9,7 @@
 ******************************************************************************/
 
 #include "Materials/Model/materials.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 #include "Sync/State/hodarium_materials_database.hpp"
 #include "confined_filesystem.hpp"
 
@@ -83,7 +84,7 @@ ss (const QString& text) {
 
 QString
 qpath (const fs::path& path) {
-  std::string text= path.u8string ();
+  const auto text= path.u8string ();
   return QString::fromUtf8 (text.data (), (qsizetype) text.size ());
 }
 
@@ -667,15 +668,15 @@ unique_destination (const fs::path& directory, const std::string& filename,
   std::string suffix= material_uuid.substr (0, std::min<size_t> (8,
                                       material_uuid.size ()));
   fs::path candidate= directory /
-    fs::u8path (stem.u8string () + " [" + suffix + "]" + extension.u8string ());
+    fs::u8path (athena::text::utf8_bytes (stem.u8string ()) + " [" + suffix + "]" + athena::text::utf8_bytes (extension.u8string ()));
   if (!fs::exists (candidate)) return candidate;
   for (int index= 2; index<10000; ++index) {
     candidate= directory / fs::u8path (
-      stem.u8string () + " [" + suffix + "-" + std::to_string (index) + "]" +
-      extension.u8string ());
+      athena::text::utf8_bytes (stem.u8string ()) + " [" + suffix + "-" + std::to_string (index) + "]" +
+      athena::text::utf8_bytes (extension.u8string ()));
     if (!fs::exists (candidate)) return candidate;
   }
-  return directory / fs::u8path (uuid_v4 () + extension.u8string ());
+  return directory / fs::u8path (uuid_v4 () + athena::text::utf8_bytes (extension.u8string ()));
 }
 
 } // namespace
@@ -2019,8 +2020,8 @@ MaterialsStore::import_file_with_sha256 (
   bind_text (insert.get (), 2, canonical);
   bind_text (insert.get (), 3, role.empty () ? "document" : role);
   bind_text (insert.get (), 4, stored_path);
-  bind_text (insert.get (), 5, source.filename ().u8string ());
-  bind_text (insert.get (), 6, destination.filename ().u8string ());
+  bind_text (insert.get (), 5, athena::text::utf8_bytes (source.filename ().u8string ()));
+  bind_text (insert.get (), 6, athena::text::utf8_bytes (destination.filename ().u8string ()));
   bind_text (insert.get (), 7, mime);
   bind_text (insert.get (), 8, sha256);
   sqlite3_bind_int64 (insert.get (), 9, size);
@@ -2036,8 +2037,8 @@ MaterialsStore::import_file_with_sha256 (
 
   result.attachment= {attachment_uuid, canonical,
                       role.empty () ? "document" : role, stored_path,
-                      source.filename ().u8string (),
-                      destination.filename ().u8string (), mime, sha256, size,
+                      athena::text::utf8_bytes (source.filename ().u8string ()),
+                      athena::text::utf8_bytes (destination.filename ().u8string ()), mime, sha256, size,
                       primary, now_seconds ()};
   return true;
 }
@@ -2226,12 +2227,12 @@ MaterialsStore::canonicalize_filenames (
       if (index > 1) discriminator += "-" + std::to_string (index);
       discriminator += "]";
       fs::path candidate= (impl->files_path / fs::u8path (
-        stem.u8string () + discriminator + extension.u8string ()))
+        athena::text::utf8_bytes (stem.u8string ()) + discriminator + athena::text::utf8_bytes (extension.u8string ())))
                              .lexically_normal ();
       if (occupied.insert (candidate).second) return candidate;
     }
     fs::path candidate= (impl->files_path /
-      fs::u8path (uuid_v4 () + extension.u8string ())).lexically_normal ();
+      fs::u8path (uuid_v4 () + athena::text::utf8_bytes (extension.u8string ()))).lexically_normal ();
     occupied.insert (candidate);
     return candidate;
   };
@@ -2247,7 +2248,7 @@ MaterialsStore::canonicalize_filenames (
     }
     std::string filename= canonical_filename (material, file.original);
     file.target= reserve_target (filename, file.material_uuid);
-    file.canonical_name= file.target.filename ().u8string ();
+    file.canonical_name= athena::text::utf8_bytes (file.target.filename ().u8string ());
     file.changed= file.target != file.original;
     if (file.changed) result.renamed++;
     else result.unchanged++;
@@ -2376,7 +2377,7 @@ MaterialsStore::canonical_filename (const MaterialRecord& material,
                                                   "n.d.");
   std::string title= sanitize_filename_component (material_title (material),
                                                    "Untitled");
-  std::string extension= lower_ascii (source.extension ().u8string ());
+  std::string extension= lower_ascii (athena::text::utf8_bytes (source.extension ().u8string ()));
   if (extension.empty ()) extension= ".bin";
   return creator + " - " + year + " - " + title + extension;
 }

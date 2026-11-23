@@ -55,6 +55,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <vector>
 
@@ -100,7 +101,7 @@ struct scan_result {
 
 QHash<QString,QString> read_checkpoints (const QString& file);
 
-std::uint64_t stable_rank (const std::string& name) {
+std::uint64_t stable_rank (std::u8string_view name) {
   std::uint64_t value= 14695981039346656037ULL;
   for (unsigned char byte: name) {
     value^= byte;

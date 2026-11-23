@@ -4,7 +4,6 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
     "Hodarium node currently requires Linux: the private file key backend uses renameat2")
 endif()
 set(CMAKE_AUTOMOC OFF)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include("${CMAKE_CURRENT_LIST_DIR}/AthenaShippedMacroLabels.cmake")
 find_package(Threads REQUIRED)
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Network WebSockets)
@@ -84,7 +83,7 @@ add_library(athena_hodarium_node_core STATIC
   src/Domains/Vault/vaultfile_json.cpp
   src/Domains/Artifacts/artifact_title_filter.cpp
   src/Interop/Adapters/interop_document_validation.cpp)
-target_compile_features(athena_hodarium_node_core PUBLIC cxx_std_17)
+target_compile_features(athena_hodarium_node_core PUBLIC cxx_std_20)
 target_compile_definitions(athena_hodarium_node_core PRIVATE ATHENA_HODARIUM_NODE_CORE=1)
 qt_add_resources(athena_hodarium_node_core athena_hodarium_symbols
   PREFIX "/athena/symbols"

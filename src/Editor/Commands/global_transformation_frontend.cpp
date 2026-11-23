@@ -1,5 +1,6 @@
 // Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later.
 #include "Editor/Commands/global_transformation_frontend.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 #include "Interop/Adapters/interop_document_codec.hpp"
 #include "native_interfaces.hpp"
 #include "qt_utilities.hpp"
@@ -139,7 +140,7 @@ operation_result propose_global_transformation (
     const auto name= item["path"].get<std::string> ();
     const auto path= std::filesystem::u8path (name);
     if (name.empty () || path.is_absolute () || path.extension () != ".ath" ||
-        path.lexically_normal ().generic_u8string () != name ||
+        athena::text::utf8_bytes (path.lexically_normal ().generic_u8string ()) != name ||
         *path.begin () == ".." || !paths.insert (name).second)
       return {"INVALID_ARGUMENT", "Document paths must be unique normalized Vault-relative .ath paths"};
   }

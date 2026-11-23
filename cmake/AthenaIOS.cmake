@@ -8,7 +8,7 @@ set (ATHENA_IOS_SOURCES
 set_source_files_properties (${ATHENA_IOS_SOURCES} PROPERTIES
   COMPILE_OPTIONS "-fobjc-arc")
 target_sources (athena_body PRIVATE ${ATHENA_IOS_SOURCES})
-set_property (TARGET athena_body PROPERTY OBJCXX_STANDARD 17)
+set_property (TARGET athena_body PROPERTY OBJCXX_STANDARD ${CMAKE_CXX_STANDARD})
 set_property (TARGET athena_body PROPERTY OBJCXX_STANDARD_REQUIRED ON)
 configure_file ("${ATHENA_SOURCE_DIR}/src/Platform/iOS/Info.plist.in"
   "${ATHENA_BINARY_DIR}/ATHENA-Info.plist.in" @ONLY)

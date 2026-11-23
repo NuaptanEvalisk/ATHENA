@@ -115,7 +115,7 @@ int main() {
 }
 ''')
         binary = root / "probe"
-        subprocess.run([args.compiler, "-std=c++17", "-I", str(root),
+        subprocess.run([args.compiler, "-std=c++20", "-I", str(root),
                         str(root / "probe.cpp"), "-o", str(binary)], check=True, timeout=25)
         subprocess.run([str(binary)], check=True, timeout=5)
     print("PASS native command schema, arity/types, defaults, bytes and exception unwinding")

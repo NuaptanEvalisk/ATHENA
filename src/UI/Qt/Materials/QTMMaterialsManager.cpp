@@ -821,7 +821,7 @@ QTMMaterialsManager::reidentifySelected () {
     return;
   }
   fs::path source= store->vault_root () / fs::u8path (attachment->stored_path);
-  QString source_path= qstr (source.u8string ());
+  QString source_path= QString::fromUtf8 (source.u8string ().c_str ());
 
   MaterialRecognitionResult recognition;
   MaterialImportProgress progress ("Re-identifying Material", 0, this);
@@ -1024,7 +1024,7 @@ QTMMaterialsManager::canonicalizeFilenames () {
 
   QStringList trash_failures;
   for (const fs::path& path: result.unreferenced_files) {
-    QString file= qstr (path.u8string ());
+    QString file= QString::fromUtf8 (path.u8string ().c_str ());
     if (!QFile::moveToTrash (file)) trash_failures << file;
   }
   refresh ();
@@ -1476,7 +1476,7 @@ QTMMaterialsManager::openAttachment (int row) {
   if (item == nullptr || store == nullptr) return;
   QString relative= item->data (Qt::UserRole).toString ();
   fs::path path= store->vault_root () / fs::u8path (stdstr (relative));
-  QDesktopServices::openUrl (QUrl::fromLocalFile (qstr (path.u8string ())));
+  QDesktopServices::openUrl (QUrl::fromLocalFile (QString::fromUtf8 (path.u8string ().c_str ())));
 }
 
 void

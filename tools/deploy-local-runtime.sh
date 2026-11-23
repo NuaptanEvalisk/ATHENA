@@ -108,6 +108,11 @@ if [ -f "$build_dir/src/ATHENA-Watchdog" ]; then
     "$runtime_dir/bin/ATHENA-Watchdog" 755
 fi
 
+if [ -f "$build_dir/src/athena-plugin-sandbox" ]; then
+  atomic_install "$build_dir/src/athena-plugin-sandbox" \
+    "$runtime_dir/bin/athena-plugin-sandbox" 755
+fi
+
 if [ -f "$build_dir/src/athena-codex-bridge" ]; then
   atomic_install "$build_dir/src/athena-codex-bridge" \
     "$runtime_dir/bin/athena-codex-bridge" 755

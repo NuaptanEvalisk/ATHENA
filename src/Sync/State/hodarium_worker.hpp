@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later. */
 #pragma once
+#include "Core/Text/utf8_bytes.hpp"
 #include "Sync/Hodarium/profile_session.hpp"
 #include "Sync/Hodarium/control_http.hpp"
 #include "Sync/Hodarium/recovery.hpp"
@@ -69,8 +70,8 @@ public:
     resource_attachment_paths declared_resources;
     std::set<std::string> declared_basenames;
     athena::background::source_watch resource_watch{[this] (const std::filesystem::path& name) {
-      return resource_path_kind (name.generic_u8string ()).has_value () ||
-        declared_basenames.count (name.filename ().generic_u8string ());
+      return resource_path_kind (athena::text::utf8_bytes (name.generic_u8string ())).has_value () ||
+        declared_basenames.count (athena::text::utf8_bytes (name.filename ().generic_u8string ()));
     }};
     std::map<std::string, athena::filesystem::metadata> resource_cache;
     std::uint64_t resource_observed= 0;

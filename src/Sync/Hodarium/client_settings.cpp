@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later. */
 #include "Sync/Hodarium/client_settings.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 #include "Sync/Hodarium/control_http.hpp"
 #include "Sync/Hodarium/vault_registration.hpp"
 #include "Sync/Hodarium/recovery.hpp"
@@ -307,7 +308,8 @@ void client_settings::bind_vault (const vault_binding& binding) {
       throw std::invalid_argument ("Vault binding overlaps an existing local binding");
   }
   statement st (db_, "INSERT INTO vault_bindings(hodarium,vault,root,enabled,allow_code_resources) VALUES(?,?,?,?,?)");
-  st.text (1, binding.group); st.text (2, binding.vault); st.text (3, root.u8string ());
+  st.text (1, binding.group); st.text (2, binding.vault);
+  st.text (3, athena::text::utf8_bytes (root.u8string ()));
   check (db_, sqlite3_bind_int (st.value, 4, binding.enabled));
   check (db_, sqlite3_bind_int (st.value, 5, binding.allow_code_resources)); st.row (); tx.commit ();
 }

@@ -1,5 +1,6 @@
 /* Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later. */
 #include "UI/Qt/Integrations/QTMHodarium.hpp"
+#include "Core/Text/utf8_bytes.hpp"
 #include "boot.hpp"
 #include "UI/Qt/Shell/QTMMainTabWindow.hpp"
 #include <DockWidget.h>
@@ -317,7 +318,7 @@ public:
             AthenaVaultfileInfo info;
             std::string error;
             view.name= athena_vaultfile_read (binding.root, info, error) ?
-              QString::fromStdString (info.name) : QString::fromStdString (binding.root.filename ().u8string ());
+              QString::fromStdString (info.name) : QString::fromUtf8 (binding.root.filename ().u8string ().c_str ());
             view.error= QString::fromStdString (error);
             if (auto progress= worker_->vault_progress.find ({group, binding.vault}); progress != worker_->vault_progress.end ())
               view.progress= progress->second;
@@ -695,7 +696,7 @@ class conflicts_pane: public QWidget {
           };
           auto left= decode (revisions.at (0)), right= decode (revisions.at (1));
           auto source_url= [&] (const revision& value) {
-            auto path= (binding_.root / std::filesystem::u8path (value.relative_path)).u8string ();
+            auto path= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (value.relative_path)).u8string ());
             return url_system (string (path.data (), path.size ()));
           };
           auto title= [&] (const revision& value) {
@@ -804,7 +805,7 @@ class conflicts_pane: public QWidget {
             auto document= athena::document_node::duplicate_source_nodes (source (result));
             auto name= url_scratch ("hodarium_copy_", ".ath");
             set_buffer_tree (name, document);
-            auto master= (binding_.root / std::filesystem::u8path (result.relative_path)).u8string ();
+            auto master= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (result.relative_path)).u8string ());
             set_master_buffer (name, url_system (string (master.data (), master.size ())));
             new_buffer_in_new_window (name, document);
             status_->setText (tr ("Opened a separate copy with new identities. Save it under a new path; the original conflict remains."));
@@ -832,7 +833,7 @@ class conflicts_pane: public QWidget {
             if (draft_ && QMessageBox::question (this, tr ("Merge draft"), tr ("Start another merge draft? The previous editor buffer will remain open.")) != QMessageBox::Yes) return;
             draft_buffer_= url_scratch ("hodarium_merge_", ".ath");
             set_buffer_tree (draft_buffer_, document);
-            auto master= (binding_.root / std::filesystem::u8path (result.relative_path)).u8string ();
+            auto master= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (result.relative_path)).u8string ());
             set_master_buffer (draft_buffer_, url_system (string (master.data (), master.size ())));
             new_buffer_in_new_window (draft_buffer_, document);
             set_title_buffer (draft_buffer_, from_qstring (tr ("Hodarium merge: %1").arg (QString::fromStdString (result.relative_path))));
@@ -916,7 +917,7 @@ class conflicts_pane: public QWidget {
               auto document= athena::document_node::duplicate_source_nodes (source (result));
               auto name= url_scratch ("hodarium_draft_", ".ath");
               set_buffer_tree (name, document);
-              auto master= (binding_.root / std::filesystem::u8path (result.relative_path)).u8string ();
+              auto master= athena::text::utf8_bytes ((binding_.root / std::filesystem::u8path (result.relative_path)).u8string ());
               set_master_buffer (name, url_system (string (master.data (), master.size ())));
               new_buffer_in_new_window (name, document); dialog.accept ();
             }
@@ -1222,7 +1223,7 @@ class manager: public QWidget {
       title->setData (Qt::UserRole, QString::fromStdString (v.vault));
       title->setToolTip (tr ("Vault UUID: %1").arg (QString::fromStdString (v.vault)));
       vaults_->setItem (j, 1, title);
-      vaults_->setItem (j, 2, new QTableWidgetItem (QString::fromStdString (v.root.u8string ())));
+      vaults_->setItem (j, 2, new QTableWidgetItem (QString::fromUtf8 (v.root.u8string ().c_str ())));
       auto* code= new QTableWidgetItem;
       code->setFlags (Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable);
       code->setCheckState (v.allow_code_resources ? Qt::Checked : Qt::Unchecked);
