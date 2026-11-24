@@ -676,8 +676,14 @@ edit_interface_rep::compute_env_rects (path p, path focus, rectangles& rs, bool 
   else {
     using athena::contracts::access_policy;
     tree body= subtree (et, rp);
+    const auto boundary= cursor_source_boundary ();
+    // The displayed cursor proves its enclosing nodes are present even when
+    // their macro field accessibility could not be inferred statically.
+    const bool mapped= p <= path_up (tp) && boundary &&
+      cursor_occurrence_admitted (tp, boundary);
     if (navigation.contracts ().access == access_policy::source ||
-        navigation.is_accessible_cursor (body, p / rp * right_index (st))) {
+        (mapped ? navigation.is_mapped_cursor (body, p / rp * right_index (st)) :
+                  navigation.is_accessible_cursor (body, p / rp * right_index (st)))) {
       bool right;
       path p1= p * 0, p2= p * 1, q1, q2;
       if (is_script (subtree (et, p), right) ||
@@ -689,10 +695,9 @@ edit_interface_rep::compute_env_rects (path p, path focus, rectangles& rs, bool 
         }
       if (is_func (st, CELL)) { q1= p1; q2= p2; }
       else {
-        const auto boundary= cursor_source_boundary ();
         ::selection_correct (navigation, body, p1 / rp, p2 / rp, q1, q2,
-          boundary && cursor_occurrence_admitted (p1, boundary),
-          boundary && cursor_occurrence_admitted (p2, boundary));
+          mapped || (boundary && cursor_occurrence_admitted (p1, boundary)),
+          mapped || (boundary && cursor_occurrence_admitted (p2, boundary)));
         q1= rp * q1; q2= rp * q2;
       }
       selection sel= eb->find_check_selection (q1, q2);
