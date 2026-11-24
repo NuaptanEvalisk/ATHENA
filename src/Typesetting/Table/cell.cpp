@@ -102,9 +102,10 @@ cell_rep::typeset (tree fm, tree t, path iq, bool native_math) {
       tree old5= env->local_begin (PAR_NO_FIRST, "true");
       tree old7= env->local_begin (PAR_WIDTH, len);
 
-      // Native math may advance equation counters. The fallback must not
-      // execute the cell again merely to retain a lazy representation.
-      if (native_math) {
+      // Math cells must not execute twice just to retain a lazy fallback:
+      // besides counters, duplicate macro-input occurrences make the cursor
+      // environment ambiguous in style-defined matrices as well as MathGrid.
+      if (native_math || env->mode == 2) {
         array<box> boxes;
         boxes << b;
         lz= make_lazy_paragraph (env, boxes, iq);
