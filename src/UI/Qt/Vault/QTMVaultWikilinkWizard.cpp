@@ -110,7 +110,6 @@ struct WikilinkDisplayContext {
   QString content;
   QString relPath;
   QString stem;
-  QString absolutePath;
   QString name, attribution, year, summary, number;
   bool numbered= false;
 };
@@ -128,20 +127,6 @@ titlecase_first (QString s) {
   return s;
 }
 
-static QString
-locase_first (QString s) {
-  if (s.isEmpty ()) return s;
-  s[0]= s[0].toLower ();
-  return s;
-}
-
-static QString
-absolute_vault_path (const QString& relPath) {
-  QString root= to_qstring (concretize (vault_get_root ()));
-  if (root.isEmpty ()) return relPath;
-  return QDir (root).absoluteFilePath (relPath);
-}
-
 static WikilinkDisplayContext
 wikilink_display_context (const QString& relPath, const QString& anchor) {
   WikilinkDisplayContext c;
@@ -149,7 +134,6 @@ wikilink_display_context (const QString& relPath, const QString& anchor) {
   c.type= "anchor";
   c.relPath= relPath;
   c.stem= file_display_stem (relPath);
-  c.absolutePath= absolute_vault_path (relPath);
 
   QString key= anchor_pair_key (anchor);
   if (anchor.trimmed ().isEmpty ()) {
@@ -211,38 +195,21 @@ apply_wikilink_display_template (const QString& templ,
       out += ch;
       continue;
     }
-    QChar code= templ[++i];
-    if (code != '%') {
-      const int end= templ.indexOf ('%', i);
-      if (end >= 0) {
-        const auto token= templ.mid (i, end-i);
-        const auto found= replacements.constFind (token);
-        if (found != replacements.cend ()) {
-          out += *found;
-          i= end;
-          continue;
-        }
-        if (token.size () > 1 && std::all_of (token.begin (), token.end (),
-              [] (QChar ch) { return ch.isUpper () || ch == '_'; })) {
-          out += '%' + token + '%';
-          i= end;
-          continue;
-        }
+    if (templ[i+1] == '%') {
+      out += '%';
+      ++i;
+      continue;
+    }
+    const int end= templ.indexOf ('%', i+1);
+    if (end >= 0) {
+      const auto found= replacements.constFind (templ.mid (i+1, end-i-1));
+      if (found != replacements.cend ()) {
+        out += *found;
+        i= end;
+        continue;
       }
     }
-    if (code == '%') out += '%';
-    else if (code == 't') out += c.type;
-    else if (code == 'T') out += titlecase_first (c.type);
-    else if (code == 'f') out += c.stem;
-    else if (code == 'F') out += c.relPath;
-    else if (code == 'p') out += c.absolutePath;
-    else if (code == 'c') out += c.content;
-    else if (code == 'C') out += titlecase_first (c.content);
-    else if (code == 's') out += locase_first (c.content);
-    else {
-      out += '%';
-      out += code;
-    }
+    out += ch;
   }
   return out.trimmed ();
 }

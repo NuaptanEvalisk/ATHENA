@@ -1702,7 +1702,7 @@ QTMPreferencesDialog::buildVaultCategories () {
     "%NUMBER%: number in the source document, using its style\n"
     "%SUMMARY%: first body sentence, truncated after 160 characters\n"
     "%%: a literal percent sign\n"
-    "Unavailable fields are empty. Existing short placeholders remain supported.", wikilinks);
+    "Unavailable fields are empty.", wikilinks);
   placeholders->setWordWrap (true);
   placeholders->setTextFormat (Qt::PlainText);
   placeholders->setTextInteractionFlags (Qt::TextSelectableByMouse);
