@@ -21,8 +21,12 @@ struct commutative_diagram_box_rep: public composite_box_rep {
   commutative_diagram_box_rep (path ip, array<box> bs,
                                array<SI> x, array<SI> y,
                                frame fr, SI width, SI height):
-    composite_box_rep (ip, bs, x, y), fr (fr)
+    composite_box_rep (ip), fr (fr)
   {
+    // A newly inserted diagram is an empty, but fully editable canvas.
+    for (int i= 0; i < N(bs); ++i) insert (bs[i], x[i], y[i]);
+    if (N(bs) != 0) position ();
+    else x1= x2= x3= x4= y1= y2= y3= y4= 0;
     SI child_x1= min (x1, x3), child_x2= max (x2, x4);
     SI child_y1= min (y1, y3), child_y2= max (y2, y4);
     SI nominal_y1= -(height >> 1);

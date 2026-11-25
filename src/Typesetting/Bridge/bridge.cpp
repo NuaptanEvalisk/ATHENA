@@ -417,7 +417,7 @@ bridge_rep::exec_until (path p, bool skip_flag) {
 }
 
 void
-bridge_rep::typeset (int desired_status) {
+bridge_rep::typeset (int desired_status) try {
   // FIXME: this dirty hack ensures a perfect coherence between
   // the bridge and the edit tree at the typesetting stage.
   // This should not be necessary, but we use because the ip_observers
@@ -456,7 +456,12 @@ bridge_rep::typeset (int desired_status) {
     source_occurrence_scope occurrence (*env.operator-> (), st, ip);
     if (env->hl_lan != 0) env->lan->highlight (st);
     int pending_generation= ttt->progressive_pending_generation;
-    my_typeset (desired_status);
+    if (failed_typesetting_node (env, st, ip)) {
+      array<page_item> placeholder;
+      placeholder << page_item (typesetting_failure_box (env, st, ip));
+      ttt->insert_stack (placeholder, stack_border ());
+    }
+    else my_typeset (desired_status);
     bool progressively_pending=
       ttt->progressive_pending_generation != pending_generation;
     occurrence.finish (!progressively_pending);
@@ -542,4 +547,13 @@ bridge_rep::typeset (int desired_status) {
   //cout << "l   = " << ttt->l << LF;
   //cout << "a   = " << ttt->a << LF;
   //cout << "b   = " << ttt->b << LF;
+}
+catch (const string& message) {
+  record_typesetting_failure (env, st, ip, message);
+  throw;
+}
+catch (const std::bad_alloc&) { throw; }
+catch (const std::exception& error) {
+  record_typesetting_failure (env, st, ip, error.what ());
+  throw;
 }

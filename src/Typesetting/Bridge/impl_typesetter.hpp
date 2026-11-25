@@ -13,6 +13,7 @@
 #define IMPL_TYPESETTER_H
 #include "Typesetting/Bridge/bridge.hpp"
 #include "Typesetting/Env/local_environment.hpp"
+#include "Typesetting/typesetting_recovery.hpp"
 
 class evaluation_environment_checkpoint;
 
@@ -22,6 +23,7 @@ public:
   bridge       br;
   std::shared_ptr<const evaluation_environment_checkpoint> execution_base;
   prepared_context_index execution_contexts;
+  std::vector<typesetting_failure> layout_failures;
   std::shared_ptr<rectangles> change_log= std::make_shared<rectangles> ();
   array<brush> old_bgs;
 

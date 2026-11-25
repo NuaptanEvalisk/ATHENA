@@ -2,6 +2,7 @@
  * Copyright (C) 1999 Joris van der Hoeven. GPL-3.0-or-later.
  */
 #include "Core/Abstractions/basic.hpp"
+#include "Core/Abstractions/exception_recovery.hpp"
 #include "string.hpp"
 #include <atomic>
 
@@ -111,9 +112,14 @@ operator << (tm_ostream& out, display_control ctrl) {
 
 namespace {
 std::atomic<tm_exception_reporter> exception_reporter {nullptr};
+thread_local unsigned recovery_depth= 0;
 }
 
 thread_local string the_exception;
+
+tm_exception_recovery_scope::tm_exception_recovery_scope () { ++recovery_depth; }
+tm_exception_recovery_scope::~tm_exception_recovery_scope () { --recovery_depth; }
+bool tm_exception_recovery_active () { return recovery_depth != 0; }
 
 void
 set_tm_exception_reporter (tm_exception_reporter reporter) {

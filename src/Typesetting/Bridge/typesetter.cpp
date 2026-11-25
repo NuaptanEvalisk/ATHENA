@@ -14,9 +14,82 @@
 #include "iterator.hpp"
 #include "tm_timer.hpp"
 #include "Typesetting/Env/local_environment.hpp"
+#include "Core/Abstractions/exception_recovery.hpp"
 #include "Document/State/directory_session.hpp"
 #include <memory>
 #include <stdexcept>
+#include <algorithm>
+
+namespace {
+thread_local typesetting_recovery* active_recovery= nullptr;
+}
+
+typesetting_recovery::typesetting_recovery (
+    edit_env_rep& env, tree document, path ip,
+    std::vector<typesetting_failure>& records):
+  previous (active_recovery), owner (env), source (document),
+  root (reverse (ip)), failures (records) {
+  std::erase_if (failures, [&] (const typesetting_failure& failure) {
+    const path p= reverse (failure.address);
+    return !(root <= p) || !has_subtree (source, p / root) ||
+      subtree (source, p / root) != failure.source;
+  });
+  active_recovery= this;
+}
+
+typesetting_recovery::~typesetting_recovery () { active_recovery= previous; }
+
+typesetting_recovery*
+typesetting_recovery::active (edit_env_rep& env) {
+  return active_recovery && &active_recovery->owner == &env ? active_recovery : nullptr;
+}
+
+const typesetting_failure*
+typesetting_recovery::lookup (tree t, path ip) const {
+  for (const auto& failure: failures)
+    if (failure.address == ip && failure.source == t) return &failure;
+  return nullptr;
+}
+
+void
+typesetting_recovery::record (tree t, path ip, string message) {
+  if (captured || !is_accessible (ip) || lookup (t, ip)) return;
+  const path p= reverse (ip);
+  // Expanded decoration is not a source node. Let its enclosing source
+  // operation claim the failure instead of hiding an unrelated occurrence.
+  if (!(root <= p) || !has_subtree (source, p / root) ||
+      subtree (source, p / root) != t) return;
+  failures.push_back ({ip, copy (t), message});
+  captured= true;
+  std_error << "Local typesetting failure at " << p << ": " << message << "\n";
+}
+
+bool typesetting_recovery::take_failure () {
+  const bool result= captured;
+  captured= false;
+  return result;
+}
+
+void
+record_typesetting_failure (edit_env env, tree t, path ip, string message) {
+  if (auto* recovery= typesetting_recovery::active (*env.operator-> ()))
+    recovery->record (t, ip, message);
+}
+
+const typesetting_failure*
+failed_typesetting_node (edit_env env, tree t, path ip) {
+  if (auto* recovery= typesetting_recovery::active (*env.operator-> ()))
+    return recovery->lookup (t, ip);
+  return nullptr;
+}
+
+box
+typesetting_failure_box (edit_env env, tree t, path ip) {
+  string label= "Layout error: " * (is_atomic (t) ? string ("text") : as_string (L(t)));
+  box text= text_box (decorate (ip), 0, label, env->fn,
+                     pencil (named_color ("#b3261e")));
+  return macro_box (ip, text);
+}
 
 /******************************************************************************
 * Constructor and destructor
@@ -173,35 +246,40 @@ typesetter_rep::determine_page_references (box b) {
 
 box
 typesetter_rep::typeset () {
-  evaluation_environment_transaction execution (*env.operator-> ());
-  auto base= std::make_shared<const evaluation_environment_checkpoint> (*env.operator-> ());
-  evaluation_context_capture contexts (*env.operator-> (), *base);
+  tm_exception_recovery_scope recoverable;
   const tree source= br->st;
   const path source_path= br->ip;
-  try {
-    box result= typeset_pass ();
-    execution.commit ();
-    execution_base= std::move (base);
-    execution_contexts= contexts.contexts ();
-    return result;
-  }
-  catch (...) {
-    execution.rollback ();
-    execution_base.reset ();
-    execution_contexts= {};
-    // Completed children may have published cache records before the failed
-    // parent. Rebuild this pass from source, never from those partial effects.
-    br= make_bridge (this, source, source_path);
-    old_patch= hashmap<string,tree> (UNINIT);
-    l= array<page_item> ();
-    sb= stack_border ();
-    a= array<line_item> ();
-    b= array<line_item> ();
-    env->complete= false;
-    env->page_refs_changed= false;
-    progressive_pending= false;
-    progressive_root_active= false;
-    throw;
+  typesetting_recovery recovery (*env.operator-> (), source, source_path, layout_failures);
+  while (true) {
+    evaluation_environment_transaction execution (*env.operator-> ());
+    auto base= std::make_shared<const evaluation_environment_checkpoint> (*env.operator-> ());
+    evaluation_context_capture contexts (*env.operator-> (), *base);
+    try {
+      box result= typeset_pass ();
+      execution.commit ();
+      execution_base= std::move (base);
+      execution_contexts= contexts.contexts ();
+      return result;
+    }
+    catch (...) {
+      execution.rollback ();
+      execution_base.reset ();
+      execution_contexts= {};
+      // Discard every partial bridge and effect before retrying. Each retry
+      // quarantines a new source node, never re-executing the same failure.
+      br= make_bridge (this, source, source_path);
+      old_patch= hashmap<string,tree> (UNINIT);
+      l= array<page_item> ();
+      sb= stack_border ();
+      a= array<line_item> ();
+      b= array<line_item> ();
+      env->complete= false;
+      env->page_refs_changed= false;
+      progressive_pending= false;
+      progressive_root_active= false;
+      if (!recovery.take_failure ()) throw;
+      the_exception= "";
+    }
   }
 }
 

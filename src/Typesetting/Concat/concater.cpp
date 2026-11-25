@@ -11,6 +11,7 @@
 ******************************************************************************/
 
 #include "Typesetting/Concat/concater.hpp"
+#include "Typesetting/typesetting_recovery.hpp"
 #include "boot.hpp"
 #include "Document/Model/slide_page.hpp"
 #include "Document/NodeContracts/editing_query.hpp"
@@ -147,12 +148,17 @@ concater_rep::with_limits (int status) {
 ******************************************************************************/
 
 void
-concater_rep::typeset (tree t, path ip) {
+concater_rep::typeset (tree t, path ip) try {
   if (!is_accessible (ip)) {
     const path source= obtain_ip (t);
     if (source != path (DETACHED)) ip= source;
   }
   source_occurrence_scope occurrence (*env.operator-> (), t, ip);
+  if (failed_typesetting_node (env, t, ip)) {
+    print (typesetting_failure_box (env, t, ip));
+    occurrence.finish ();
+    return;
+  }
   if (!athena::node_reference::export_node_destinations_active ()) {
     typeset_impl (t, ip);
     occurrence.finish ();
@@ -182,6 +188,15 @@ concater_rep::typeset (tree t, path ip) {
     }
     break;
   }
+}
+catch (const string& message) {
+  record_typesetting_failure (env, t, ip, message);
+  throw;
+}
+catch (const std::bad_alloc&) { throw; }
+catch (const std::exception& error) {
+  record_typesetting_failure (env, t, ip, error.what ());
+  throw;
 }
 
 void
@@ -943,35 +958,32 @@ concater_rep::concater_rep (edit_env env2, bool rigid2,
 
 array<line_item>
 typeset_concat (edit_env env, tree t, path ip) {
-  concater ccc= tm_new<concater_rep> (env);
-  ccc->typeset (t, ip);
-  ccc->finish ();
-  ccc->finish_export_destinations ();
-  array<line_item> a= ccc->a;
+  concater_rep ccc (env);
+  ccc.typeset (t, ip);
+  ccc.finish ();
+  ccc.finish_export_destinations ();
+  array<line_item> a= ccc.a;
   prepare_utf8_paragraph (ip, a);
-  tm_delete (ccc);
   return a;
 }
 
 array<line_item>
 typeset_concat_cached (edit_env env, tree t, path ip,
                        inline_math_fragments* cache) {
-  concater ccc= tm_new<concater_rep> (env, false, cache, ip);
-  ccc->typeset (t, ip);
-  ccc->finish ();
-  ccc->finish_export_destinations ();
-  array<line_item> a= ccc->a;
+  concater_rep ccc (env, false, cache, ip);
+  ccc.typeset (t, ip);
+  ccc.finish ();
+  ccc.finish_export_destinations ();
+  array<line_item> a= ccc.a;
   prepare_utf8_paragraph (ip, a);
-  tm_delete (ccc);
   return a;
 }
 
 array<line_item>
 typeset_marker (edit_env env, path ip) {
-  concater ccc= tm_new<concater_rep> (env);
-  ccc->marker (ip);
-  array<line_item> a= ccc->a;
-  tm_delete (ccc);
+  concater_rep ccc (env);
+  ccc.marker (ip);
+  array<line_item> a= ccc.a;
   return a;
 }
 
@@ -1011,24 +1023,22 @@ join_rigid_text (path ip, array<line_item> a) {
 
 box
 typeset_as_concat (edit_env env, tree t, path ip) {
-  concater ccc= tm_new<concater_rep> (env, true);
-  ccc->typeset (t, ip);
-  ccc->finish ();
-  ccc->finish_export_destinations ();
-  array<line_item> a= ccc->a;
-  tm_delete (ccc);
+  concater_rep ccc (env, true);
+  ccc.typeset (t, ip);
+  ccc.finish ();
+  ccc.finish_export_destinations ();
+  array<line_item> a= ccc.a;
 
   return join_rigid_text (ip, a);
 }
 
 box
 typeset_as_concat (edit_env env, tree t, path ip, array<line_item>& a) {
-  concater ccc= tm_new<concater_rep> (env, true);
-  ccc->typeset (t, ip);
-  ccc->finish ();
-  ccc->finish_export_destinations ();
-  a= ccc->a;
-  tm_delete (ccc);
+  concater_rep ccc (env, true);
+  ccc.typeset (t, ip);
+  ccc.finish ();
+  ccc.finish_export_destinations ();
+  a= ccc.a;
 
   return join_rigid_text (ip, a);
 }

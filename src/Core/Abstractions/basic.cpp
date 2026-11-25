@@ -10,6 +10,7 @@
 ******************************************************************************/
 
 #include "Core/Abstractions/basic.hpp"
+#include "Core/Abstractions/exception_recovery.hpp"
 #include "boot.hpp"
 #include "string.hpp"
 #include "analyze.hpp"
@@ -179,7 +180,7 @@ report_desktop_exception (const char* msg) {
   cout << "-------------------------------------------------\n";
   cout << the_report << LF;
   cout << "-------------------------------------------------\n";
-  qarma_crash_report (the_report);
+  if (!tm_exception_recovery_active ()) qarma_crash_report (the_report);
 }
 
 namespace {
