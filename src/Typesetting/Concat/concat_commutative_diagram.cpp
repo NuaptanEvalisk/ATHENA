@@ -10,6 +10,7 @@
 
 #include "Typesetting/Concat/concater.hpp"
 #include "Typesetting/Boxes/construct.hpp"
+#include "Typesetting/Boxes/commutative_diagram_preview.hpp"
 #include "Typesetting/Boxes/graphics.hpp"
 #include "curve.hpp"
 #include "Document/NodeContracts/execution_state.hpp"
@@ -22,11 +23,6 @@
 struct cd_render_state {
   string selected_kind, selected_id;
   string hover_kind, hover_id;
-  string target_id;
-  bool has_drag;
-  cd_geometry drag_geometry;
-
-  cd_render_state (): has_drag (false) {}
 };
 
 struct cd_vertex_record {
@@ -101,6 +97,9 @@ public:
     env (env2), ip (ip2), fr (fr2), track_ink (track) {
     line_unit= max ((SI) 1, env->as_length ("1ln"));
   }
+
+  cd_box_builder (path ip2, frame fr2, SI unit):
+    ip (ip2), fr (fr2), line_unit (unit), track_ink (false) {}
 
   point physical (cd_point p) {
     return fr (point (p.x, p.y));
@@ -223,23 +222,30 @@ public:
 
   void formula (box b, path formula_ip, cd_point position,
                 string halo_color= "", bool strong_halo= false) {
+    if (halo_color != "")
+      halo (b, formula_ip, position, halo_color, strong_halo,
+            max (3 * line_unit, env->as_length ("0.06cm")));
     point p= physical (position);
     SI x= (SI) p[0] - ((b->x1 + b->x2) >> 1);
     SI y= (SI) p[1] - ((b->y1 + b->y2) >> 1);
-    if (halo_color != "") {
-      SI pad= max (3 * line_unit, env->as_length ("0.06cm"));
-      array<SI> outline_x, outline_y;
-      outline_x << b->x1 - pad << b->x2 + pad
-                << b->x2 + pad << b->x1 - pad;
-      outline_y << b->y1 - pad << b->y1 - pad
-                << b->y2 + pad << b->y2 + pad;
-      add (polygon_box (decorate (formula_ip), outline_x, outline_y,
-                        brush (false),
-                        pencil (named_color (halo_color),
-                                strong_halo? 2 * line_unit: line_unit)),
-           x, y);
-    }
     add (b, x, y);
+  }
+
+  void halo (box b, path formula_ip, cd_point position,
+             string color, bool strong, SI pad) {
+    point p= physical (position);
+    SI x= (SI) p[0] - ((b->x1 + b->x2) >> 1);
+    SI y= (SI) p[1] - ((b->y1 + b->y2) >> 1);
+    array<SI> outline_x, outline_y;
+    outline_x << b->x1 - pad << b->x2 + pad
+              << b->x2 + pad << b->x1 - pad;
+    outline_y << b->y1 - pad << b->y1 - pad
+              << b->y2 + pad << b->y2 + pad;
+    add (polygon_box (decorate (formula_ip), outline_x, outline_y,
+                      brush (false),
+                      pencil (named_color (color),
+                              strong? 2 * line_unit: line_unit)),
+         x, y);
   }
 
   QRectF formula_ink_bounds (box b, cd_point position) {
@@ -468,8 +474,6 @@ concater_rep::typeset_commutative_diagram (tree t, path ip) {
         state.hover_id= session->hover_id;
       }
     }
-    state.target_id= session->drag_target;
-    state.has_drag= cd_session_drag_geometry (body, session, state.drag_geometry);
   }
   if (is_compound (body, "cd-body") || is_func (body, DOCUMENT))
     for (int i=0; i<N(body); i++) {
@@ -585,30 +589,44 @@ concater_rep::typeset_commutative_diagram (tree t, path ip) {
     }
   }
 
-  if (state.has_drag) {
-    builder.curve (state.drag_geometry, "#3976c5",
-                   2 * builder.line_unit, "dashed");
-    cd_add_open_head (builder, state.drag_geometry.p[3],
-                      cd_bezier_tangent (state.drag_geometry, 1.0),
-                      "#3976c5");
-  }
-
+  array<string> target_ids;
+  array<box> target_halos;
   for (int i=0; i<N(vertices); i++) {
     bool selected= state.selected_kind == "vertex" &&
                    state.selected_id == vertices[i].id;
     bool hovered= state.hover_kind == "vertex" &&
                   state.hover_id == vertices[i].id;
-    bool target= state.target_id == vertices[i].id;
     builder.formula (vertices[i].formula, vertices[i].formula_ip,
                      vertices[i].position,
-                     target? "#4c9f70":
                      selected? "#3976c5": hovered? "#82aee5": "",
-                     selected || target);
+                     selected);
+    cd_box_builder target (ip, fr, builder.line_unit);
+    target.halo (vertices[i].formula, vertices[i].formula_ip,
+                 vertices[i].position, "#4c9f70", true,
+                 max (3 * builder.line_unit, env->as_length ("0.06cm")));
+    target_ids << vertices[i].id;
+    target_halos << composite_box (decorate (ip), target.boxes, target.xs, target.ys);
   }
 
   box diagram= commutative_diagram_box (
     ip, builder.boxes, builder.xs, builder.ys,
     fr, box_width, box_height);
+  // Pointer motion changes only decoration. Reuse the document's boxes and
+  // label geometry; do not re-enter evaluation or layout to draw a preview.
+  set_commutative_diagram_preview (diagram,
+    [body, ip, fr, line_unit= builder.line_unit, target_ids, target_halos] () -> box {
+      auto session= cd_lookup_session (body);
+      cd_geometry geometry;
+      if (!session || !cd_session_drag_geometry (body, session, geometry))
+        return box ();
+      cd_box_builder preview (ip, fr, line_unit);
+      preview.curve (geometry, "#3976c5", 2 * line_unit, "dashed");
+      cd_add_open_head (preview, geometry.p[3],
+                        cd_bezier_tangent (geometry, 1.0), "#3976c5");
+      for (int i=0; i<N(target_ids); ++i)
+        if (target_ids[i] == session->drag_target) preview.add (target_halos[i]);
+      return composite_box (decorate (ip), preview.boxes, preview.xs, preview.ys);
+    });
   tree spring (HTAB, "0fn");
   if (N(a) == 0)
     print (empty_box (decorate_left (ip), 0, 0, 0, env->fn->yx));

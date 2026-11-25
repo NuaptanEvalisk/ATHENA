@@ -398,6 +398,13 @@ edit_interface_rep::commutative_diagram_pointer_event (
   auto session= commutative_diagram_session_;
   cd_point point (x, y);
 
+  // Leaf-box crossings synthesize leave/enter even within the same canvas.
+  // A captured gesture owns its decorations until release; hover must not
+  // clear and rebuild them as the pointer crosses labels or arrow segments.
+  if (session->interaction != "idle" &&
+      (message == "move" || message == "enter" || message == "leave"))
+    return true;
+
   auto refresh= [&] {
     typeset_invalidate_presentation (path_up (body_path));
     invalidate_all ();
@@ -489,8 +496,10 @@ edit_interface_rep::commutative_diagram_pointer_event (
         tree occupied= cd_nearest_vertex (body, snapped, 0.20);
         if (!is_compound (occupied, "cd-vertex", 4) ||
             cd_vertex_id (occupied) == cd_vertex_id (vertex)) {
-          assign (body_path * index * 1, tree (as_string (snapped.x)));
-          assign (body_path * index * 2, tree (as_string (snapped.y)));
+          if (snapped.x != cd_vertex_x (vertex))
+            assign (body_path * index * 1, tree (as_string (snapped.x)));
+          if (snapped.y != cd_vertex_y (vertex))
+            assign (body_path * index * 2, tree (as_string (snapped.y)));
         }
       }
     }
@@ -521,7 +530,8 @@ edit_interface_rep::commutative_diagram_pointer_event (
         }
       }
     }
-    refresh ();
+    // mouse_message already invalidated the diagram's paint bounds. Only
+    // actual vertex assignments above require layout; an arrow preview does not.
     return true;
   }
 

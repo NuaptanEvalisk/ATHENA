@@ -10,12 +10,14 @@
 
 #include "Typesetting/Boxes/composite.hpp"
 #include "Typesetting/Boxes/construct.hpp"
+#include "Typesetting/Boxes/commutative_diagram_preview.hpp"
 #include "frame.hpp"
 #include "colors.hpp"
 #include <cmath>
 
 struct commutative_diagram_box_rep: public composite_box_rep {
   frame fr;
+  std::function<box()> preview;
   SI old_clip_x1, old_clip_y1, old_clip_x2, old_clip_y2;
 
   commutative_diagram_box_rep (path ip, array<box> bs,
@@ -79,10 +81,23 @@ struct commutative_diagram_box_rep: public composite_box_rep {
   }
 
   void post_display (renderer& ren) override {
+    if (ren->is_screen && preview) {
+      box overlay= preview ();
+      if (!is_nil (overlay)) {
+        rectangles rs;
+        overlay->redraw (ren, path (), rs);
+      }
+    }
     ren->set_clipping (old_clip_x1, old_clip_y1,
                        old_clip_x2, old_clip_y2, true);
   }
 };
+
+void
+set_commutative_diagram_preview (box diagram, std::function<box()> preview) {
+  static_cast<commutative_diagram_box_rep*> (diagram.operator-> ())->preview=
+    std::move (preview);
+}
 
 box
 commutative_diagram_box (path ip, array<box> bs,
