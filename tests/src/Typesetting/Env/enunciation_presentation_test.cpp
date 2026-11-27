@@ -417,6 +417,61 @@ private slots:
     QCOMPARE (context.h1["external-reference"], tree (TUPLE, "rebound", "9"));
     QVERIFY (env->touched["external-reference"]);
   }
+  void replayedContextsReuseOnlyAdmittedIdenticalInputs () {
+    using namespace athena::contracts;
+    Environment context;
+    edit_env env= context.env;
+    env->write ("replay-input", "one");
+    context.h2 ("replay-reference")= tuple ("reference", "1");
+    const evaluation_environment_checkpoint base (*env.operator-> ());
+    const auto boundary= std::make_shared<const evaluation_boundary> ();
+    auto events= std::make_shared<contract_event_block> ();
+    events->records= {
+      variable_query {"replay-input", true, node::frozen_tree (tree ("one"))},
+      external_query {external_source::reference, "replay-reference", false, true,
+                      node::frozen_tree (tuple ("reference", "1"))},
+      variable_write {"replay-output", node::frozen_tree (tree ("result"))}, boundary};
+    evaluation_context_replays replays;
+    std::shared_ptr<const evaluation_environment_checkpoint> original;
+    for (int pass=0; pass<2; ++pass) {
+      base.restore (*env.operator-> ());
+      evaluation_context_capture capture (*env.operator-> (), base, replays);
+      QVERIFY (env->replay_contract_events (events, true));
+      const auto contexts= capture.contexts ();
+      const auto* recorded= contexts.find (boundary);
+      QVERIFY (recorded);
+      QCOMPARE ((*recorded)->value ("replay-output"), tree ("result"));
+      if (pass == 0) original= *recorded;
+      else QVERIFY (*recorded == original);
+      capture.commit_replays ();
+    }
+    base.restore (*env.operator-> ());
+    env->write ("replay-unqueried", "changed");
+    {
+      const evaluation_environment_checkpoint changed (*env.operator-> ());
+      evaluation_context_capture capture (*env.operator-> (), changed, replays);
+      QVERIFY (env->replay_contract_events (events, true));
+      const auto contexts= capture.contexts ();
+      const auto* recorded= contexts.find (boundary);
+      QVERIFY (recorded && *recorded != original);
+      QCOMPARE ((*recorded)->value ("replay-unqueried"), tree ("changed"));
+    }
+    base.restore (*env.operator-> ());
+    context.h2 ("replay-reference")= tuple ("changed", "1");
+    {
+      evaluation_context_capture capture (*env.operator-> (), base, replays);
+      QVERIFY (!env->replay_contract_events (events, true));
+      QVERIFY (!capture.contexts ().find (boundary));
+    }
+    context.h2 ("replay-reference")= tuple ("reference", "1");
+    env->write ("replay-input", "different");
+    {
+      const evaluation_environment_checkpoint changed (*env.operator-> ());
+      evaluation_context_capture capture (*env.operator-> (), changed, replays);
+      QVERIFY (!env->replay_contract_events (events, true));
+    }
+  }
+
   void withPackageEvaluatesNestedDeclarationsAndRestoresOnlyItsWrites () {
     Environment context;
     QTemporaryDir root;

@@ -146,11 +146,19 @@ public:
   tree effective_value (string name) const;
   const athena::contracts::contract_scope& contract_context () const { return contracts; }
   bool same_field_context (const evaluation_environment_checkpoint&) const;
+  bool same_replay_context (const evaluation_environment_checkpoint&) const;
   std::shared_ptr<const athena::contracts::detached_environment> detach () const;
 };
 
 using prepared_context_index= immer::map<athena::contracts::evaluation_boundary_handle,
   std::shared_ptr<const evaluation_environment_checkpoint>>;
+
+struct evaluation_context_replay {
+  evaluation_environment_checkpoint incoming, outgoing;
+  prepared_context_index boundaries;
+};
+using evaluation_context_replays= std::map<athena::contracts::contract_event_log,
+  std::shared_ptr<const evaluation_context_replay>>;
 
 // Contexts are prepared by real execution or admitted replay. Getters select
 // them without walking event prefixes or copying the complete variable table.
@@ -164,8 +172,11 @@ public:
   };
 private:
   state recorded;
+  evaluation_context_replays& previous_replays;
+  evaluation_context_replays next_replays;
 public:
-  evaluation_context_capture (edit_env_rep&, const evaluation_environment_checkpoint&);
+  evaluation_context_capture (edit_env_rep&, const evaluation_environment_checkpoint&,
+                              evaluation_context_replays&);
   ~evaluation_context_capture ();
   evaluation_context_capture (const evaluation_context_capture&)= delete;
   evaluation_context_capture& operator= (const evaluation_context_capture&)= delete;
@@ -177,6 +188,7 @@ public:
   state snapshot () const { return recorded; }
   void restore (state value) { recorded= std::move (value); }
   prepared_context_index contexts () const { return recorded.boundaries; }
+  void commit_replays () { previous_replays= std::move (next_replays); }
   std::optional<athena::contracts::evaluation_effects> replay (
     const athena::contracts::contract_event_log&,
     const athena::contracts::variable_lookup&,

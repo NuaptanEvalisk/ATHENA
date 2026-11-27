@@ -1429,7 +1429,6 @@ buffer_actor::dispatch (actor_command_record& command) {
       }
     } complete {editor, command.argument[5] != 0};
     if (editor != nullptr) {
-      const auto source_before= source_epoch ();
       string kind= actor_text_registry::instance ().take (command.payload0);
       owned_actor_blob payload=
         actor_blob_registry::instance ().take (command.payload1);
@@ -1444,8 +1443,6 @@ buffer_actor::dispatch (actor_command_record& command) {
         static_cast<SI> (command.argument[1]),
         static_cast<int> (command.argument[2]),
         static_cast<time_t> (command.argument[3]), std::move (data));
-      if (source_epoch () != source_before)
-        editor->mark_native_ink_interaction_dirty ();
     }
     else {
       (void) actor_text_registry::instance ().discard (command.payload0);
@@ -2530,9 +2527,7 @@ buffer_actor::dispatch (actor_command_record& command) {
   }
 
   if (editor != nullptr &&
-      (command.kind == actor_command_kind::key_press ||
-       command.kind == actor_command_kind::text_input ||
-       command.kind == actor_command_kind::native_ink_stroke ||
+      (command.kind == actor_command_kind::native_ink_stroke ||
        command.kind == actor_command_kind::native_drawing_recognition ||
        command.kind == actor_command_kind::native_drawing_transform ||
        command.kind == actor_command_kind::native_drawing_insert_space ||

@@ -257,8 +257,10 @@ tree evaluation_environment_checkpoint::effective_value (string name) const {
 }
 
 evaluation_context_capture::evaluation_context_capture (
-    edit_env_rep& owner, const evaluation_environment_checkpoint& base):
-  env (owner), previous (owner.recorded_contexts), recorded {base, {}} {
+    edit_env_rep& owner, const evaluation_environment_checkpoint& base,
+    evaluation_context_replays& replays):
+  env (owner), previous (owner.recorded_contexts), recorded {base, {}},
+  previous_replays (replays) {
   env.recorded_contexts= this;
 }
 
@@ -302,6 +304,27 @@ evaluation_context_capture::replay (
     const athena::contracts::package_matcher& packages,
     const athena::contracts::reference_write_observer& reference) {
   using namespace athena::contracts;
+  // Admission still checks every dependency and replays reference effects.
+  // Only the immutable boundary checkpoints are reused for identical inputs.
+  recorded.current.contracts= env.contract_state.contracts;
+  recorded.current.inputs= env.inputs.snapshot ();
+  const auto cached= previous_replays.find (events);
+  if (cached != previous_replays.end () &&
+      recorded.current.same_replay_context (cached->second->incoming)) {
+    auto effects= resolve_evaluation_effects (events, env.contract_state.contracts, lookup,
+      execution_resolution::cache_admission, external, packages, {}, reference);
+    if (!effects) return {};
+    for (const auto& [boundary, context]: cached->second->boundaries)
+      recorded.boundaries= std::move (recorded.boundaries).set (boundary, context);
+    recorded.current= cached->second->outgoing;
+    // Identical admitted execution also has the same outgoing contract state.
+    // Keep its receipts stable so following siblings can reuse their contexts.
+    effects->contracts= recorded.current.contracts;
+    next_replays.emplace (events, cached->second);
+    return effects;
+  }
+  const auto start= recorded.current;
+  prepared_context_index boundaries;
   auto draft= recorded;
   const auto incoming= draft.current.overrides;
   evaluation_variable_overlay previous_variables;
@@ -333,13 +356,16 @@ evaluation_context_capture::replay (
     [&] (const auto& boundary, const auto& contracts, const auto& variables) {
       advance (variables);
       draft.current.contracts= contracts;
-      draft.boundaries= std::move (draft.boundaries).set (boundary,
-        std::make_shared<const evaluation_environment_checkpoint> (draft.current));
+      auto context= std::make_shared<const evaluation_environment_checkpoint> (draft.current);
+      draft.boundaries= std::move (draft.boundaries).set (boundary, context);
+      boundaries= std::move (boundaries).set (boundary, std::move (context));
     }, reference);
   if (!effects) return {};
   advance (effects->variables);
   draft.current.contracts= effects->contracts;
   recorded= std::move (draft);
+  next_replays.emplace (events, std::make_shared<const evaluation_context_replay> (
+    evaluation_context_replay {start, recorded.current, std::move (boundaries)}));
   return effects;
 }
 
@@ -389,6 +415,12 @@ bool evaluation_environment_checkpoint::same_field_context (
         value (key) != before.value (key)) return false;
   }
   return true;
+}
+
+bool evaluation_environment_checkpoint::same_replay_context (
+    const evaluation_environment_checkpoint& before) const {
+  return contracts.same_state (before.contracts) && sources == before.sources &&
+    argument_sources == before.argument_sources && same_field_context (before);
 }
 
 void athena::contracts::detached_environment::restore (edit_env_rep& state) const {

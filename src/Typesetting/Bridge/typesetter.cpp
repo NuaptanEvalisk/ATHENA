@@ -253,12 +253,13 @@ typesetter_rep::typeset () {
   while (true) {
     evaluation_environment_transaction execution (*env.operator-> ());
     auto base= std::make_shared<const evaluation_environment_checkpoint> (*env.operator-> ());
-    evaluation_context_capture contexts (*env.operator-> (), *base);
+    evaluation_context_capture contexts (*env.operator-> (), *base, execution_replays);
     try {
       box result= typeset_pass ();
       execution.commit ();
       execution_base= std::move (base);
       execution_contexts= contexts.contexts ();
+      contexts.commit_replays ();
       return result;
     }
     catch (...) {

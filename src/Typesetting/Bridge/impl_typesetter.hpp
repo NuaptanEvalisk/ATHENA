@@ -23,6 +23,7 @@ public:
   bridge       br;
   std::shared_ptr<const evaluation_environment_checkpoint> execution_base;
   prepared_context_index execution_contexts;
+  evaluation_context_replays execution_replays;
   std::vector<typesetting_failure> layout_failures;
   std::shared_ptr<rectangles> change_log= std::make_shared<rectangles> ();
   array<brush> old_bgs;
