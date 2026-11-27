@@ -1025,6 +1025,7 @@ WikilinkSearchPage::WikilinkSearchPage (QWidget* parent)
   for (const WikilinkEnunciationFilterEntry& entry: wikilink_enunciation_filters ())
     enunciationCombo->addItem (entry.label, entry.tag);
   enunciationCombo->setMinimumWidth (190);
+  enunciationCombo->setMinimumHeight (enunciationCombo->sizeHint ().height ());
   caseInsensitiveCheck= new QCheckBox ("Case-insensitive", this);
   caseInsensitiveCheck->setChecked (
     get_preference (wikilink_search_case_pref, "off") == "on");
@@ -1086,7 +1087,6 @@ WikilinkSearchPage::WikilinkSearchPage (QWidget* parent)
   previewTitle= new QLabel ("Select a search result to preview it.", this);
   configurePreviewTitle (previewTitle);
   previewHost= new QWidget (this);
-  previewHost->setMinimumHeight (360);
   previewHost->setSizePolicy (QSizePolicy::Ignored, QSizePolicy::Expanding);
   QVBoxLayout* previewHostLayout= new QVBoxLayout (previewHost);
   previewHostLayout->setContentsMargins (0, 0, 0, 0);
@@ -1113,9 +1113,10 @@ WikilinkSearchPage::WikilinkSearchPage (QWidget* parent)
   matching->addWidget (caseInsensitiveCheck);
   matching->addSpacing (12);
   matching->addWidget (fuzzyCheck);
+  matching->addSpacing (12);
+  matching->addWidget (neighborhoodsCheck);
   matching->addStretch ();
   filters->addLayout (matching, 1, 1, 1, 3);
-  filters->addWidget (neighborhoodsCheck, 2, 1, 1, 3);
 
   QWidget* left= new QWidget (this);
   QVBoxLayout* leftLayout= new QVBoxLayout (left);
@@ -1155,7 +1156,8 @@ WikilinkSearchPage::WikilinkSearchPage (QWidget* parent)
   setTabOrder (namespaceCombo, enunciationCombo);
   setTabOrder (enunciationCombo, caseInsensitiveCheck);
   setTabOrder (caseInsensitiveCheck, fuzzyCheck);
-  setTabOrder (fuzzyCheck, resultList);
+  setTabOrder (fuzzyCheck, neighborhoodsCheck);
+  setTabOrder (neighborhoodsCheck, resultList);
   setTabOrder (resultList, anchorList);
   setTabOrder (anchorList, displayEdit);
   setTabOrder (displayEdit, insertButton);

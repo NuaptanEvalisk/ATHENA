@@ -58,6 +58,7 @@ struct Options {
 struct Incident {
   fs::path directory;
   Clock::time_point detected_at;
+  Clock::duration capture_time {};
   std::uint64_t last_sequence= 0;
   std::size_t next_capture= 0;
   std::uint64_t number= 0;
@@ -356,8 +357,8 @@ void run_gdb (const Options& options, pid_t child_pid,
     }
     std::string pid_text= std::to_string (child_pid);
     const char* trace_command= capture_index == 0
-      ? "thread apply all bt 80"
-      : "thread apply all bt full 40";
+      ? "thread apply all -ascending bt 80"
+      : "thread apply all -ascending bt full 40";
     execlp (options.gdb_path.c_str (), options.gdb_path.c_str (),
             "-q", "-nx", "-batch",
             "-iex", "set debuginfod enabled off",
@@ -368,6 +369,8 @@ void run_gdb (const Options& options, pid_t child_pid,
             "-ex", "handle SIGPWR nostop noprint pass",
             "-ex", "handle SIGXCPU nostop noprint pass",
             "-ex", "handle SIGPIPE nostop noprint pass",
+            "-ex", "thread 1",
+            "-ex", "bt 80",
             "-ex", "info threads",
             "-ex", trace_command,
             "-p", pid_text.c_str (), static_cast<char*> (nullptr));
@@ -595,8 +598,13 @@ static int supervise_child (const Options& options, bool& restart_requested) {
 
     if (incident && incident->next_capture < options.capture_schedule_ms.size ()) {
       int offset= options.capture_schedule_ms[incident->next_capture];
-      if (now - incident->detected_at >= Milliseconds (offset))
+      if (now - incident->detected_at - incident->capture_time >= Milliseconds (offset)) {
+        const auto started= Clock::now ();
         capture_incident (options, child_pid, *incident);
+        // A GDB attachment stops the child. Give it the scheduled running
+        // time between samples instead of immediately catching up on captures.
+        incident->capture_time += Clock::now () - started;
+      }
     }
   }
 
