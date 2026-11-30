@@ -510,6 +510,12 @@ void native_link_go_to_url (url target, std::optional<path> from) {
   if (history) cursor_history_add (*from);
   if (native_vault_navigate_url (target, history)) return;
   const string text= as_string (target, URL_SYSTEM);
+  if (starts (text, "#")) {
+    editor ed= get_current_editor ();
+    ed->go_to_label (split_link_url (target).second);
+    if (history) cursor_history_add (ed->the_path ());
+    return;
+  }
   const std::string original (text.data (), N(text));
   const string root= is_rooted (target) ? get_root (target) : string ("default");
   const bool wikilink= is_rooted_tmfs (target, "wikilink") || is_rooted_tmfs (target, "Wikilink");
