@@ -77,8 +77,6 @@ QTMAction::QTMAction (QObject *parent) : QAction (parent) {
 #endif
     setFont (fn);
   }
-  else if (use_system_action_font)
-    setFont (qApp->font ());
 }
 
 QTMAction::~QTMAction() { 
@@ -410,8 +408,6 @@ QTMMenuWidget::paintEvent(QPaintEvent* e) {
 
 QTMLazyMenu::QTMLazyMenu (promise<widget> _pm, QWidget* p, bool right)
 : QMenu (p), promise_widget (_pm), show_right (right) {
-  if (QApplication::platformName ().startsWith (QStringLiteral ("wayland")))
-    setFont (qApp->font ());
   QObject::connect (this, &QMenu::aboutToShow, this, &QTMLazyMenu::force);
 }
 
@@ -439,8 +435,6 @@ QTMLazyMenu::attachTo (QAction* a) {
 void
 QTMLazyMenu::transferActions (QList<QAction*>* from) {
   if (from == NULL) return;
-  if (QApplication::platformName ().startsWith (QStringLiteral ("wayland")))
-    setFont (qApp->font ());
   QList<QAction*> list = actions();
   while (!list.isEmpty()) {
     QAction* a = list.takeFirst();
@@ -449,8 +443,6 @@ QTMLazyMenu::transferActions (QList<QAction*>* from) {
   }
   while (!from->isEmpty()) {
     QAction* a = from->takeFirst();
-    if (QApplication::platformName ().startsWith (QStringLiteral ("wayland")))
-      a->setFont (qApp->font ());
     a->setParent (this);
     addAction (a);
   }

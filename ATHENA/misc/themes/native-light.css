@@ -3,10 +3,6 @@
 * General
 ****************************************************************************/
 
-QWidget {
-    font-size: 14px;
-}
-
 /* Page and slide captions are secondary to their preview images. */
 QListWidget#athenaThumbnailsList {
     font-size: 11px;
@@ -15,14 +11,6 @@ QListWidget#athenaThumbnailsList {
 QFileDialog {
     min-width: 800px;
     min-height: 600px;
-}
-
-QMenu::item:disabled {
-    color: #A0A0A0;
-}
-
-QMenu::item * {
-    margin: 3px;
 }
 
 QStatusBar::item, QStatusBar QWidget {
@@ -247,12 +235,6 @@ QDockWidget#bottomTools QWidget#discrete QPushButton:pressed {
 /****************************************************************************
 * Compact ATHENA menu and toolbars
 ****************************************************************************/
-
-QMenuBar {
-    padding: 0px;
-    margin: 0px;
-    spacing: 0px;
-}
 
 #mainToolBar, #modeToolBar, #focusToolBar, #menuToolBar,
 #mainToolBar QWidget, #modeToolBar QWidget, #focusToolBar QWidget,

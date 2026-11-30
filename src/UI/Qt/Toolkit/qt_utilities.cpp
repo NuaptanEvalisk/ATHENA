@@ -228,38 +228,6 @@ operator << (tm_ostream& out, QRect rect) {
   << rect.width() << "," << rect.height() << ")";
 }
 
-void
-qt_sync_wayland_logical_widget_font (QWidget* widget) {
-  if (widget == NULL || qApp == NULL ||
-      !QApplication::platformName ().startsWith (QStringLiteral ("wayland")))
-    return;
-
-  static bool syncing= false;
-  if (syncing) return;
-
-  QFont app_font= qApp->font ();
-  QFontInfo app_info (app_font);
-  int app_pixel= app_font.pixelSize () > 0 ? app_font.pixelSize ()
-                                           : app_info.pixelSize ();
-  if (app_pixel <= 0) return;
-
-  QFont widget_font= widget->font ();
-  QFontInfo widget_info (widget_font);
-  int widget_pixel= widget_font.pixelSize () > 0 ? widget_font.pixelSize ()
-                                                 : widget_info.pixelSize ();
-  if (widget_pixel <= 0 || widget_pixel >= app_pixel) return;
-
-  QFont scaled= app_font;
-  if (widget_info.bold ()) scaled.setBold (true);
-  if (widget_info.italic ()) scaled.setItalic (true);
-  if (widget_info.underline ()) scaled.setUnderline (true);
-  if (widget_info.strikeOut ()) scaled.setStrikeOut (true);
-
-  syncing= true;
-  widget->setFont (scaled);
-  syncing= false;
-}
-
 /******************************************************************************
  * Conversion of data types
  ******************************************************************************/
@@ -1244,45 +1212,6 @@ scale_px (string s) {
   return r;
 }
 
-static bool
-qt6_wayland_platform () {
-  return QApplication::platformName ().startsWith (QStringLiteral ("wayland"));
-}
-
-static string
-strip_wayland_font_sizes (string s) {
-  if (!qt6_wayland_platform ()) return s;
-
-  // The application font is already converted to an integer size from KWin's
-  // logical output scale.  Letting Qt style sheets override it with font-size
-  // declarations reintroduces the poor CMU Typewriter metrics which occur on
-  // QtWayland fractional-scale sessions.
-  string r;
-  for (int i=0; i<N(s); ) {
-    int start= i;
-    while (start>0 && s[start-1] != '{' && s[start-1] != ';')
-      start--;
-    int p= start;
-    while (p<i && (s[p] == ' ' || s[p] == '\n' || s[p] == '\t' ||
-                   s[p] == '\r'))
-      p++;
-    if (test (s, p, "font-size")) {
-      int q= p + 9;
-      while (q<N(s) && (s[q] == ' ' || s[q] == '\n' || s[q] == '\t' ||
-                        s[q] == '\r'))
-        q++;
-      if (q<N(s) && s[q] == ':') {
-        while (q<N(s) && s[q] != ';' && s[q] != '}') q++;
-        if (q<N(s) && s[q] == ';') q++;
-        i= q;
-        continue;
-      }
-    }
-    r << s[i++];
-  }
-  return r;
-}
-
 void
 init_style_sheet (QApplication* app) {
   string ss;
@@ -1319,12 +1248,10 @@ init_style_sheet (QApplication* app) {
     if (!use_unified_toolbar ||
         get_preference ("main icon bar", "off") != "off")
       ss= replace (ss, "Nounim", "");
-    ss= strip_wayland_font_sizes (ss);
     ss= scale_px (ss);
     current_style_sheet= ss;
     app->setStyleSheet (to_qstring (current_style_sheet));
   }
-  athena_resync_wayland_ui_fonts ();
 }
 
 void

@@ -75,25 +75,7 @@
 #include <QLibraryInfo>
 #include <QImage>
 #include <QUrl>
-#include <QApplication>
-#include <QCheckBox>
-#include <QComboBox>
-#include <QDialog>
-#include <QDockWidget>
-#include <QGroupBox>
-#include <QLabel>
-#include <QLineEdit>
-#include <QMainWindow>
-#include <QMenu>
-#include <QMenuBar>
 #include <QMessageBox>
-#include <QPushButton>
-#include <QRadioButton>
-#include <QStatusBar>
-#include <QTabBar>
-#include <QTabWidget>
-#include <QToolBar>
-#include <QToolButton>
 #include <QThread>
 
 #include "UI/Qt/Shell/QTMGuiHelper.hpp"
@@ -161,66 +143,6 @@ tm_sleep () {
 }
 #endif
 
-static void
-athena_sync_logical_ui_font (const QFont& font) {
-  if (qApp == nullptr) return;
-
-  const char* class_names[]= {
-    "QWidget",
-    "QMainWindow",
-    "QDialog",
-    "QMenuBar",
-    "QMenu",
-    "QToolBar",
-    "QToolButton",
-    "QTabBar",
-    "QTabWidget",
-    "QStatusBar",
-    "QDockWidget",
-    "QComboBox",
-    // QComboMenuDelegate reads this private registry entry instead of the
-    // popup view font when painting non-native combo box menus.
-    "QComboMenuItem",
-    "QLineEdit",
-    "QPushButton",
-    "QCheckBox",
-    "QRadioButton",
-    "QLabel",
-    "QGroupBox"
-  };
-  for (const char* class_name: class_names)
-    qApp->setFont (font, class_name);
-
-  for (QWidget* widget: QApplication::allWidgets ()) {
-    if (qobject_cast<QMainWindow*> (widget) ||
-        qobject_cast<QDialog*> (widget) ||
-        qobject_cast<QMenuBar*> (widget) ||
-        qobject_cast<QMenu*> (widget) ||
-        qobject_cast<QToolBar*> (widget) ||
-        qobject_cast<QToolButton*> (widget) ||
-        qobject_cast<QTabBar*> (widget) ||
-        qobject_cast<QTabWidget*> (widget) ||
-        qobject_cast<QStatusBar*> (widget) ||
-        qobject_cast<QDockWidget*> (widget) ||
-        qobject_cast<QComboBox*> (widget) ||
-        qobject_cast<QLineEdit*> (widget) ||
-        qobject_cast<QPushButton*> (widget) ||
-        qobject_cast<QCheckBox*> (widget) ||
-        qobject_cast<QRadioButton*> (widget) ||
-        qobject_cast<QLabel*> (widget) ||
-        qobject_cast<QGroupBox*> (widget))
-      widget->setFont (font);
-  }
-}
-
-void
-athena_resync_wayland_ui_fonts () {
-  if (qApp == nullptr ||
-      !QApplication::platformName ().startsWith (QStringLiteral ("wayland")))
-    return;
-  athena_sync_logical_ui_font (qApp->font ());
-}
-
 void
 athena_initialize_wayland_ui_scale () {
   if (qApp == nullptr ||
@@ -255,8 +177,6 @@ athena_initialize_wayland_ui_scale () {
     retina_icons= get_user_preference ("retina-icons") == "on"? 2: 1;
   if (has_user_preference ("retina-scale"))
     retina_scale= as_double (get_user_preference ("retina-scale"));
-
-  athena_sync_logical_ui_font (qApp->font ());
 }
 
 /******************************************************************************

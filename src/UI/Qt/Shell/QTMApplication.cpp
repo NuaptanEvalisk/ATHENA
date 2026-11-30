@@ -239,12 +239,6 @@ bool QTMApplication::notify (QObject* receiver, QEvent* event)
       }
     }
 
-    if (receiver != NULL && event != NULL &&
-        (event->type () == QEvent::Polish ||
-         event->type () == QEvent::Show ||
-         event->type () == QEvent::FontChange))
-      qt_sync_wayland_logical_widget_font (qobject_cast<QWidget*> (receiver));
-
     if (gestureDebugEnabled () && event != NULL && (
           event->type () == QEvent::TouchBegin ||
           event->type () == QEvent::TouchUpdate ||
