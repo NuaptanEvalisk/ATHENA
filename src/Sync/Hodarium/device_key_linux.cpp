@@ -2,6 +2,7 @@
 #include "Sync/Hodarium/device_identity.hpp"
 #include "Sync/Hodarium/device_key_internal.hpp"
 #include <libsecret/secret.h>
+#include <atomic>
 #include <cstring>
 #include <memory>
 #include <mutex>
@@ -43,11 +44,14 @@ struct call_budget {
   std::mutex mutex;
   std::condition_variable wake;
   bool finished= false;
+  std::atomic<bool> deadline_elapsed {false};
   std::thread deadline;
   call_budget (): deadline ([this] {
     std::unique_lock lock (mutex);
-    if (!wake.wait_for (lock, std::chrono::seconds (15), [this] { return finished; }))
+    if (!wake.wait_for (lock, std::chrono::seconds (15), [this] { return finished; })) {
+      deadline_elapsed= true;
       g_cancellable_cancel (cancel.get ());
+    }
   }) {
     std::lock_guard lock (calls_mutex);
     calls.push_back (cancel.get ());
@@ -63,22 +67,27 @@ struct hash_free { void operator() (GHashTable* p) const { g_hash_table_unref (p
 struct list_free { void operator() (GList* p) const { g_list_free_full (p, g_object_unref); } };
 struct value_free { void operator() (SecretValue* p) const { secret_value_unref (p); } };
 struct error {
+  const call_budget& budget;
   GError* value= nullptr;
   ~error () { if (value) g_error_free (value); }
-  void check () const {
+  void check (const char* operation) const {
     if (!value) return;
-    if (g_error_matches (value, SECRET_ERROR, SECRET_ERROR_IS_LOCKED))
-      throw key_store_error (key_store_failure::locked,
-        "Unlock the system secret store to use Hodarium");
-    throw key_store_error (key_store_failure::unavailable,
-      "Hodarium cannot access the system Secret Service");
+    const bool locked= g_error_matches (value, SECRET_ERROR, SECRET_ERROR_IS_LOCKED);
+    std::string message= std::string ("Secret Service: ") + operation + ": " +
+      value->message + " [" + g_quark_to_string (value->domain) + ":" +
+      std::to_string (value->code) + "]";
+    if (g_error_matches (value, G_IO_ERROR, G_IO_ERROR_CANCELLED) && budget.deadline_elapsed)
+      message += " (Hodarium's 15-second deadline elapsed)";
+    if (locked) message += ". Unlock the system secret store to use Hodarium.";
+    throw key_store_error (locked ? key_store_failure::locked : key_store_failure::unavailable,
+                           message.c_str ());
   }
 };
-object<SecretService> service (GCancellable* cancel) {
-  error e;
+object<SecretService> service (const call_budget& budget) {
+  error e {budget};
   object<SecretService> result (secret_service_open_sync (SECRET_TYPE_SERVICE,
-    "org.freedesktop.secrets", SECRET_SERVICE_OPEN_SESSION, cancel, &e.value));
-  e.check ();
+    "org.freedesktop.secrets", SECRET_SERVICE_OPEN_SESSION, budget.cancel.get (), &e.value));
+  e.check ("open session with org.freedesktop.secrets");
   if (!result) throw key_store_error (key_store_failure::unavailable,
     "No system Secret Service is available for Hodarium");
   return result;
@@ -92,12 +101,12 @@ std::unique_ptr<GHashTable, hash_free> attributes (const std::string& handle, co
 void store_protected_seed (const std::string& handle, const unsigned char* seed, secret_kind kind) {
   const auto* selected= secret_schema (kind);
   call_budget budget;
-  auto connection= service (budget.cancel.get ());
-  error e;
+  auto connection= service (budget);
+  error e {budget};
   object<SecretCollection> collection (secret_collection_for_alias_sync (
     connection.get (), SECRET_COLLECTION_DEFAULT, SECRET_COLLECTION_NONE,
     budget.cancel.get (), &e.value));
-  e.check ();
+  e.check ("resolve default collection");
   if (!collection) throw key_store_error (key_store_failure::unavailable,
     "Create a default system secret collection before enabling Hodarium");
   if (secret_collection_get_locked (collection.get ()))
@@ -109,20 +118,20 @@ void store_protected_seed (const std::string& handle, const unsigned char* seed,
   object<SecretItem> item (secret_item_create_sync (collection.get (), selected,
     attrs.get (), secret_label (kind), value.get (),
     SECRET_ITEM_CREATE_NONE, budget.cancel.get (), &e.value));
-  e.check ();
+  e.check ("create secret item");
   if (!item) throw key_store_error (key_store_failure::unavailable,
     "Could not store Hodarium identity in the system secret collection");
 }
 void load_protected_seed (const std::string& handle, unsigned char* seed, secret_kind kind) {
   const auto* selected= secret_schema (kind);
   call_budget budget;
-  auto connection= service (budget.cancel.get ());
+  auto connection= service (budget);
   auto attrs= attributes (handle, selected);
-  error e;
+  error e {budget};
   // Include locked matches but neither prompt nor automatically unlock them.
   std::unique_ptr<GList, list_free> items (secret_service_search_sync (
     connection.get (), selected, attrs.get (), SECRET_SEARCH_ALL, budget.cancel.get (), &e.value));
-  e.check ();
+  e.check ("search for secret item");
   if (!items) throw key_store_error (key_store_failure::missing,
     "Protected Hodarium secret is missing; explicit recovery is required");
   if (items->next) throw key_store_error (key_store_failure::corrupt,
@@ -131,7 +140,7 @@ void load_protected_seed (const std::string& handle, unsigned char* seed, secret
   if (secret_item_get_locked (item)) throw key_store_error (key_store_failure::locked,
     "Unlock the system secret store to use Hodarium");
   if (!secret_item_load_secret_sync (item, budget.cancel.get (), &e.value)) {
-    e.check ();
+    e.check ("load secret item");
     throw key_store_error (key_store_failure::unavailable, "Cannot load Hodarium identity");
   }
   std::unique_ptr<SecretValue, value_free> value (secret_item_get_secret (item));
@@ -146,11 +155,11 @@ void load_protected_seed (const std::string& handle, unsigned char* seed, secret
 void delete_protected_seed (const std::string& handle, secret_kind kind) {
   const auto* selected= secret_schema (kind);
   call_budget budget;
-  auto connection= service (budget.cancel.get ());
+  auto connection= service (budget);
   auto attrs= attributes (handle, selected);
-  error e;
+  error e {budget};
   secret_service_clear_sync (connection.get (), selected, attrs.get (), budget.cancel.get (), &e.value);
-  e.check ();
+  e.check ("clear secret item");
 }
 } // namespace athena::hodarium::detail
 
