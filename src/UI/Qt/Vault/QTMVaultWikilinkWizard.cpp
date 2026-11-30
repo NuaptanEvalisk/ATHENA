@@ -1778,7 +1778,7 @@ QTMVaultWikilinkWizard::QTMVaultWikilinkWizard (QWidget* parent)
   availablePage->setSelectionHandler (
     [this] (const QTMVaultArtifactSelection& selection) {
       setResult (selection.relative_path, selection.upper_anchor,
-                 selection.display_text, selection.wikilink_uuid);
+                 selection.display_text, selection.wikilink_uuid, selection.custom_display);
       return resultAccepted;
     });
 

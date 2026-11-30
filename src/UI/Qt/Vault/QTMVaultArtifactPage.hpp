@@ -40,6 +40,7 @@ struct QTMVaultArtifactSelection {
   QString display_text;
   QStringList source_uuids;
   QString wikilink_uuid;
+  bool custom_display= false;
 };
 
 class QTMVaultArtifactPage : public QWizardPage {

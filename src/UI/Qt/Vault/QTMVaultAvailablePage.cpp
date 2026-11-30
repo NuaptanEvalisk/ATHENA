@@ -301,8 +301,9 @@ bool QTMVaultAvailablePage::validatePage () {
   if (!isComplete () || !selectionHandler) return false;
   const auto index= list->currentItem ()->data (Qt::UserRole).toULongLong ();
   const auto& entry= entries.at (index);
+  const QString text= display->text ().trimmed ();
   return selectionHandler ({entry.relative_path, entry.upper, entry.lower,
-    display->text ().trimmed ().isEmpty () ? entry.title : display->text ().trimmed (),
+    text.isEmpty () ? entry.title : text,
     entry.source_uuid.isEmpty () ? QStringList () : QStringList {entry.source_uuid},
-    entry.source_uuid});
+    entry.source_uuid, display->isModified () && !text.isEmpty ()});
 }

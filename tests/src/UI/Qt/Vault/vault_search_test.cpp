@@ -1162,7 +1162,12 @@ void TestVaultSearch::findsStructuredEnunciationTitleFields () {
   set (theorem, properties);
   tree source (DOCUMENT, theorem);
 
+  const auto targets= vault_source_targets (source);
+  const auto row= std::find_if (targets.begin (), targets.end (),
+    [&](const auto& target) { return target.uuid == id; });
+  QVERIFY (row != targets.end ());
   for (const char* term: {"Structured title", "1997", "A. Researcher"}) {
+    QVERIFY (list_filter_score (row->title, term, false, false) >= 0);
     std::vector<VaultContentMatch> matches;
     append_content_matches (matches, source, tree (term), path (), 200,
                             false, false);

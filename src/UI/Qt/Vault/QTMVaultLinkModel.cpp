@@ -16,6 +16,7 @@
 #include "new_buffer.hpp"
 #include "UI/Qt/Vault/QTMVaultPreviewBuilder.hpp"
 #include "Domains/Knowledge/enunciation_model.hpp"
+#include "Document/NodeContracts/native_fields.hpp"
 #include "Document/Model/heading_word_count.hpp"
 #include "node_metadata.hpp"
 #include "compound_virtual_document.hpp"
@@ -157,11 +158,17 @@ vault_source_targets (const tree& body) {
       if (athena::enunciation::is_canonical (value)) {
         kind= QString::fromStdString (registry.kind_name (value));
         title= QString::fromStdString (registry.display_name (value));
-        QStringList names;
-        for (const auto& name: athena::enunciation::names (value)) {
-          const QString text= source_excerpt (name);
-          if (!text.isEmpty ()) names << text;
+        QStringList names, details;
+        const auto* fields= athena::contracts::native_fields (L(value));
+        if (fields) for (const auto& [key, field]: fields->properties) {
+          if (field.editor != athena::contracts::property_editor::title_slot) continue;
+          auto& parts= key == "name" ? names : details;
+          for (const auto& entry: athena::enunciation::title_fields (value, key)) {
+            const QString text= vault_source_text (entry);
+            if (!text.isEmpty ()) parts << text;
+          }
         }
+        names.append (details);
         if (!names.isEmpty ()) title += ": " + names.join (", ");
       }
       else if (athena_heading_level (value) > 0) {
