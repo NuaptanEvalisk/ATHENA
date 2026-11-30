@@ -3,4 +3,4 @@
 #include "tree.hpp"
 tree native_doc_data (tree, tree options);
 tree native_author_data (tree);
-tree native_abstract_data (tree);
+tree native_abstract_data (tree, string);

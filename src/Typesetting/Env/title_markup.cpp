@@ -343,12 +343,14 @@ tree ams_title (tree t) {
   append (main, fields (t, "doc-inactive"));
   return compound ("doc-make-rich-title", hidden, main);
 }
-void abstract_bodies (tree t, tree& out) {
+// Shape comes from the quoted input; indexed ARGs keep rendered text tied
+// to the xmacro's editable source, including inside nested abstract blocks.
+void abstract_bodies (tree t, tree ref, tree& out) {
   if (tag (t, "abstract") && N (t))
-    out << t[0];
+    out << ref;
   else
     for (int i= 0; i < N (t); ++i)
-      abstract_bodies (t[i], out);
+      abstract_bodies (t[i], ref * tree (ARG, as_string (i)), out);
 }
 } // namespace
 tree native_doc_data (tree t, tree options) {
@@ -386,12 +388,13 @@ tree native_author_data (tree t) {
     append (out, fields (t, field));
   return out;
 }
-tree native_abstract_data (tree t) {
+tree native_abstract_data (tree t, string formal) {
   tree options (DOCUMENT), body (DOCUMENT);
   for (auto field : {"abstract-keywords", "abstract-acm", "abstract-arxiv",
                      "abstract-pacs", "abstract-msc"})
-    append (options, fields (t, field));
-  abstract_bodies (t, body);
+    for (int i= 0; i < N (t); ++i)
+      if (tag (t[i], field)) options << tree (ARG, formal, as_string (i));
+  abstract_bodies (t, tree (ARG, formal), body);
   return N (options) ? compound ("render-abstract*", body, options)
                      : compound ("render-abstract", body);
 }

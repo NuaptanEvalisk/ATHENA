@@ -50,7 +50,7 @@
   <binding name="kbd-select-enlarge" native="editing_select_enlarge" returns="void" />
   <binding name="doc-data" native="native_doc_data" returns="tree"><arg type="tree" /><arg type="tree" /></binding>
   <binding name="author-data" native="native_author_data" returns="tree"><arg type="tree" /></binding>
-  <binding name="abstract-data" native="native_abstract_data" returns="tree"><arg type="tree" /></binding>
+  <binding name="abstract-data" native="native_abstract_data" returns="tree"><arg type="tree" /><arg type="string" /></binding>
   <binding name="slide-page-go" native="presentation_switch_to" returns="void"><arg type="int" /></binding>
   <binding name="slide-get-document" native="presentation_slide_document" returns="tree"><arg type="tree" /></binding>
   <binding name="native-slide-insert-title" native="presentation_slide_title" returns="void"><arg type="tree" /></binding>
