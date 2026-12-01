@@ -15,13 +15,20 @@ const cancel = () => {
   void context?.close().catch(() => {});
 };
 
-try {
+async function lookup() {
   const { values, positionals: hashes } = parseArgs({ allowPositionals: true, options: {
+    'revision-ends': { type: 'string' },
+    'first-match': { type: 'boolean' },
     providers: { type: 'string', default: 'libgen,zlibrary,anna' },
     'anna-origin': { type: 'string', default: origins.anna },
     'libgen-origin': { type: 'string', default: origins.libgen },
     'zlibrary-origin': { type: 'string', default: origins.zlibrary },
   } });
+  if (values['revision-ends']) {
+    const { historicalEnds } = await import('./revisions.mjs');
+    console.log(JSON.stringify(await historicalEnds(values['revision-ends'])));
+    return;
+  }
   const providers = [...new Set(values.providers.split(','))];
   if (!hashes.length || hashes.some(hash => !/^[a-f0-9]{32}$/i.test(hash)) ||
       providers.some(provider => !Object.hasOwn(origins, provider)))
@@ -148,8 +155,12 @@ try {
     console.log(JSON.stringify({ md5, status: cancelled ? 'cancelled' :
       results.some(result => result.status === 'found') ? 'found' :
       results.some(result => result.status === 'error') ? 'error' : 'not-found', results }));
-    if (cancelled) break;
+    if (cancelled || (values['first-match'] && results.some(result => result.status === 'found'))) break;
   }
+}
+
+try {
+  await lookup();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

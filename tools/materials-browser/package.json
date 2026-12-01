@@ -4,7 +4,15 @@
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
-  "bin": { "athena-materials-browser": "lookup.mjs" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "playwright-core": "1.65.1" }
+  "bin": {
+    "athena-materials-browser": "lookup.mjs"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "dependencies": {
+    "@peculiar/pdf-core": "2.0.1",
+    "playwright-core": "1.65.1",
+    "reflect-metadata": "0.2.2"
+  }
 }

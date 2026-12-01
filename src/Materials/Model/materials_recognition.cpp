@@ -1887,67 +1887,11 @@ apply_hash_metadata (const QJsonObject& record,
 }
 
 bool
-query_hash_metadata (const fs::path& source,
-                     const MaterialRecognitionOptions& options,
-                     MaterialRecognitionResult& result, std::string& error) {
-  const auto& providers= options.providers;
-  QStringList enabled;
-  if (providers.libgen) enabled << "libgen";
-  if (providers.zlibrary) enabled << "zlibrary";
-  if (providers.annas_archive) enabled << "anna";
-  if (enabled.isEmpty ()) return true;
-  if (options.progress)
-    options.progress ("Waiting for metadata browser lookup; complete any "
-                      "verification in its browser window");
-  // The independent helper owns one persistent profile. Serialize its use,
-  // including when Materials recognition runs on multiple worker threads.
-  static std::mutex browser_mutex;
-  std::unique_lock<std::mutex> lock (browser_mutex, std::defer_lock);
-  while (!lock.try_lock ()) {
-    if (options.cancelled && options.cancelled ()) {
-      error= "Material recognition cancelled";
-      return false;
-    }
-    QThread::msleep (50);
-    QCoreApplication::processEvents (QEventLoop::AllEvents, 25);
-  }
-  QFile file (qpath (source));
-  if (!file.open (QIODevice::ReadOnly)) {
-    error= ss (file.errorString ());
-    return false;
-  }
-  QCryptographicHash hash (QCryptographicHash::Md5);
-  while (!file.atEnd ()) {
-    if (options.cancelled && options.cancelled ()) {
-      error= "Material recognition cancelled";
-      return false;
-    }
-    QByteArray bytes= file.read (1024 * 1024);
-    if (bytes.isEmpty () && file.error () != QFile::NoError) {
-      error= ss (file.errorString ());
-      return false;
-    }
-    hash.addData (bytes);
-  }
-  QString md5= QString::fromLatin1 (hash.result ().toHex ());
-  QByteArray output;
-  std::string diagnostic;
-  QStringList arguments= {"--providers", enabled.join (','),
-    "--anna-origin", qs (providers.annas_archive_origin),
-    "--libgen-origin", qs (providers.libgen_origin),
-    "--zlibrary-origin", qs (providers.zlibrary_origin), md5};
-  bool ok= run_process (providers.metadata_browser_helper, arguments,
-                       360000 * enabled.size (), output, diagnostic,
-                       options.cancelled, true);
-  if (!ok) {
-    QJsonObject failure= QJsonDocument::fromJson (output.trimmed ()).object ();
-    std::string message= json_text (failure.value ("message"));
-    if (!message.empty ()) diagnostic += ": " + message;
-    result.diagnostics.push_back ("Metadata browser: " + diagnostic);
-    return true;
-  }
+apply_hash_response (const QByteArray& line, const QString& md5,
+                     const QStringList& enabled, MaterialRecognitionResult& result,
+                     std::string& error) {
   QJsonParseError parse_error;
-  QJsonDocument document= QJsonDocument::fromJson (output.trimmed (), &parse_error);
+  QJsonDocument document= QJsonDocument::fromJson (line, &parse_error);
   QJsonObject record= document.object ();
   if (parse_error.error != QJsonParseError::NoError || !document.isObject () ||
       record.value ("md5").toString () != md5) {
@@ -1982,6 +1926,102 @@ query_hash_metadata (const fs::path& source,
       else result.diagnostics.push_back (ss (provider) + ": " +
         json_text (entry.value ("status")) + " " + json_text (entry.value ("message")));
     }
+  }
+  return true;
+}
+
+bool
+query_hash_metadata (const fs::path& source,
+                     const MaterialRecognitionOptions& options,
+                     MaterialRecognitionResult& result, std::string& error) {
+  const auto& providers= options.providers;
+  QStringList enabled;
+  if (providers.libgen) enabled << "libgen";
+  if (providers.zlibrary) enabled << "zlibrary";
+  if (providers.annas_archive) enabled << "anna";
+  if (enabled.isEmpty ()) return true;
+  if (options.progress)
+    options.progress ("Waiting for metadata browser lookup; complete any "
+                      "verification in its browser window");
+  // The independent helper owns one persistent profile. Serialize its use,
+  // including when Materials recognition runs on multiple worker threads.
+  static std::mutex browser_mutex;
+  std::unique_lock<std::mutex> lock (browser_mutex, std::defer_lock);
+  while (!lock.try_lock ()) {
+    if (options.cancelled && options.cancelled ()) {
+      error= "Material recognition cancelled";
+      return false;
+    }
+    QThread::msleep (50);
+    QCoreApplication::processEvents (QEventLoop::AllEvents, 25);
+  }
+  QFile file (qpath (source));
+  if (!file.open (QIODevice::ReadOnly)) {
+    error= ss (file.errorString ());
+    return false;
+  }
+  QByteArray output;
+  std::string diagnostic;
+  QList<qint64> ends;
+  if (file.peek (5) == "%PDF-") {
+    bool parsed= run_process (providers.metadata_browser_helper,
+      {"--revision-ends", file.fileName ()}, 30000, output, diagnostic, options.cancelled);
+    if (options.cancelled && options.cancelled ()) {
+      error= "Material recognition cancelled";
+      return false;
+    }
+    const auto revisions= QJsonDocument::fromJson (output);
+    if (parsed && revisions.isArray ()) {
+      for (const auto& value: revisions.array ()) {
+        qint64 end= value.toInteger ();
+        if (end <= (ends.empty () ? 0 : ends.back ()) || end >= file.size ()) {
+          ends.clear ();
+          diagnostic= "invalid revision boundary";
+          break;
+        }
+        ends.append (end);
+      }
+    } else if (parsed) diagnostic= "invalid revision list";
+    if (!diagnostic.empty ())
+      result.diagnostics.push_back ("PDF revision lookup: " + diagnostic);
+  }
+  ends.append (file.size ());
+  QCryptographicHash hash (QCryptographicHash::Md5);
+  QStringList hashes;
+  for (qint64 end: ends) {
+    while (file.pos () < end) {
+      if (options.cancelled && options.cancelled ()) {
+        error= "Material recognition cancelled";
+        return false;
+      }
+      QByteArray bytes= file.read (std::min<qint64> (1024 * 1024, end - file.pos ()));
+      if (bytes.isEmpty ()) {
+        error= file.atEnd () ? "Material file truncated while hashing" : ss (file.errorString ());
+        return false;
+      }
+      hash.addData (bytes);
+    }
+    hashes.append (QString::fromLatin1 (hash.result ().toHex ()));
+  }
+  QStringList arguments= {"--first-match", "--providers", enabled.join (','),
+    "--anna-origin", qs (providers.annas_archive_origin),
+    "--libgen-origin", qs (providers.libgen_origin),
+    "--zlibrary-origin", qs (providers.zlibrary_origin)};
+  arguments.append (hashes);
+  bool ok= run_process (providers.metadata_browser_helper, arguments,
+                       360000 * enabled.size (), output, diagnostic,
+                       options.cancelled, true);
+  if (!ok) {
+    QJsonObject failure= QJsonDocument::fromJson (output.trimmed ()).object ();
+    std::string message= json_text (failure.value ("message"));
+    if (!message.empty ()) diagnostic += ": " + message;
+    result.diagnostics.push_back ("Metadata browser: " + diagnostic);
+    return true;
+  }
+  auto lines= output.trimmed ().split ('\n');
+  for (qsizetype i= 0; i < lines.size () && i < hashes.size (); ++i) {
+    if (!apply_hash_response (lines[i], hashes[i], enabled, result, error)) return false;
+    if (result.external_metadata_used) return true;
   }
   return true;
 }
