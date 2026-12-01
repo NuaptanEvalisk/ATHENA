@@ -174,7 +174,7 @@ records_to_biblatex (const std::vector<MaterialRecord>& records) {
     output += "@" + bib_type (record.item_type) + "{" + record.uuid + ",\n";
     for (const MaterialField& field: record.fields) {
       static const std::set<std::string> accepted= {
-        "title", "date", "publisher", "edition", "volume", "issue", "pages",
+        "title", "subtitle", "date", "publisher", "edition", "volume", "issue", "pages",
         "url", "language", "abstractNote", "note", "location",
         "publicationTitle", "bookTitle", "proceedingsTitle", "conferenceName",
         "series", "number", "rights"};

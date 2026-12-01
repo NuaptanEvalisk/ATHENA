@@ -18,13 +18,13 @@
 #include <QWidget>
 #include <vector>
 
+class QAction;
 class QComboBox;
 class QDragEnterEvent;
 class QDropEvent;
 class QLabel;
 class QLineEdit;
 class QListWidget;
-class QPushButton;
 class QTableWidget;
 struct MaterialRecognitionResult;
 
@@ -79,9 +79,9 @@ private:
   QTableWidget* fieldTable;
   QTableWidget* attachmentTable;
   QLabel* stateLabel;
-  QPushButton* saveButton;
-  QPushButton* deleteButton;
-  QPushButton* reidentifyButton;
+  QAction* saveButton;
+  QAction* deleteButton;
+  QAction* reidentifyButton;
   std::vector<MaterialSearchHit> records;
   MaterialRecord loaded;
   MaterialSchema schema;

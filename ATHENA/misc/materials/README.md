@@ -11,3 +11,6 @@ mappings, and localized labels.
 
 The schema is data served publicly by the Zotero API. Update it deliberately;
 do not replace it with an unpinned network download at runtime.
+
+ATHENA's book schema uses a separate `subtitle` field in place of Zotero's
+`abstractNote`. Other item types retain their upstream field definitions.

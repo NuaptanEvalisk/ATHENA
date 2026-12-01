@@ -3049,19 +3049,138 @@
       }
     },
     {
+      "key": "materials provider annas archive",
+      "type": "boolean",
+      "scope": "active",
+      "default": "off",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "File fingerprint sources",
+        "order": 4,
+        "label": "Query Anna's Archive",
+        "control": "toggle",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 0
+      }
+    },
+    {
+      "key": "materials metadata browser helper",
+      "type": "string",
+      "scope": "active",
+      "default": "athena-materials-browser",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "Browser",
+        "order": 6,
+        "label": "Metadata browser helper executable",
+        "control": "text",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 1
+      }
+    },
+    {
+      "key": "materials annas archive origin",
+      "type": "string",
+      "scope": "active",
+      "default": "https://annas-archive.gl",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "File fingerprint sources",
+        "order": 5,
+        "label": "Anna's Archive site",
+        "control": "text",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 0
+      }
+    },
+    {
+      "key": "materials provider libgen",
+      "type": "boolean",
+      "scope": "active",
+      "default": "off",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "File fingerprint sources",
+        "order": 0,
+        "label": "Query LibGen",
+        "control": "toggle",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 0
+      }
+    },
+    {
+      "key": "materials libgen origin",
+      "type": "string",
+      "scope": "active",
+      "default": "https://libgen.li",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "File fingerprint sources",
+        "order": 1,
+        "label": "LibGen site (li-family JSON API)",
+        "control": "text",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 0
+      }
+    },
+    {
+      "key": "materials provider zlibrary",
+      "type": "boolean",
+      "scope": "active",
+      "default": "off",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "File fingerprint sources",
+        "order": 2,
+        "label": "Query Z-Library",
+        "control": "toggle",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 0
+      }
+    },
+    {
+      "key": "materials zlibrary origin",
+      "type": "string",
+      "scope": "active",
+      "default": "https://z-lib.gd",
+      "ui": {
+        "category": "Materials",
+        "tab": "File Lookup",
+        "section": "File fingerprint sources",
+        "order": 3,
+        "label": "Z-Library site",
+        "control": "text",
+        "category_order": 7,
+        "tab_order": 1,
+        "section_order": 0
+      }
+    },
+    {
       "key": "materials provider crossref",
       "type": "boolean",
       "scope": "active",
       "default": "off",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 2,
         "label": "Query Crossref",
         "control": "toggle",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3072,13 +3191,13 @@
       "default": "off",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 3,
         "label": "Query OpenAlex",
         "control": "toggle",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3089,13 +3208,13 @@
       "default": "on",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 4,
         "label": "Query Open Library",
         "control": "toggle",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3106,13 +3225,13 @@
       "default": "off",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 5,
         "label": "Query Google Books",
         "control": "toggle",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3123,13 +3242,13 @@
       "default": "off",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 6,
         "label": "Query arXiv",
         "control": "toggle",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3140,13 +3259,13 @@
       "default": "off",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 7,
         "label": "Query PubMed",
         "control": "toggle",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3157,13 +3276,13 @@
       "default": "",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Identifier Lookup",
+        "section": "Bibliographic sources",
         "order": 8,
         "label": "Provider contact email",
         "control": "text",
         "category_order": 7,
-        "tab_order": 0,
+        "tab_order": 2,
         "section_order": 0
       }
     },
@@ -3174,8 +3293,8 @@
       "default": "exiftool",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Import and Citations",
+        "section": "Local import",
         "order": 0,
         "label": "Local metadata extractor",
         "control": "text",
@@ -3191,8 +3310,8 @@
       "default": "pdftotext",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Import and Citations",
+        "section": "Local import",
         "order": 1,
         "label": "Local PDF text extractor",
         "control": "text",
@@ -3208,8 +3327,8 @@
       "default": "auto",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Import and Citations",
+        "section": "Local import",
         "order": 60,
         "label": "Directory import parallelism",
         "control": "native",
@@ -3226,15 +3345,15 @@
       "default": "springer-mathphys",
       "ui": {
         "category": "Materials",
-        "tab": "Sources and Citations",
-        "section": "Materials",
+        "tab": "Import and Citations",
+        "section": "Citations",
         "order": 61,
         "label": "Default CSL style",
         "control": "native",
         "provider": "dynamic-choice",
         "category_order": 7,
         "tab_order": 0,
-        "section_order": 0
+        "section_order": 1
       }
     },
     {

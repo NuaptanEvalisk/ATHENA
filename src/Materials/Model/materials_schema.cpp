@@ -71,6 +71,9 @@ MaterialSchema::load (const fs::path& path, std::string& error) {
       MaterialSchemaField field {
         utf8 (name), utf8 (english_label (locales, "fields", name)),
         utf8 (field_object.value ("baseField").toString ())};
+      // ATHENA books expose a subtitle in place of Zotero's abstract.
+      if (type_name == "book" && name == "abstractNote")
+        field= {"subtitle", "Subtitle", ""};
       type.fields.push_back (field);
       if (std::none_of (parsed_fields.begin (), parsed_fields.end (),
                         [&] (const MaterialSchemaField& old) {

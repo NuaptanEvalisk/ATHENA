@@ -1809,13 +1809,7 @@ QTMPreferencesDialog::buildVaultCategories () {
   finish_page (artifacts);
 
   QWidget* materials= make_page ();
-  QFormLayout* mm= add_section (materials, "Materials");
-  QLabel* providerNotice= new QLabel (
-    "Local extraction is always performed first. Enabled metadata providers "
-    "receive only identifiers such as DOI, ISBN, arXiv ID, or PMID; document "
-    "files are never uploaded.", materials);
-  providerNotice->setWordWrap (true);
-  mm->addRow (providerNotice);
+  QFormLayout* mm= add_section (materials, "Local import");
   add_line_edit (mm, "materials local metadata extractor");
   add_line_edit (mm, "materials local text extractor");
   int logicalProcessors= std::max (1, QThread::idealThreadCount ());
@@ -1828,13 +1822,6 @@ QTMPreferencesDialog::buildVaultCategories () {
       workers == 1 ? QString ("1 worker")
                    : QString ("%1 workers").arg (workers));
   add_dynamic_qstring_combo (mm, "materials import parallelism", importParallelism);
-  add_toggle (mm, "materials provider crossref");
-  add_toggle (mm, "materials provider openalex");
-  add_toggle (mm, "materials provider open library");
-  add_toggle (mm, "materials provider google books");
-  add_toggle (mm, "materials provider arxiv");
-  add_toggle (mm, "materials provider pubmed");
-  add_line_edit (mm, "materials provider contact email");
   std::vector<MaterialCslStyle> cslStyles;
   std::string cslError;
   std::vector<QStringChoice> cslChoices;
@@ -1854,7 +1841,8 @@ QTMPreferencesDialog::buildVaultCategories () {
   }
   else cslChoices.emplace_back (
     "springer-mathphys", "Springer - MathPhys (numeric, brackets)");
-  QComboBox* cslCombo= add_dynamic_qstring_combo (mm, "materials csl style", cslChoices);
+  QComboBox* cslCombo= add_dynamic_qstring_combo (
+    add_section (materials, "Citations"), "materials csl style", cslChoices);
   cslCombo->setEditable (true);
   cslCombo->setInsertPolicy (QComboBox::NoInsert);
   cslCombo->setMaxVisibleItems (18);
@@ -1875,6 +1863,33 @@ QTMPreferencesDialog::buildVaultCategories () {
       "Could not load CSL styles: " + QString::fromStdString (cslError));
   }
   finish_page (materials);
+
+  QWidget* fileLookup= make_page ();
+  QFormLayout* fileSources= add_section (fileLookup, "File fingerprint sources");
+  auto* lookupNotice= new QLabel (
+    "Only the file MD5 is sent. The first match is used; browser verification "
+    "may be required.", fileLookup);
+  lookupNotice->setWordWrap (true);
+  fileSources->addRow (lookupNotice);
+  add_toggle (fileSources, "materials provider libgen");
+  add_line_edit (fileSources, "materials libgen origin");
+  add_toggle (fileSources, "materials provider zlibrary");
+  add_line_edit (fileSources, "materials zlibrary origin");
+  add_toggle (fileSources, "materials provider annas archive");
+  add_line_edit (fileSources, "materials annas archive origin");
+  add_line_edit (add_section (fileLookup, "Browser"), "materials metadata browser helper");
+  finish_page (fileLookup);
+
+  QWidget* idLookup= make_page ();
+  QFormLayout* idSources= add_section (idLookup, "Bibliographic sources");
+  add_toggle (idSources, "materials provider crossref");
+  add_toggle (idSources, "materials provider openalex");
+  add_toggle (idSources, "materials provider open library");
+  add_toggle (idSources, "materials provider google books");
+  add_toggle (idSources, "materials provider arxiv");
+  add_toggle (idSources, "materials provider pubmed");
+  add_line_edit (idSources, "materials provider contact email");
+  finish_page (idLookup);
 
   QWidget* maintenance= make_page ();
   QFormLayout* mt= add_section (maintenance, "Maintenance");
@@ -2437,7 +2452,9 @@ QTMPreferencesDialog::buildVaultCategories () {
                                {"Wikilinks and Transclusion", wikilinks},
                                {"Artifacts", artifacts},
                                {"Anchors and Images", anchors}});
-  QWidget* materialLibrary= tabbed ({{"Sources and Citations", materials}});
+  QWidget* materialLibrary= tabbed ({{"Import and Citations", materials},
+                                     {"File Lookup", fileLookup},
+                                     {"Identifier Lookup", idLookup}});
   return {{"Vault", vault},
           {"Knowledge", knowledge},
           {"Materials", materialLibrary}};

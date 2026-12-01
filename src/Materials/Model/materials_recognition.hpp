@@ -19,6 +19,13 @@
 #include <vector>
 
 struct MaterialProviderOptions {
+  bool annas_archive= false;
+  bool libgen= false;
+  bool zlibrary= false;
+  std::string metadata_browser_helper= "athena-materials-browser";
+  std::string annas_archive_origin= "https://annas-archive.gl";
+  std::string libgen_origin= "https://libgen.li";
+  std::string zlibrary_origin= "https://z-lib.gd";
   bool crossref= false;
   bool openalex= false;
   bool open_library= false;

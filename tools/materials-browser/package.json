@@ -1,0 +1,10 @@
+{
+  "name": "athena-materials-browser",
+  "description": "Independent browser metadata lookup for ATHENA Materials",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "bin": { "athena-materials-browser": "lookup.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright-core": "1.65.1" }
+}

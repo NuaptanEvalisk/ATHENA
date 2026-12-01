@@ -12,6 +12,7 @@
 #include "athena_platform.hpp"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
@@ -29,6 +30,7 @@
 #endif
 #include <QRegularExpression>
 #include <QTimer>
+#include <QThread>
 #include <QTemporaryDir>
 #include <QUrl>
 #include <QUrlQuery>
@@ -38,6 +40,7 @@
 #include <cmath>
 #include <limits>
 #include <map>
+#include <mutex>
 #include <set>
 
 namespace fs= std::filesystem;
@@ -223,11 +226,13 @@ add_literal_creators (MaterialRecord& material, const QString& raw,
 bool
 run_process (const std::string& executable, const QStringList& arguments,
              int timeout_ms, QByteArray& output, std::string& diagnostic,
-             const std::function<bool ()>& cancelled) {
+             const std::function<bool ()>& cancelled,
+             bool graceful_shutdown= false) {
 #if ATHENA_PLATFORM_IPADOS
   (void) arguments;
   (void) timeout_ms;
   (void) cancelled;
+  (void) graceful_shutdown;
   output.clear ();
   diagnostic= executable.empty ()
     ? "External material helper is unavailable on iPadOS"
@@ -252,6 +257,10 @@ run_process (const std::string& executable, const QStringList& arguments,
     process.waitForFinished (100);
     QCoreApplication::processEvents (QEventLoop::AllEvents, 25);
     if (cancelled && cancelled ()) {
+      if (graceful_shutdown) {
+        process.terminate ();
+        process.waitForFinished (5000);
+      }
       process.kill ();
       process.waitForFinished (1000);
       diagnostic= "Material recognition cancelled";
@@ -259,6 +268,10 @@ run_process (const std::string& executable, const QStringList& arguments,
     }
     if (process.state () == QProcess::NotRunning) break;
     if (elapsed.elapsed () >= limit) {
+      if (graceful_shutdown) {
+        process.terminate ();
+        process.waitForFinished (5000);
+      }
       process.kill ();
       process.waitForFinished (1000);
       diagnostic= executable + " timed out";
@@ -353,11 +366,6 @@ apply_exiftool_metadata (
              ss (first_json_string (
                object, {"XMP-dc:Language", "Language"})),
              "embedded-metadata", 0.65);
-  set_field (material, "abstractNote",
-             ss (first_json_string (
-               object, {"XMP-dc:Description", "PDF:Subject",
-                        "Description", "Subject"})),
-             "embedded-metadata", 0.55);
   auto candidate= [&] (std::initializer_list<const char*> names,
                         const std::string& source, double confidence) {
     QString value= first_json_string (object, names);
@@ -1508,6 +1516,9 @@ apply_crossref (const std::string& doi, const MaterialProviderOptions& options,
   if (message.isEmpty ()) { error= "Crossref did not return a work"; return false; }
   material.item_type= crossref_type (json_text (message.value ("type")));
   QJsonArray titles= message.value ("title").toArray ();
+  if (material.item_type == "book")
+    set_field (material, "subtitle", ss (json_value_string (message.value ("subtitle"))),
+               "crossref", 0.98, true);
   QJsonArray containers= message.value ("container-title").toArray ();
   set_field (material, "title",
              titles.isEmpty () ? std::string () : json_text (titles.at (0)),
@@ -1522,7 +1533,10 @@ apply_crossref (const std::string& doi, const MaterialProviderOptions& options,
     std::string target= name;
     if (target == "page") target= "pages";
     if (target == "URL") target= "url";
-    if (target == "abstract") target= "abstractNote";
+    if (target == "abstract") {
+      if (material.item_type == "book") continue;
+      target= "abstractNote";
+    }
     set_field (material, target, json_text (message.value (name)),
                "crossref", 0.94, true);
   }
@@ -1596,6 +1610,9 @@ apply_open_library (const std::string& isbn,
   if (!book_section) material.item_type= "book";
   set_field (material, book_section ? "bookTitle" : "title",
              json_text (entry.value ("title")), "open-library", 0.97, true);
+  if (!book_section)
+    set_field (material, "subtitle", json_text (entry.value ("subtitle")),
+               "open-library", 0.97, true);
   set_field (material, "date", json_text (entry.value ("publish_date")),
              "open-library", 0.94, true);
   if (!book_section)
@@ -1639,8 +1656,12 @@ apply_google_books (const std::string& isbn,
              "google-books", 0.92, true);
   set_field (material, "publisher", json_text (info.value ("publisher")),
              "google-books", 0.92, true);
-  set_field (material, "abstractNote", json_text (info.value ("description")),
-             "google-books", 0.85, material.field ("abstractNote").empty ());
+  if (!book_section)
+    set_field (material, "subtitle", json_text (info.value ("subtitle")),
+               "google-books", 0.94, true);
+  else
+    set_field (material, "abstractNote", json_text (info.value ("description")),
+               "google-books", 0.85);
   set_field (material, "language", json_text (info.value ("language")),
              "google-books", 0.85, true);
   material.creators.clear ();
@@ -1809,7 +1830,160 @@ query_providers (const MaterialProviderOptions& options,
     applied= applied || ok;
     if (!ok) result.diagnostics.push_back ("PubMed: " + error);
   }
-  result.external_metadata_used= applied;
+  result.external_metadata_used= result.external_metadata_used || applied;
+}
+
+void
+apply_hash_metadata (const QJsonObject& record,
+                     MaterialRecognitionResult& result) {
+  const std::string provider= json_text (record.value ("provider"));
+  const std::string reference= json_text (record.value ("source"));
+  const bool aggregate= record.value ("scope").toString () == "aggregate";
+  const double confidence= aggregate ? 0.90 : 0.96;
+  const QJsonObject fields= record.value ("fields").toObject ();
+  for (const QJsonValue& warning: record.value ("warnings").toArray ())
+    result.diagnostics.push_back (provider + ": " + json_text (warning));
+  if (json_text (fields.value ("title")).empty ()) {
+    result.diagnostics.push_back (provider + ": returned an empty title");
+    return;
+  }
+  const std::string type= json_text (record.value ("item_type"));
+  if (type == "book" || type == "journalArticle")
+    result.material.item_type= type;
+  result.metadata_source= provider;
+  for (const char* field: {"title", "publisher", "date", "edition", "place",
+                          "language", "series", "numPages", "pages",
+                          "publicationTitle", "volume", "issue", "abstractNote", "subtitle"}) {
+    if (type == "book" && std::string_view (field) == "abstractNote") continue;
+    std::string value= json_text (fields.value (field));
+    if (value.empty ()) continue;
+    set_field (result.material, field, value, provider, confidence);
+    result.material.provenance.back ().source_reference= reference;
+  }
+  double author_confidence= record.value ("creators_unparsed").toBool ()
+    ? 0.80 : confidence;
+  const QJsonArray creators= record.value ("creators").toArray ();
+  for (const QJsonValue& entry: creators) {
+    std::string name= json_text (entry);
+    if (name.empty ()) continue;
+    size_t before= result.material.provenance.size ();
+    add_creator (result.material, "author", "", "", name, provider, author_confidence);
+    if (result.material.provenance.size () > before)
+      result.material.provenance.back ().source_reference= reference;
+  }
+  for (const QJsonValue& value: record.value ("identifiers").toArray ()) {
+    QJsonObject entry= value.toObject ();
+    std::string scheme= json_text (entry.value ("scheme"));
+    std::string id= json_text (entry.value ("value"));
+    if ((scheme != "doi" && scheme != "isbn") || id.empty ()) continue;
+    result.material.provenance.push_back (
+      {scheme, provider, reference, id, confidence});
+    if (scheme == "isbn" && !valid_isbn (qs (id))) continue;
+    append_identifier (result.identifiers, scheme, id);
+  }
+  result.external_metadata_used= true;
+  result.diagnostics.push_back (provider + ": matched file MD5 " +
+                                json_text (record.value ("md5")));
+}
+
+bool
+query_hash_metadata (const fs::path& source,
+                     const MaterialRecognitionOptions& options,
+                     MaterialRecognitionResult& result, std::string& error) {
+  const auto& providers= options.providers;
+  QStringList enabled;
+  if (providers.libgen) enabled << "libgen";
+  if (providers.zlibrary) enabled << "zlibrary";
+  if (providers.annas_archive) enabled << "anna";
+  if (enabled.isEmpty ()) return true;
+  if (options.progress)
+    options.progress ("Waiting for metadata browser lookup; complete any "
+                      "verification in its browser window");
+  // The independent helper owns one persistent profile. Serialize its use,
+  // including when Materials recognition runs on multiple worker threads.
+  static std::mutex browser_mutex;
+  std::unique_lock<std::mutex> lock (browser_mutex, std::defer_lock);
+  while (!lock.try_lock ()) {
+    if (options.cancelled && options.cancelled ()) {
+      error= "Material recognition cancelled";
+      return false;
+    }
+    QThread::msleep (50);
+    QCoreApplication::processEvents (QEventLoop::AllEvents, 25);
+  }
+  QFile file (qpath (source));
+  if (!file.open (QIODevice::ReadOnly)) {
+    error= ss (file.errorString ());
+    return false;
+  }
+  QCryptographicHash hash (QCryptographicHash::Md5);
+  while (!file.atEnd ()) {
+    if (options.cancelled && options.cancelled ()) {
+      error= "Material recognition cancelled";
+      return false;
+    }
+    QByteArray bytes= file.read (1024 * 1024);
+    if (bytes.isEmpty () && file.error () != QFile::NoError) {
+      error= ss (file.errorString ());
+      return false;
+    }
+    hash.addData (bytes);
+  }
+  QString md5= QString::fromLatin1 (hash.result ().toHex ());
+  QByteArray output;
+  std::string diagnostic;
+  QStringList arguments= {"--providers", enabled.join (','),
+    "--anna-origin", qs (providers.annas_archive_origin),
+    "--libgen-origin", qs (providers.libgen_origin),
+    "--zlibrary-origin", qs (providers.zlibrary_origin), md5};
+  bool ok= run_process (providers.metadata_browser_helper, arguments,
+                       360000 * enabled.size (), output, diagnostic,
+                       options.cancelled, true);
+  if (!ok) {
+    QJsonObject failure= QJsonDocument::fromJson (output.trimmed ()).object ();
+    std::string message= json_text (failure.value ("message"));
+    if (!message.empty ()) diagnostic += ": " + message;
+    result.diagnostics.push_back ("Metadata browser: " + diagnostic);
+    return true;
+  }
+  QJsonParseError parse_error;
+  QJsonDocument document= QJsonDocument::fromJson (output.trimmed (), &parse_error);
+  QJsonObject record= document.object ();
+  if (parse_error.error != QJsonParseError::NoError || !document.isObject () ||
+      record.value ("md5").toString () != md5) {
+    result.diagnostics.push_back ("Metadata browser returned an invalid response: " +
+      (parse_error.error != QJsonParseError::NoError
+         ? ss (parse_error.errorString ()) : "expected an object with the requested MD5"));
+    return true;
+  }
+  QString status= record.value ("status").toString ();
+  if (status == "cancelled") {
+    error= "Material recognition cancelled in the metadata browser";
+    return false;
+  }
+  const QJsonArray records= record.value ("results").toArray ();
+  if (records.isEmpty ()) {
+    result.diagnostics.push_back ("Metadata browser returned no provider results");
+    return true;
+  }
+  for (const QString& requested: enabled) {
+    const QString provider= requested == "anna" ? "annas-archive" : requested;
+    for (const QJsonValue& value: records) {
+      QJsonObject entry= value.toObject ();
+      if (entry.value ("provider").toString () != provider) continue;
+      if (entry.value ("md5").toString () != md5) {
+        result.diagnostics.push_back (ss (provider) + ": response MD5 mismatch");
+        continue;
+      }
+      if (entry.value ("status").toString () == "found") {
+        apply_hash_metadata (entry, result);
+        if (result.external_metadata_used) return true;
+      }
+      else result.diagnostics.push_back (ss (provider) + ": " +
+        json_text (entry.value ("status")) + " " + json_text (entry.value ("message")));
+    }
+  }
+  return true;
 }
 
 bool
@@ -1839,6 +2013,14 @@ athena_material_recognize_file (const fs::path& source,
     return false;
   }
   if (recognition_cancelled (options, error)) return false;
+  if (!query_hash_metadata (source, options, result, error)) return false;
+  if (recognition_cancelled (options, error)) return false;
+  if (result.external_metadata_used) {
+    result.material.identifiers= result.identifiers;
+    result.material.review_state= "ready";
+    result.confidence= 0.92;
+    return true;
+  }
 
   QByteArray metadata_output;
   std::string diagnostic;
@@ -1847,6 +2029,7 @@ athena_material_recognize_file (const fs::path& source,
   QStringList metadata_software;
   std::vector<LayoutPage> front_layout;
   double title_page_confidence= 0.0;
+  QString embedded_subject, embedded_description, embedded_title, embedded_subtitle;
   extract_identifiers (QFileInfo (qpath (source)).completeBaseName (),
                        result.identifiers);
   report_progress (options, "Reading embedded metadata with exiftool");
@@ -1858,11 +2041,15 @@ athena_material_recognize_file (const fs::path& source,
     if (metadata.isArray () && !metadata.array ().isEmpty () &&
         metadata.array ()[0].isObject ()) {
       QJsonObject object= metadata.array ()[0].toObject ();
+      embedded_subject= first_json_string (object, {"PDF:Subject", "Subject"});
+      embedded_description= first_json_string (object, {"XMP-dc:Description", "Description"});
+      embedded_subtitle= first_json_string (object, {"Subtitle", "XMP-prism:Subtitle"});
       pdf_page_count= first_json_integer (
         object, {"PDF:PageCount", "File:PageCount", "PageCount"});
       apply_exiftool_metadata (
         object, result.material, embedded_creators, metadata_software,
         result.diagnostics);
+      embedded_title= qs (result.material.field ("title"));
       extract_identifiers (
         QString::fromUtf8 (QJsonDocument (object).toJson (
           QJsonDocument::Compact)), result.identifiers);
@@ -2003,6 +2190,27 @@ athena_material_recognize_file (const fs::path& source,
   result.material.identifiers= result.identifiers;
 
   report_progress (options, "Preparing recognized metadata for review");
+  bool possible_book= result.material.item_type == "book" ||
+    (result.material.item_type == "document" && identifier (result.identifiers, "isbn"));
+  if (possible_book) {
+    // PDF Subject often contains keywords. Only use it as a subtitle when
+    // the front matter actually prints the title followed by that subject.
+    if (embedded_subtitle.isEmpty () && !embedded_title.isEmpty () &&
+        !embedded_subject.isEmpty ()) {
+      QString pair= (embedded_title + " " + embedded_subject).simplified ();
+      if (QString::fromUtf8 (text_bytes).section ('\f', 0, 4).simplified ()
+            .contains (pair, Qt::CaseInsensitive))
+        embedded_subtitle= embedded_subject;
+    }
+    if (!embedded_subtitle.isEmpty ()) result.material.item_type= "book";
+  }
+  if (result.material.item_type == "book")
+    set_field (result.material, "subtitle", ss (embedded_subtitle),
+               "embedded-metadata", 0.86);
+  else
+    set_field (result.material, "abstractNote",
+               ss (embedded_description.isEmpty () ? embedded_subject : embedded_description),
+               "embedded-metadata", 0.55);
   if (result.external_metadata_used) result.confidence= 0.96;
   else if (title_page_confidence > 0.0)
     result.confidence= title_page_confidence;

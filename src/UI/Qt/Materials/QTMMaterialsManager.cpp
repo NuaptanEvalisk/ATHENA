@@ -54,6 +54,8 @@
 #include <QTextEdit>
 #include <QThread>
 #include <QThreadPool>
+#include <QToolBar>
+#include <QStyle>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -181,6 +183,17 @@ identifier_summary (const std::vector<MaterialIdentifier>& identifiers) {
 MaterialProviderOptions
 provider_options () {
   MaterialProviderOptions options;
+  options.annas_archive= preference_on ("materials provider annas archive");
+  options.libgen= preference_on ("materials provider libgen");
+  options.zlibrary= preference_on ("materials provider zlibrary");
+  options.metadata_browser_helper= stdstr (
+    preference ("materials metadata browser helper", "athena-materials-browser"));
+  options.annas_archive_origin= stdstr (
+    preference ("materials annas archive origin", "https://annas-archive.gl"));
+  options.libgen_origin= stdstr (
+    preference ("materials libgen origin", "https://libgen.li"));
+  options.zlibrary_origin= stdstr (
+    preference ("materials zlibrary origin", "https://z-lib.gd"));
   options.crossref= preference_on ("materials provider crossref");
   options.openalex= preference_on ("materials provider openalex");
   options.open_library= preference_on ("materials provider open library");
@@ -246,28 +259,25 @@ QTMMaterialsManager::QTMMaterialsManager (QWidget* parent): QWidget (parent) {
       "ATHENA could not load its pinned Zotero schema. Material editing will "
       "be unavailable.\n\n" + qstr (schema_error));
 
-  QHBoxLayout* commands= new QHBoxLayout;
-  QPushButton* addEmpty= new QPushButton ("New", this);
-  QPushButton* addFiles= new QPushButton ("Add files...", this);
-  QPushButton* addDirectory= new QPushButton ("Add directory...", this);
-  QPushButton* importBib= new QPushButton ("Import BibTeX...", this);
-  QPushButton* importZoteroButton= new QPushButton ("Import Zotero...", this);
-  QPushButton* canonicalizeButton= new QPushButton (
-    "Canonicalize filenames", this);
-  QPushButton* refreshButton= new QPushButton ("Refresh", this);
-  deleteButton= new QPushButton ("Delete", this);
-  reidentifyButton= new QPushButton ("Re-identify", this);
-  commands->addWidget (addEmpty);
-  commands->addWidget (addFiles);
-  commands->addWidget (addDirectory);
-  commands->addWidget (importBib);
-  commands->addWidget (importZoteroButton);
-  commands->addWidget (canonicalizeButton);
-  commands->addWidget (reidentifyButton);
-  commands->addWidget (deleteButton);
-  commands->addStretch (1);
-  commands->addWidget (refreshButton);
-  outer->addLayout (commands);
+  QToolBar* commands= new QToolBar (this);
+  commands->setToolButtonStyle (Qt::ToolButtonTextBesideIcon);
+  commands->addAction (style ()->standardIcon (QStyle::SP_FileIcon), "New",
+                       this, &QTMMaterialsManager::createEmpty);
+  commands->addAction (style ()->standardIcon (QStyle::SP_DialogOpenButton),
+                       "Add files...", this, &QTMMaterialsManager::chooseFiles);
+  commands->addAction ("Add directory...", this, &QTMMaterialsManager::chooseDirectory);
+  commands->addAction ("Import BibTeX...", this, &QTMMaterialsManager::importBibtex);
+  commands->addAction ("Import Zotero...", this, &QTMMaterialsManager::importZotero);
+  commands->addSeparator ();
+  reidentifyButton= commands->addAction ("Re-identify", this,
+                                         &QTMMaterialsManager::reidentifySelected);
+  deleteButton= commands->addAction (style ()->standardIcon (QStyle::SP_TrashIcon),
+                                     "Delete", this, &QTMMaterialsManager::removeSelected);
+  commands->addAction (style ()->standardIcon (QStyle::SP_BrowserReload),
+                       "Refresh", this, &QTMMaterialsManager::refresh);
+  commands->addAction ("Canonicalize filenames", this,
+                       &QTMMaterialsManager::canonicalizeFilenames);
+  outer->addWidget (commands);
 
   landingPad= new QLabel (
     "Drop books, papers, slides, reports, or other source files here", this);
@@ -280,7 +290,7 @@ QTMMaterialsManager::QTMMaterialsManager (QWidget* parent): QWidget (parent) {
     "QLabel { border: 1px dashed palette(mid); padding: 12px; }" );
   outer->addWidget (landingPad);
 
-  QSplitter* splitter= new QSplitter (Qt::Horizontal, this);
+  QSplitter* splitter= new QSplitter (Qt::Vertical, this);
   QWidget* browser= new QWidget (splitter);
   QVBoxLayout* browserLayout= new QVBoxLayout (browser);
   browserLayout->setContentsMargins (0, 0, 0, 0);
@@ -302,6 +312,7 @@ QTMMaterialsManager::QTMMaterialsManager (QWidget* parent): QWidget (parent) {
   materialTable->setColumnWidth (1, 110);
   materialTable->setColumnWidth (2, 200);
   materialTable->setColumnWidth (3, 360);
+  materialHeader->moveSection (materialHeader->visualIndex (3), 0);
   materialTable->setColumnWidth (4, 150);
   browserLayout->addWidget (materialTable, 1);
 
@@ -354,57 +365,35 @@ QTMMaterialsManager::QTMMaterialsManager (QWidget* parent): QWidget (parent) {
   tabs->addTab (attachmentTable, "Attachments");
   editorLayout->addWidget (tabs, 1);
 
-  QHBoxLayout* editorButtons= new QHBoxLayout;
-  QPushButton* addCreator= new QPushButton ("Add creator", editor);
-  QPushButton* addIdentifier= new QPushButton ("Add identifier", editor);
-  QPushButton* addField= new QPushButton ("Add field", editor);
-  saveButton= new QPushButton ("Save", editor);
-  editorButtons->addWidget (addCreator);
-  editorButtons->addWidget (addIdentifier);
-  editorButtons->addWidget (addField);
-  editorButtons->addStretch (1);
-  editorButtons->addWidget (saveButton);
-  editorLayout->addLayout (editorButtons);
+  QToolBar* editorButtons= new QToolBar (editor);
+  editorButtons->setToolButtonStyle (Qt::ToolButtonTextBesideIcon);
+  saveButton= editorButtons->addAction (style ()->standardIcon (QStyle::SP_DialogSaveButton),
+                                        "Save", this, [this] { saveEditor (); });
+  editorButtons->addSeparator ();
+  editorButtons->addAction ("Add creator", this, [this, tabs] {
+    tabs->setCurrentWidget (creatorTable);
+    addCreatorRow ();
+  });
+  editorButtons->addAction ("Add identifier", this, [this, tabs] {
+    tabs->setCurrentWidget (identifierTable);
+    identifierTable->insertRow (identifierTable->rowCount ());
+  });
+  editorButtons->addAction ("Add field", this, [this, tabs] {
+    tabs->setCurrentWidget (fieldTable);
+    addFieldRow ();
+  });
+  editorLayout->addWidget (editorButtons);
 
   splitter->addWidget (browser);
   splitter->addWidget (editor);
   splitter->setStretchFactor (0, 2);
-  splitter->setStretchFactor (1, 3);
+  splitter->setStretchFactor (1, 1);
   outer->addWidget (splitter, 1);
 
   connect (searchEdit, &QLineEdit::textChanged,
            this, [this] { rebuildList (); });
   connect (materialTable, &QTableWidget::itemSelectionChanged,
            this, [this] { loadSelection (); });
-  connect (addEmpty, &QPushButton::clicked, this,
-           [this] { createEmpty (); });
-  connect (addFiles, &QPushButton::clicked, this,
-           [this] { chooseFiles (); });
-  connect (addDirectory, &QPushButton::clicked, this,
-           [this] { chooseDirectory (); });
-  connect (importBib, &QPushButton::clicked, this,
-           [this] { importBibtex (); });
-  connect (importZoteroButton, &QPushButton::clicked, this,
-           [this] { importZotero (); });
-  connect (canonicalizeButton, &QPushButton::clicked, this,
-           [this] { canonicalizeFilenames (); });
-  connect (reidentifyButton, &QPushButton::clicked, this,
-           [this] { reidentifySelected (); });
-  connect (deleteButton, &QPushButton::clicked, this,
-           [this] { removeSelected (); });
-  connect (refreshButton, &QPushButton::clicked, this,
-           [this] { refresh (); });
-  connect (saveButton, &QPushButton::clicked, this,
-           [this] { saveEditor (); });
-  connect (addCreator, &QPushButton::clicked, this, [this] {
-    addCreatorRow ();
-  });
-  connect (addIdentifier, &QPushButton::clicked, this, [this] {
-    identifierTable->insertRow (identifierTable->rowCount ());
-  });
-  connect (addField, &QPushButton::clicked, this, [this] {
-    addFieldRow ();
-  });
   connect (attachmentTable, &QTableWidget::cellDoubleClicked,
            this, [this] (int row, int) { openAttachment (row); });
   refresh ();
