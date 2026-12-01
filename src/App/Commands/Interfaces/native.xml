@@ -48,7 +48,7 @@
   <binding name="variant-set" native="editing_variant_set" returns="void"><arg type="tree" /><arg type="tree_label" /></binding>
   <binding name="alternate-toggle" native="editing_alternate_toggle" returns="void"><arg type="tree" /></binding>
   <binding name="kbd-select-enlarge" native="editing_select_enlarge" returns="void" />
-  <binding name="doc-data" native="native_doc_data" returns="tree"><arg type="tree" /><arg type="tree" /></binding>
+  <binding name="doc-data" native="native_doc_data" returns="tree"><arg type="tree" /><arg type="tree" /><arg type="string" /></binding>
   <binding name="author-data" native="native_author_data" returns="tree"><arg type="tree" /></binding>
   <binding name="abstract-data" native="native_abstract_data" returns="tree"><arg type="tree" /><arg type="string" /></binding>
   <binding name="slide-page-go" native="presentation_switch_to" returns="void"><arg type="int" /></binding>

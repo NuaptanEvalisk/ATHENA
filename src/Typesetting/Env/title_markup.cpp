@@ -199,13 +199,6 @@ tree annotations (tree t, const notes& selected) {
   return t;
 }
 tree annotate (tree t, const notes& all) {
-  if (tag (t, "doc-title") && N (t) == 1) {
-    notes selected;
-    for (auto n : all)
-      if (tag (n.source, "doc-note"))
-        selected.push_back (n);
-    return compound ("doc-title", annotations (t[0], selected));
-  }
   if (tag (t, "author-name") && N (t) == 1)
     return compound ("author-name", annotations (t[0], all));
   if (tag (t, "doc-author")) {
@@ -239,7 +232,7 @@ tree remove_notes (tree t) {
   }
   return out;
 }
-tree add_notes (tree t) {
+tree add_notes (tree t, notes& title_notes) {
   trees found= fields (t, "doc-note");
   for (auto a : authors (t)) {
     auto n= fields (a, "author-note");
@@ -250,6 +243,7 @@ tree add_notes (tree t) {
     if (lookup (all, item) < 0) {
       string nr= as_string (all.size () + 1);
       all.push_back ({item, compound ("number", nr, "fnsymbol"), "title-note-" * nr});
+      if (tag (item, "doc-note")) title_notes.push_back (all.back ());
     }
   if (all.empty ())
     return t;
@@ -290,10 +284,25 @@ tree hidden_data (tree t) {
   append (out, fields (t, "doc-running-author"));
   return out;
 }
-tree main_data (tree t) {
+void append_titles (tree& out, tree source, string formal, const notes& title_notes) {
+  for (const char* kind : {"doc-title", "doc-subtitle"})
+    for (int i= 0; i < N (source); ++i) {
+      if (!tag (source[i], kind)) continue;
+      // Refer to the entire field: the editor needs the doc-title occurrence,
+      // not just the text it renders. Decorate the style macro for footnotes.
+      tree field (ARG, formal, as_string (i));
+      if (tag (source[i], "doc-title") && !title_notes.empty ()) {
+        tree decorated= compound ("unannotated-doc-title",
+                                  annotations (tree (ARG, "body"), title_notes));
+        field= tree (WITH, "unannotated-doc-title", tree (VALUE, "doc-title"),
+                     tree (WITH, "doc-title", tree (MACRO, "body", decorated), field));
+      }
+      out << field;
+    }
+}
+tree main_data (tree t, tree source, string formal, const notes& title_notes) {
   tree out (DOCUMENT);
-  append (out, fields (t, "doc-title"));
-  append (out, fields (t, "doc-subtitle"));
+  append_titles (out, source, formal, title_notes);
   auto names= fields (t, "doc-author");
   if (names.size () <= 1)
     append (out, names);
@@ -306,7 +315,7 @@ tree main_data (tree t) {
     append (out, fields (t, field));
   return out;
 }
-tree ams_title (tree t) {
+tree ams_title (tree t, string formal) {
   tree hidden (CONCAT);
   for (auto field : {"doc-date", "doc-note"})
     for (auto item : fields (t, field))
@@ -325,8 +334,7 @@ tree ams_title (tree t) {
     names.insert (names.end (), n.begin (), n.end ());
   }
   tree main (DOCUMENT);
-  append (main, fields (t, "doc-title"));
-  append (main, fields (t, "doc-subtitle"));
+  append_titles (main, t, formal, {});
   if (!names.empty ()) {
     tree joined_names (CONCAT);
     for (size_t i= 0; i < names.size (); ++i) {
@@ -353,7 +361,8 @@ void abstract_bodies (tree t, tree ref, tree& out) {
       abstract_bodies (t[i], ref * tree (ARG, as_string (i)), out);
 }
 } // namespace
-tree native_doc_data (tree t, tree options) {
+tree native_doc_data (tree source, tree options, string formal) {
+  tree t= source;
   std::vector<string> opts;
   for (auto field : fields (t, "doc-title-options"))
     for (int i= 0; i < N (field); ++i)
@@ -366,18 +375,19 @@ tree native_doc_data (tree t, tree options) {
     return std::find (opts.begin (), opts.end (), string (key)) != opts.end ();
   };
   if (has ("ams-title"))
-    return ams_title (t);
+    return ams_title (t, formal);
   if (has ("abbreviate-authors"))
     t= abbreviate (t, false);
   if (has ("cluster-all"))
     t= cluster (t, false);
   else if (has ("cluster-by-affiliation"))
     t= cluster (t, true);
-  t= add_notes (t);
+  notes title_notes;
+  t= add_notes (t, title_notes);
   if (has ("abbreviate-authors"))
     t= abbreviate (t, true);
   return compound ("doc-make-rich-title", hidden_data (t),
-                   tree (DOCUMENT, main_data (t)));
+                   tree (DOCUMENT, main_data (t, source, formal, title_notes)));
 }
 tree native_author_data (tree t) {
   tree out (DOCUMENT);
