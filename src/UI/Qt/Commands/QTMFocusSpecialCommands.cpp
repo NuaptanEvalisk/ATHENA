@@ -248,33 +248,13 @@ QTMCommandRegistry::registerFocusSpecialCommands () {
       }
 
       if (focus.referenced_materials_context) {
-        const QString materials= QObject::tr ("Referenced Materials");
-        append ("materials/append", QObject::tr ("Add referenced Materials"),
+        const QString materials= QObject::tr ("Bibliography");
+        append ("materials/append", QObject::tr ("Add references..."),
                 materials);
-        append ("materials/update", QObject::tr ("Update referenced Materials"),
+        append ("materials/update", QObject::tr ("Refresh bibliography"),
                 materials);
 
-        const QString styles= QObject::tr ("Citation style override");
-        const QString current= qstring (focus.materials_reference_style);
-        append ("materials/style/default",
-                QObject::tr ("Use document Citation Style"), styles,
-                true, current.isEmpty ());
-        try {
-          tree values= athena_materials_csl_styles ();
-          for (int i=0; i<N(values); ++i) {
-            tree entry= values[i];
-            if (!is_compound (entry, "tuple", 2) ||
-                !is_atomic (entry[0]) || !is_atomic (entry[1]))
-              continue;
-            QString name= to_qstring (as_string (entry[0]));
-            QString title= to_qstring (as_string (entry[1]));
-            append (
-              QStringLiteral ("materials/style/") + name,
-              title + QStringLiteral (" (") + name + QStringLiteral (")"),
-              styles, true, current == name);
-          }
-        }
-        catch (...) {}
+        append ("materials/style", QObject::tr ("Citation style..."), materials);
       }
       return out;
     },
@@ -296,13 +276,25 @@ QTMCommandRegistry::registerFocusSpecialCommands () {
       if (key == QStringLiteral ("materials/update"))
         return focus.referenced_materials_context &&
                submit_business_action (context, "focus-materials-update");
-      if (key.startsWith (QStringLiteral ("materials/style/"))) {
+      if (key == QStringLiteral ("materials/style")) {
         if (!focus.referenced_materials_context) return false;
-        QString style= key.mid (16);
-        if (style == QStringLiteral ("default")) style.clear ();
+        const tree values= athena_materials_csl_styles ();
+        QStringList labels {QObject::tr ("Use document citation style")};
+        QStringList names {QString ()};
+        for (int i=0; i<N(values); ++i) {
+          QString name= to_qstring (as_string (values[i][0]));
+          names << name;
+          labels << to_qstring (as_string (values[i][1])) + " (" + name + ")";
+        }
+        bool ok= false;
+        QString selected= QInputDialog::getItem (
+          context.shell.data (), QObject::tr ("Bibliography"), QObject::tr ("Citation style:"),
+          labels, qMax (0, int (names.indexOf (qstring (focus.materials_reference_style)))),
+          false, &ok);
+        if (!ok) return true;
         QJsonObject action;
         action.insert ("op", "focus-materials-style");
-        action.insert ("style", style);
+        action.insert ("style", names[labels.indexOf (selected)]);
         return submit_inline_editor_action (
           context, action, 0, ACTOR_EDITOR_COMMAND_STATE_READ_ONLY);
       }

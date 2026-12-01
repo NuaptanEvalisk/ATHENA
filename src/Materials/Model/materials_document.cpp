@@ -282,10 +282,9 @@ athena_materials_update_document (tree document,
     for (const MaterialRenderedBibliographyItem& item:
          bibliography_rendered.bibliography) {
       std::string uri= "tmfs://material/" + item.uuid;
-      rows << compound (
-        "paragraph*",
-        compound ("hlink", html_tree (item.html), tree (uri.c_str ())));
+      rows << compound ("hlink", html_tree (item.html), tree (uri.c_str ()));
     }
+    if (N(rows) == 0) rows << compound ("localize", "Bibliography");
     bibliography[2]= rows;
   }
   return updated;

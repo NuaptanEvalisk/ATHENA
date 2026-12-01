@@ -1887,7 +1887,10 @@ edit_typeset_rep::typeset_sub (SI& x1, SI& y1, SI& x2, SI& y2) {
        N(folded_tocs) != 0 || N(unfolded_tocs) != 0);
     bool full_repaint= fold_view_rebuild ||
                        folded_screen != fold_view_active;
-    if (full_repaint) {
+    // Source edits update the bridge incrementally, but its projected
+    // ancestors (and their source occurrence keys) may no longer agree
+    // with the edited document, even when no fold was toggled.
+    if (full_repaint || (folded_screen && !ttt->execution_base)) {
       tree doc= subtree (et, rp);
       folded_source_pairs= hashmap<path,tree> ();
       if (folded_screen)
@@ -1898,7 +1901,8 @@ edit_typeset_rep::typeset_sub (SI& x1, SI& y1, SI& x2, SI& y2) {
                                         "fold table of contents in reflow",
                                         "on") == "on", &folded_source_pairs);
       ttt->screen_tree= folded_screen;
-      ::notify_assign (ttt, path (), doc);
+      if (full_repaint || ttt->br->st != doc)
+        ::notify_assign (ttt, path (), doc);
       fold_view_rebuild= false;
       fold_view_active= folded_screen;
     }

@@ -876,6 +876,8 @@
           "requires": ["text-mode"],
           "forbids": ["read-only"]
         },
+        { "command": "editor.insert.material-citation" },
+        { "command": "editor.insert.referenced-materials" },
         { "provider": "editor-personal-macros" },
         { "command": "editor.insert.text" },
         { "separator": true },

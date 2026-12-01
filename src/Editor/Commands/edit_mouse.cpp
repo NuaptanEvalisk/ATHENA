@@ -1075,6 +1075,38 @@ edit_interface_rep::mouse_any (string type, SI x, SI y, int mods, time_t t,
     return;
   }
 
+  // A bibliography row is generated content, often entirely a Material link.
+  // Select the block on a single click; double-click still follows the link.
+  if ((type == "release-left" && mods <= 1) || type == "press-right" ||
+      type == "double-left") {
+    const path hit= eb->find_tree_path (new_p);
+    for (path p= hit; rp < p;) {
+      p= path_up (p);
+      if (!test_subtree (p)) continue;
+      if (is_compound (subtree (et, p), "referenced-materials", 3)) {
+        if (type == "double-left") {
+          (void) publish_ui (actor_command_kind::ui_mouse_grab, 0);
+          rectangles regions;
+          tree link= eb->message ("link-target", x, y, regions);
+          if (is_tuple (link, "link-target", 1) && is_atomic (link[1])) {
+            native_link_go_to_url (link[1]->label);
+            drag_left_reset ();
+          }
+          return;
+        }
+        go_to_correct (p * 1);
+        selection_cancel ();
+        manual_focus_set (p, true);
+        if (type == "press-right") {
+          publish_focus_toolbar_state ();
+          publish_context_menu (x, y, mods, popup_menu_state_snapshot ());
+        }
+        else (void) publish_ui (actor_command_kind::ui_mouse_grab, 0);
+        return;
+      }
+    }
+  }
+
   if ((type == "press-left" || type == "start-drag-left") &&
       mouse_message ("click", x, y)) {
     start_x= x;

@@ -63,6 +63,11 @@ fn default_style() -> String {
 }
 
 pub fn list_styles() -> Result<String, String> {
+    static CATALOG: std::sync::OnceLock<Result<String, String>> = std::sync::OnceLock::new();
+    CATALOG.get_or_init(build_style_catalog).clone()
+}
+
+fn build_style_catalog() -> Result<String, String> {
     let mut styles = ArchivedStyle::all()
         .iter()
         .copied()

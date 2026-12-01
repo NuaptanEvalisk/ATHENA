@@ -31,6 +31,24 @@
       "forbids": [
         "read-only"
       ]
+    },
+    {
+      "id": "editor.insert.material-citation",
+      "label": "Citation...",
+      "category": "Insert",
+      "help": "Cite one or more Materials at the cursor",
+      "editor_action": { "op": "business", "id": "insert-material-citation" },
+      "requires": ["text-mode"],
+      "forbids": ["read-only"]
+    },
+    {
+      "id": "editor.insert.referenced-materials",
+      "label": "Bibliography",
+      "category": "Insert",
+      "help": "Insert a bibliography of referenced Materials at the cursor",
+      "editor_action": { "op": "business", "id": "insert-referenced-materials" },
+      "requires": ["text-mode"],
+      "forbids": ["read-only"]
     }
   ],
   "toolbars": []

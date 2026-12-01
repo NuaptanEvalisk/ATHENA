@@ -20,7 +20,7 @@ string citation_style () {
 tree focused_references () {
   editor ed= get_current_editor ();
   const path root= ed->the_buffer_path ();
-  path p= path_up (ed->the_path ());
+  path p= ed->focus_get (false);
   while (root <= p) {
     tree t= ed->the_subtree (p);
     if (is_compound (t, "referenced-materials", 3)) return t;
@@ -28,6 +28,17 @@ tree focused_references () {
     p= path_up (p);
   }
   return UNINIT;
+}
+
+void apply_reference_updates (tree source, tree updated) {
+  if (is_compound (source, "material-citation", 2) ||
+      is_compound (source, "referenced-materials", 3)) {
+    for (int i=0; i<N(source); ++i)
+      if (source[i] != updated[i]) tree_assign (source[i], updated[i]);
+    return;
+  }
+  for (int i=0; i<N(source); ++i)
+    apply_reference_updates (source[i], updated[i]);
 }
 
 }
@@ -45,7 +56,7 @@ void materials_update_current_document () {
     return;
   }
   tree body= ed->the_buffer ();
-  tree_assign (body, updated);
+  apply_reference_updates (body, updated);
   ed->set_message ("Updated Material citations and referenced list", "Materials");
 }
 
@@ -82,12 +93,9 @@ void materials_insert_references () {
       "Load a vault before inserting referenced Materials", "Materials");
     return;
   }
-  qtm_material_choose_references_async ([] (tree manual) {
-    if (is_atomic (manual) || L(manual) != TUPLE) return;
-    get_current_editor ()->insert_tree (compound (
-      "referenced-materials", "", manual, tree (DOCUMENT, "")));
-    materials_update_current_document ();
-  });
+  get_current_editor ()->insert_tree (compound (
+    "referenced-materials", "", tree (TUPLE), tree (DOCUMENT, "")), path (1));
+  materials_update_current_document ();
 }
 
 void materials_append_references () {
