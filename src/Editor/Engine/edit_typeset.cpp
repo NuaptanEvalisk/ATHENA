@@ -2089,7 +2089,9 @@ edit_typeset_rep::typeset_invalidate_all () {
     fold_view_rebuild= true;
   notify_change (THE_ENVIRONMENT);
   typeset_preamble ();
-  ttt->br->notify_assign (path (), subtree (et, rp));
+  // A changed environment invalidates geometry even for identical source.
+  // A root assignment could retain the prefix preceding a folded heading.
+  replace_bridge (ttt->br, subtree (et, rp), ttt->br->ip);
 }
 
 void
