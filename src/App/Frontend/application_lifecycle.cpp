@@ -133,6 +133,18 @@ void load_document_permissions (url name, load_options options,
     return;
   }
   const bool present= exists (name);
+  if (options.interactive_open && !headless_mode && present && suffix (name) == "ath" &&
+      (is_rooted (name, "default") || is_rooted (name, "file"))) {
+    buffer_open_local_document (name, [name, filename, options, completed] (bool ok) {
+      if (!ok) {
+        get_server ()->set_message (compound ("concat", "Could not load ", filename), "Load file");
+        return;
+      }
+      open_loaded_document (name, options);
+      if (completed) completed (name);
+    });
+    return;
+  }
   if (present ? buffer_load (name) : buffer_create_source (name)) {
     get_server ()->set_message (compound ("concat", present ? "Could not load " : "Could not create ", filename), "Load file");
     return;
@@ -463,8 +475,8 @@ void open_document_dialog (bool window) {
       QObject::tr ("Load file"), QString::fromUtf8 (initial.c_str ()));
     if (selected.isEmpty ()) return;
     const url source= url_system (string (selected.toUtf8 ().constData ()));
-    if (window) application_load_document_window (source, load_options {});
-    else application_load_document (source, load_options {});
+    if (window) application_load_document_window (source, {.interactive_open= true});
+    else application_load_document (source, {.interactive_open= true});
   });
 }
 }

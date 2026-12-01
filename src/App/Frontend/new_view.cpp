@@ -424,13 +424,13 @@ get_new_view (url name) {
   tm_buffer buf= concrete_buffer (name);
   tm_view   vw = tm_new<tm_view_rep> (buf);
   buf->vws << vw;
-  bench_start ("construct initial editor");
-  if (!buf->actor->invoke (
+  // initialize_view and resume_view follow creation on this actor's FIFO.
+  // Constructing the editor loads its style and must not hold up the GUI.
+  if (!buf->actor->submit (
         actor_command_kind::create_view, vw->runtime_id,
-        ATHENA_NO_BLOB, ATHENA_NO_BLOB, nullptr,
+        ATHENA_NO_BLOB, ATHENA_NO_BLOB,
         EXECUTION_CAPABILITY_BUFFER, static_cast<std::uint64_t> (vw->nr)))
     FAILED ("BufferActor rejected view creation");
-  bench_cumul ("construct initial editor");
 
   if (defer_view_initialization) {
     defer_view_initialization= false;

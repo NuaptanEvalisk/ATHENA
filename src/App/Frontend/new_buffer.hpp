@@ -16,6 +16,7 @@
 #include "url.hpp"
 #include "tm_timer.hpp"
 #include <memory>
+#include <functional>
 
 namespace athena::document { enum class xml_format_version; }
 namespace athena::contracts { class detached_environment; }
@@ -135,6 +136,7 @@ void pretend_buffer_autosaved (url name);
 bool buffer_has_name (url name);
 bool buffer_import (url name, url src, string fm);
 bool buffer_load (url name);
+void buffer_open_local_document (url name, std::function<void(bool)> completed);
 bool buffer_export (url name, url dest, string fm);
 bool buffer_save (url name);
 bool save_autosave_string (url dest, string contents);

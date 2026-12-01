@@ -38,12 +38,15 @@
 #include "Document/Model/source_document_creation.hpp"
 #include "Domains/Vault/vault.hpp"
 #include "data_cache.hpp"
+#include <QCoreApplication>
+#include <QScopeGuard>
 #include <QSaveFile>
 #include <filesystem>
 #include <algorithm>
 #include <functional>
 #include <optional>
 #include <stdexcept>
+#include <unordered_map>
 
 array<tm_buffer> bufs;
 
@@ -582,35 +585,28 @@ set_proposed_title_buffer (url name, string title) {
 * Setting and getting the buffer tree contents
 ******************************************************************************/
 
-static bool
-try_set_buffer_tree (
-    url name, tree doc,
-    std::optional<athena::document::document_source_format> source_format= {}) {
-  tm_buffer buf= concrete_buffer (name);
-  bool inserted= is_nil (buf);
-  if (inserted) {
-    insert_buffer (name);
-    buf= concrete_buffer (name);
-  }
-  string old_title= buf->buf->title;
-
-  string proposed_title= propose_title (old_title, name);
-  athena_blob_id document_payload=
-    actor_tree_registry::instance ().store (std::move (doc));
-  athena_view_id view_id= source_view (buf);
-  actor_command_record replacement;
-  const std::uint64_t persistence_mode= !source_format ? 0 :
+static std::uint64_t
+replacement_format (std::optional<athena::document::document_source_format> source_format) {
+  return !source_format ? 0 :
     (*source_format == athena::document::document_source_format::xml_v3 ? 3 :
      *source_format == athena::document::document_source_format::xml_v2 ? 2 : 1);
-  if (!invoke_buffer_actor (
-        buf, actor_command_kind::replace_document, view_id,
-        document_payload, ATHENA_NO_BLOB, &replacement, 0, persistence_mode)) {
+}
+
+static bool
+replace_document_payload (buffer_actor* actor, athena_view_id view_id,
+                          athena_blob_id document_payload, std::uint64_t mode) {
+  actor_command_record replacement;
+  if (!invoke_buffer_actor (actor, actor_command_kind::replace_document, view_id,
+        document_payload, ATHENA_NO_BLOB, &replacement, 0, mode)) {
     discard_tree_payload (document_payload);
     return false;
   }
-  if (replacement.argument[0] != 0)
-    return false;
-  buf->buf->title= std::move (proposed_title);
+  return replacement.argument[0] == 0;
+}
+
+static void
+finish_buffer_load (tm_buffer buf, url name) {
+  buf->buf->title= propose_title (buf->buf->title, name);
   if (is_rooted_tmfs (name)) {
     buf->buf->read_only=
       !tmfs_permission (name, "write");
@@ -626,6 +622,18 @@ try_set_buffer_tree (
         title_payload))
     discard_text_payload (title_payload);
   pretend_buffer_saved (name);
+}
+
+static bool
+try_set_buffer_tree (
+    url name, tree doc,
+    std::optional<athena::document::document_source_format> source_format= {}) {
+  if (is_nil (concrete_buffer (name))) insert_buffer (name);
+  tm_buffer buf= concrete_buffer (name);
+  if (!replace_document_payload (buf->actor, source_view (buf),
+        actor_tree_registry::instance ().store (std::move (doc)),
+        replacement_format (source_format))) return false;
+  finish_buffer_load (buf, name);
   return true;
 }
 
@@ -1076,20 +1084,20 @@ import_tree_with_format (
   return import_loaded_tree_with_format (s, r, fm, &format);
 }
 
-void
+static bool
 capture_buffer_document_storage (
   tm_buffer buf, url name, url source, const std::string& expected_sha256) {
-  if (is_nil (buf)) return;
+  if (is_nil (buf)) return false;
   string extension= suffix (name);
-  if (extension != "ath" && extension != "tm") return;
+  if (extension != "ath" && extension != "tm") return false;
   url resolved_source= resolve (source, "fr");
   url resolved_name= resolve (name, "fr");
   if (is_none (resolved_source) || is_none (resolved_name) ||
       is_rooted_tmfs (resolved_source) || is_rooted_web (resolved_source))
-    return;
+    return false;
   string source_path= as_string (concretize (resolved_source), URL_SYSTEM);
   string name_path= as_string (concretize (resolved_name), URL_SYSTEM);
-  if (N(source_path) == 0 || source_path != name_path) return;
+  if (N(source_path) == 0 || source_path != name_path) return false;
   string vault_path;
   if (vault_active ())
     vault_path= as_string (concretize (vault_get_root ()), URL_SYSTEM);
@@ -1103,15 +1111,14 @@ capture_buffer_document_storage (
   if (!invoked) discard_tree_payload (payload);
   if (!invoked || result.argument[0] != 0)
     std_warning << "Could not pin document storage revision for " << source << LF;
+  return invoked && result.argument[0] == 0;
 }
 
-bool
-buffer_import (url name, url src, string fm) {
-  std::lock_guard<std::recursive_mutex> publication (document_publication_mutex ());
-  std::string storage_sha256;
-  std::optional<athena::document::document_source_format> source_format;
+static tree
+read_import_document (url name, url src, string fm, std::string& storage_sha256,
+                      std::optional<athena::document::document_source_format>& source_format) {
   tree t= import_tree_with_format (src, fm, &storage_sha256, source_format);
-  if (t == "error" || is_func (t, _ERROR)) return true;
+  if (t == "error" || is_func (t, _ERROR)) return t;
   if (vault_active () && source_format &&
       *source_format == athena::document::document_source_format::xml_v3) {
     // Resolve saved native references while the imported document is being
@@ -1137,7 +1144,17 @@ buffer_import (url name, url src, string fm) {
     if (error.empty ()) t= std::move (updated);
     else std_warning << "Could not refresh document Materials: " << string (error.c_str ()) << LF;
   }
-  if (!try_set_buffer_tree (name, std::move (t), source_format)) return true;
+  return t;
+}
+
+bool
+buffer_import (url name, url src, string fm) {
+  std::lock_guard<std::recursive_mutex> publication (document_publication_mutex ());
+  std::string storage_sha256;
+  std::optional<athena::document::document_source_format> source_format;
+  tree t= read_import_document (name, src, fm, storage_sha256, source_format);
+  if (t == "error" || is_func (t, _ERROR) ||
+      !try_set_buffer_tree (name, std::move (t), source_format)) return true;
   capture_buffer_document_storage (
     concrete_buffer (name), name, src, storage_sha256);
   return false;
@@ -1147,6 +1164,79 @@ bool
 buffer_load (url name) {
   string fm= file_format (name);
   return buffer_import (name, name, fm);
+}
+
+namespace {
+struct pending_document_open {
+  tm_buffer staged;
+  url vault;
+  std::string storage_sha256;
+  std::vector<std::function<void(bool)>> completions;
+};
+
+// Only the GUI thread owns pending opens. Neither other views nor vault
+// workers may discover an actor before its source baseline is accepted.
+std::unordered_map<std::string, pending_document_open> pending_opens;
+
+void finish_document_open (const std::string& key, bool accepted) {
+  auto pending= std::move (pending_opens.extract (key).mapped ());
+  tm_buffer buf= pending.staged;
+  const url name= buf->buf->name;
+  {
+    std::lock_guard<std::recursive_mutex> publication (document_publication_mutex ());
+    if (pending.vault != vault_get_root ()) accepted= false;
+    else if (!is_nil (concrete_buffer (name))) accepted= true;
+    else if (accepted) {
+      accepted= capture_buffer_document_storage (buf, name, name, pending.storage_sha256);
+      if (accepted) {
+        bufs << buf;
+        finish_buffer_load (buf, name);
+        publish_buffer_names ();
+        buf= nullptr;
+      }
+    }
+  }
+  if (buf) tm_delete (buf);
+  for (auto& completed: pending.completions) completed (accepted);
+}
+} // namespace
+
+void
+buffer_open_local_document (url name, std::function<void(bool)> completed) {
+  const auto key= catalog_text (as_string (name));
+  auto found= pending_opens.find (key);
+  if (found != pending_opens.end ()) {
+    found->second.completions.push_back (std::move (completed));
+    return;
+  }
+  std::string sha;
+  std::optional<athena::document::document_source_format> format;
+  tree doc;
+  {
+    std::lock_guard<std::recursive_mutex> publication (document_publication_mutex ());
+    doc= read_import_document (name, name, file_format (name), sha, format);
+  }
+  if (doc == "error" || is_func (doc, _ERROR)) { completed (false); return; }
+  const auto payload= actor_tree_registry::instance ().store (std::move (doc));
+  tm_buffer buf= tm_new<tm_buffer_rep> (name);
+  pending_opens.emplace (key, pending_document_open {
+    buf, vault_get_root (), std::move (sha), {std::move (completed)}});
+  const auto id= actor_continuation_registry::instance ().store (
+    [key, payload, mode= replacement_format (format)] {
+      bool accepted= false;
+      const auto notify= qScopeGuard ([&] {
+        QMetaObject::invokeMethod (QCoreApplication::instance (),
+          [key, accepted] { finish_document_open (key, accepted); }, Qt::QueuedConnection);
+      });
+      accepted= replace_document_payload (current_execution_context ()->actor,
+                                          ATHENA_NO_VIEW, payload, mode);
+    });
+  if (!buf->actor->submit (actor_command_kind::run_native_continuation, ATHENA_NO_VIEW,
+        ATHENA_NO_BLOB, ATHENA_NO_BLOB, EXECUTION_CAPABILITY_BUFFER, id)) {
+    actor_continuation_registry::instance ().discard (id);
+    discard_tree_payload (payload);
+    finish_document_open (key, false);
+  }
 }
 
 std::recursive_mutex&

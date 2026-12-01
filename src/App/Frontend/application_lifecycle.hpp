@@ -7,7 +7,7 @@
 #include <optional>
 
 struct application_document_load_options {
-  bool background= false, new_window= false, strict= false;
+  bool background= false, new_window= false, strict= false, interactive_open= false;
 };
 
 void application_close_buffer ();

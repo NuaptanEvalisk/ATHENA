@@ -117,7 +117,7 @@ showQuickSwitcherMessage (string message) {
 
 void
 loadQuickSwitcherTarget (url target) {
-  try { application_open_document_url (target); }
+  try { application_load_document (target, {.interactive_open= true}); }
   catch (...) { showQuickSwitcherMessage ("Could not open the selected file."); }
 }
 
