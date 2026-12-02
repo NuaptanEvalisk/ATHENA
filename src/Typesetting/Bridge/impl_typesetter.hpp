@@ -36,6 +36,7 @@ public:
   SI x1, y1, x2, y2;
   hashmap<string,tree> old_patch;
   bool paper;
+  tree slide_outline_entries= tree (UNINIT);
   bool screen_tree;          // typeset a transient tree, not the active document
   bool progressive;          // incrementally typeset a long screen document
   bool progressive_pending;  // root bridge has more work to do

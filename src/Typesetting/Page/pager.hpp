@@ -69,7 +69,7 @@ protected: // making page boxes
   box  pages_format (pagelet pg);
   box  pages_make_page (pagelet pg);
   void pages_make ();
-  void papyrus_make ();
+  void papyrus_make (bool division= false);
   void slides_make ();
 
 public:

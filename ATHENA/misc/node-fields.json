@@ -7,6 +7,8 @@
       "fields": [{"name": "body", "role": "body"}],
       "properties": {
         "background": {"type": "string"},
+        "athena:show-subtitle": {"type": "boolean"},
+        "athena:outline-content-titles": {"type": "boolean"},
         "kind": {"type": "string"}
       }
     },

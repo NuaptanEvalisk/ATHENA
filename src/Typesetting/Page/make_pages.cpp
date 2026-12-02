@@ -238,7 +238,7 @@ pager_rep::pages_make () {
 }
 
 void
-pager_rep::papyrus_make () {
+pager_rep::papyrus_make (bool division) {
   space ht (MAX_SI >> 1);
   skeleton sk=
     break_pages (l, ht, quality, fn_sep, fnote_sep, float_sep,
@@ -255,7 +255,7 @@ pager_rep::papyrus_make () {
   SI ph= b->h();
   SI left  = (odd+even) >> 1;
   SI height= top + dtop + bot + dbot + ph;
-  if (env->get_string (PAGE_MEDIUM) == "slideshow")
+  if (!division && env->get_string (PAGE_MEDIUM) == "slideshow")
     height= max (height, env->page_user_height + top + bot);
   array<box> bs   (1); bs   [0]= b;
   array<SI>  bs_x (1); bs_x [0]= left;
@@ -263,7 +263,7 @@ pager_rep::papyrus_make () {
   const bool slide= env->get_string (PAGE_MEDIUM) == "slideshow";
   const int nr= slide ? N(pages) + 1 + page_offset : 0;
   if (slide) env->write (PAGE_NR, as_string (nr));
-  if (slide && show_hf &&
+  if (slide && !division && show_hf &&
       (style[PAGE_THIS_FOOTER] != "" ||
        style[(N(pages)&1)==0 ? PAGE_ODD_FOOTER : PAGE_EVEN_FOOTER] != "")) {
     box footer= make_footer (false);
@@ -296,6 +296,7 @@ pager_rep::slides_make () {
         pending= false;
         continue;
       }
+      if (is_tuple (item->t, "slide-division-end")) { pending= false; continue; }
     }
     pending= true;
   }
@@ -306,6 +307,12 @@ pager_rep::slides_make () {
     const auto item= source[i];
     if (item->type == PAGE_CONTROL_ITEM) {
       if (is_tuple (item->t, "slide-start")) continue;
+      if (is_tuple (item->t, "slide-division-end")) {
+        papyrus_make (true);
+        --page_offset;
+        l= array<page_item> ();
+        continue;
+      }
       if (is_tuple (item->t, "slide-end")) {
         papyrus_make ();
         l= array<page_item> ();

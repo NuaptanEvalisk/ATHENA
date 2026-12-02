@@ -58,6 +58,7 @@
 #include "UI/Qt/Document/QTMThumbnailsPane.hpp"
 #include "UI/Qt/Document/QTMSlideshowWindow.hpp"
 #include "UI/Qt/Document/QTMSlideScene.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include "qt_renderer.hpp"
 #include <QJsonDocument>
 #include <QPainter>
@@ -78,17 +79,30 @@ namespace {
 #ifdef QTTEXMACS
 struct thumbnail_actor_manifest {
   std::vector<thumbnail_page_bounds> pages;
+  QJsonObject division_titles;
   std::uint32_t active= 0;
   std::uint32_t flags= 0;
 };
 
 thumbnail_actor_manifest
-make_thumbnail_manifest (editor_rep* editor, edit_typeset_rep* typeset) {
+make_thumbnail_manifest (editor_rep* editor, edit_typeset_rep* typeset, bool titles= false) {
   thumbnail_actor_manifest result;
   result.pages= typeset->thumbnail_page_geometry ();
   if (editor->get_init_string ("page-medium") == "slideshow") {
     result.flags= THUMBNAIL_MANIFEST_SLIDES;
     result.active= static_cast<std::uint32_t> (presentation_page_index ());
+    const athena::slides::deck_structure deck (editor->the_buffer ());
+    const path cursor= editor->the_path ();
+    for (size_t i=0; i<deck.rows.size () && i<result.pages.size (); ++i) {
+      result.pages[i].slide= deck.rows[i].slide;
+      result.pages[i].division= deck.rows[i].level;
+      if (titles && deck.rows[i].level) {
+        const string title= athena_heading_title (deck.rows[i].source);
+        result.division_titles.insert (QString::number (i), QString::fromUtf8 (title.data (), N(title)));
+      }
+      const path root= editor->the_buffer_path () * deck.rows[i].where;
+      if (common (root, cursor) == root) result.active= i;
+    }
   }
   return result;
 }
@@ -101,9 +115,13 @@ thumbnail_slide_signatures (editor_rep* editor) {
     common= (common * 1099511628211ULL) ^
             static_cast<std::uint32_t> (hash (context));
   std::vector<std::uint64_t> result;
-  for (const auto& page: source.pages) {
-    const auto identity= (common * 1099511628211ULL) ^
+  const athena::slides::deck_structure deck (editor->the_buffer ());
+  const auto outline= hash (deck.outline ());
+  for (const auto& row: deck.rows) {
+    const tree page= row.source;
+    auto identity= (common * 1099511628211ULL) ^
                           static_cast<std::uint32_t> (hash (page));
+    if (athena::slides::kind (page) == "outline") identity ^= outline;
     result.push_back (identity == 0 ? 1 : identity);
   }
   return result;
@@ -1917,7 +1935,7 @@ buffer_actor::dispatch (actor_command_record& command) {
 #ifdef QTTEXMACS
     auto* typeset= dynamic_cast<edit_typeset_rep*> (editor);
     if (!typeset || !editor->ui_endpoint) break;
-    auto manifest= make_thumbnail_manifest (editor, typeset);
+    auto manifest= make_thumbnail_manifest (editor, typeset, true);
     const auto source_generation= source_epoch ();
     if (manifest.flags & THUMBNAIL_MANIFEST_SLIDES &&
         source_generation != thumbnail_source_epoch_) {
@@ -1943,7 +1961,9 @@ buffer_actor::dispatch (actor_command_record& command) {
     if (command.argument[1] && command.argument[0] == signature) break;
     const std::size_t bytes= sizeof (thumbnail_manifest_header) +
       manifest.pages.size () * sizeof (thumbnail_page_bounds);
-    auto reservation= actor_blob_registry::instance ().allocate (bytes);
+    const QByteArray titles= manifest.division_titles.isEmpty () ? QByteArray () :
+      QJsonDocument (manifest.division_titles).toJson (QJsonDocument::Compact);
+    auto reservation= actor_blob_registry::instance ().allocate (bytes + titles.size ());
     thumbnail_manifest_header header {signature, style_signature,
       content_signature,
       static_cast<std::uint32_t> (manifest.pages.size ()),
@@ -1952,6 +1972,7 @@ buffer_actor::dispatch (actor_command_record& command) {
     if (!manifest.pages.empty ())
       std::memcpy (reservation.data () + sizeof (header), manifest.pages.data (),
                    manifest.pages.size () * sizeof (thumbnail_page_bounds));
+    if (!titles.isEmpty ()) std::memcpy (reservation.data () + bytes, titles.data (), titles.size ());
     const auto payload= reservation.publish ();
     if (!editor->ui_endpoint->publish (
           actor_command_kind::ui_thumbnail_manifest, payload, signature))
@@ -2027,8 +2048,12 @@ buffer_actor::dispatch (actor_command_record& command) {
     const int index= static_cast<int> (command.argument[0]);
     const auto manifest= make_thumbnail_manifest (editor, typeset);
     if (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) {
-      if (index >= 0 && index < static_cast<int> (manifest.pages.size ()))
-        presentation_switch_to (index);
+      const athena::slides::deck_structure deck (editor->the_buffer ());
+      if (index >= 0 && index < static_cast<int> (deck.rows.size ())) {
+        const auto& row= deck.rows[index];
+        if (row.level) editor->go_to_start (editor->the_buffer_path () * row.where * 0);
+        else presentation_switch_to (row.slide);
+      }
       break;
     }
     const auto& pages= manifest.pages;
@@ -2046,7 +2071,7 @@ buffer_actor::dispatch (actor_command_record& command) {
     typeset->prepare_slideshow_pages ();
     int initial= 0;
     if (command.argument[0]) {
-      initial= static_cast<int> (manifest.active);
+      initial= presentation_page_index ();
       if (!(manifest.flags & THUMBNAIL_MANIFEST_SLIDES)) {
         const actor_viewport_snapshot vp= editor->ui_endpoint->viewport ();
         const double zoom= editor->ui_endpoint->zoom_factor ();
@@ -2067,10 +2092,23 @@ buffer_actor::dispatch (actor_command_record& command) {
         }
       }
     }
-    const int pageCount= static_cast<int> (manifest.pages.size ());
+    const athena::slides::deck_structure deck (editor->the_buffer ());
+    const int pageCount= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
+      deck.count : static_cast<int> (manifest.pages.size ());
+    QList<QPair<QString,int>> sections;
+    QHash<QString,int> targets;
+    const tree entries= deck.outline ();
+    for (int i=0; i<N(entries); ++i) {
+      const string target= entries[i][4]->label;
+      targets.insert (QString::fromUtf8 (target.data (), N(target)), as_int (entries[i][2]));
+      if (entries[i][3] != "false") continue;
+      const string label= entries[i][0]->label;
+      sections.append ({QString (2*(as_int (entries[i][1])-1), ' ') +
+        QString::fromUtf8 (label.data (), N(label)), as_int (entries[i][2])});
+    }
     (void) editor->ui_endpoint->publish_continuation (
-      [actorId=id_, targetView=command.view_id, pageCount, initial] {
-        qtm_slideshow_open (actorId, targetView, pageCount, initial);
+      [actorId=id_, targetView=command.view_id, pageCount, initial, sections, targets] {
+        qtm_slideshow_open (actorId, targetView, pageCount, initial, sections, targets);
       });
 #endif
     break;
@@ -2101,11 +2139,12 @@ buffer_actor::dispatch (actor_command_record& command) {
       actor_blob_registry::instance ().take (command.payload0);
     if (!editor) break;
     const auto operation= static_cast<slide_page_operation> (command.argument[0]);
-    if (operation > slide_page_operation::insert_type) break;
+    if (operation > slide_page_operation::erase_division) break;
     int index= static_cast<int> (command.argument[1]);
     if (index < 0) index= presentation_page_index ();
-    tree content= presentation_page_copy (index);
-    if (content == tree (UNINIT)) break;
+    const bool division= operation >= slide_page_operation::insert_division;
+    tree content= division ? tree (UNINIT) : presentation_page_copy (index);
+    if (!division && content == tree (UNINIT)) break;
     if (operation == slide_page_operation::copy) {
       if (!editor->ui_endpoint) break;
       const std::string xml= athena::document::write_xml_v3 (
@@ -2132,6 +2171,8 @@ buffer_actor::dispatch (actor_command_record& command) {
     }
     tree paste_content (UNINIT);
     std::string slide_kind;
+    if (division && payload)
+      slide_kind.assign (reinterpret_cast<const char*> (payload.data ()), payload.size ());
     if (operation == slide_page_operation::insert_type) {
       if (!payload) break;
       slide_kind.assign (reinterpret_cast<const char*> (payload.data ()), payload.size ());
@@ -2151,7 +2192,8 @@ buffer_actor::dispatch (actor_command_record& command) {
     editor->before_menu_action ();
     bool changed;
     try {
-      changed= presentation_edit_page (operation, index, paste_content, slide_kind);
+      changed= division ? presentation_edit_division (operation, index, slide_kind) :
+        presentation_edit_page (operation, index, paste_content, slide_kind);
       editor->after_menu_action ();
     }
     catch (...) {

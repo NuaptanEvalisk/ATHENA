@@ -233,6 +233,7 @@ class NodeDialog: public QDialog {
   RichNames* name= nullptr;
   QLineEdit *year= nullptr, *target= nullptr;
   QCheckBox* numbered= nullptr;
+  QCheckBox *showSubtitle= nullptr, *outlineTitles= nullptr;
   QListWidget* authors= nullptr;
   std::vector<tree> authorValues;
   QLabel* error;
@@ -266,6 +267,23 @@ public:
     id->setReadOnly (true);
     id->setPlaceholderText ("Not assigned");
     identity->addRow ("UUID:", id);
+    if (L(header) == SLIDE_PAGE) {
+      const auto* type= field<std::string> (header, "kind");
+      if (type && (*type == "section" || *type == "title")) {
+        showSubtitle= new QCheckBox (tr ("Show subtitle"), body);
+        const auto* active= field<bool> (header, "athena:show-subtitle");
+        showSubtitle->setChecked (!active || *active);
+        showSubtitle->setEnabled (writable);
+        identity->addRow (showSubtitle);
+      }
+      if (type && *type == "outline") {
+        outlineTitles= new QCheckBox (tr ("Include content slide titles"), body);
+        const auto* active= field<bool> (header, "athena:outline-content-titles");
+        outlineTitles->setChecked (active && *active);
+        outlineTitles->setEnabled (writable);
+        identity->addRow (outlineTitles);
+      }
+    }
     content->addLayout (identity);
     if (canonical) buildFields (content, body, writable);
     if (in_slide) {
@@ -427,6 +445,8 @@ private:
         if (!names.empty () || p.count ("attribution")) p["attribution"]= node::property (std::move (names));
       }
       if (motion) motion->write (metadata);
+      if (showSubtitle) p["athena:show-subtitle"]= node::property (showSubtitle->isChecked ());
+      if (outlineTitles) p["athena:outline-content-titles"]= node::property (outlineTitles->isChecked ());
       tree changed= model::property_header (header);
       node::set (changed, metadata);
       athena::slides::motion::validate (changed);

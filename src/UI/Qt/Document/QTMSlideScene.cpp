@@ -15,6 +15,19 @@
 #include <cmath>
 
 namespace {
+class slide_renderer final: public qt_renderer_rep {
+  QTMSlideScene& scene;
+public:
+  slide_renderer (QPainter& painter, QSize size, QTMSlideScene& output):
+    qt_renderer_rep (&painter, 1.0, size.width (), size.height (), true), scene (output) {}
+  void href (string ref, SI x1, SI y1, SI x2, SI y2) override {
+    if (!starts (ref, "#athena-slide-")) return;
+    double a,b,c,d;
+    decode (x1, y1, a, b); decode (x2, y2, c, d);
+    scene.links.emplace_back (QRectF (QPointF (a,d), QPointF (c,b)),
+                              QString::fromUtf8 (ref.data ()+1, N(ref)-1));
+  }
+};
 struct record {
   QPicture picture;
   std::vector<int> owners;
@@ -122,7 +135,7 @@ void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize availab
   if (index < int (pages.size ())) scene->motion= pages[index];
   layer_device device (size, scene->motion);
   QPainter painter;
-  qt_renderer_rep renderer (&painter, 1.0, size.width (), size.height (), true);
+  slide_renderer renderer (painter, size, *scene);
   renderer.begin (&device);
   renderer.set_zoom_factor (scale*std_shrinkf*PIXEL, false);
   renderer.set_background (background);

@@ -9,6 +9,7 @@
 ******************************************************************************/
 
 #include "Typesetting/enunciation_presentation.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include "convert.hpp"
 #include "Domains/Knowledge/enunciation_slots.hpp"
 #include "math_tree_v3.hpp"
@@ -150,6 +151,10 @@ tree native_slide_macro (edit_env_rep* env, const tree& source) {
   tree layout (as_tree_label (text (type.layout)));
   for (const auto& field: type.fields) {
     const auto& key= field.key;
+    if (!athena::slides::field_visible (source, key)) {
+      layout << tree ("");
+      continue;
+    }
     tree value= rich (athena::slides::value (source, field, read), 0);
     if (editing) {
       tree slot= compound ("render-slide-field", text (key),
@@ -158,7 +163,31 @@ tree native_slide_macro (edit_env_rep* env, const tree& source) {
     }
     layout << value;
   }
-  layout << tree (ARG, "body");
+  tree body (ARG, "body");
+  if (kind == "outline") {
+    tree entries= read ("slide-outline-entries"), lines (DOCUMENT);
+    const bool all= athena::slides::flag (source, "athena:outline-content-titles");
+    std::vector<int> counters;
+    for (int i=0; is_tuple (entries) && i<N(entries); ++i) {
+      const tree e= entries[i];
+      if (!all && e[3] == "true") continue;
+      counters.resize (as_int (e[1]));
+      ++counters.back ();
+      string number;
+      int depth= 0;
+      for (int n: counters) if (n) {
+        number << as_string (n) << ".";
+        ++depth;
+      }
+      lines << compound ("render-slide-outline-entry", as_string (depth - 1),
+        tree (HLINK, tree (CONCAT, number * " ", e[0]), "#" * e[4]->label));
+    }
+    lines << body;
+    body= lines;
+  }
+  layout << body;
+  if (env->get_string (PAGE_PRINTED) == "true" && !node::id (source).empty ())
+    layout= tree (SURROUND, tree (LABEL, "athena-slide-" * text (node::id (source))), "", layout);
   // The generated page owns layout only. ARG retains the source body path;
   // omitting kind prevents the presentation wrapper from expanding again.
   tree page (SLIDE_PAGE, tree (DOCUMENT, layout));

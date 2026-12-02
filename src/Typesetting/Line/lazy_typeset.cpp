@@ -23,6 +23,7 @@
 #include "Typesetting/radioactive_link_scope.hpp"
 #include "tree_label.hpp"
 #include "node_metadata.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include "Domains/References/node_reference_export.hpp"
 
 array<line_item> typeset_marker (edit_env env, path ip);
@@ -105,7 +106,12 @@ lazy_document_rep::lazy_document_rep (edit_env env, tree t, path ip):
   // cout << "lazy_document_rep: evaluating document with " << n << " children. Mode=" << mode << "\n";
   
   array<lazy> p_arr;
+  const bool deck= env->get_string (PAGE_MEDIUM) == "slideshow";
   for (i=0; i<n; i++) {
+    if (deck && athena::slides::division_level (t[i])) {
+      if (printed) continue;
+      division_ends.push_back (N(p_arr));
+    }
     bool white = is_pure_white (t[i]);
     bool has = has_label (t[i]);
     bool only = is_only_labels_and_white (t[i]);
@@ -160,6 +166,7 @@ lazy_document_rep::produce (lazy_type request, format fm) {
     }
     array<page_item> l;
     stack_border     sb;
+    auto division= division_ends.begin ();
     for (i=0; i<n; i++) {
       format tmp_fm= make_format_vstream (width,
         i==0  ? before: array<line_item> (),
@@ -172,6 +179,10 @@ lazy_document_rep::produce (lazy_type request, format fm) {
 	sb= tmp_vs->sb;
       }
       else merge_stack (l, sb, tmp_vs->l, tmp_vs->sb);
+      if (division != division_ends.end () && *division == i) {
+        l << page_item (tuple ("slide-division-end"), 1);
+        ++division;
+      }
     }
     if (slide) {
       array<page_item> bounded;

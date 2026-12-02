@@ -18,6 +18,7 @@ struct QTMSlideScene {
   QImage full;
   std::vector<QTMSlideLayer> layers;
   std::vector<QRectF> object_bounds;
+  std::vector<std::pair<QRectF,QString>> links;
   athena::slides::motion::page motion;
 };
 // Called on BufferActor. Only immutable paint records reach the raster worker.

@@ -15,6 +15,7 @@ bool presentation_page_empty (int);
 tree presentation_page_copy (int);
 bool presentation_edit_page (slide_page_operation, int,
                             tree paste_content= tree (UNINIT), std::string kind= {});
+bool presentation_edit_division (slide_page_operation, int, const std::string&);
 void presentation_switch_to (int);
 tree presentation_slide_document (tree);
 void presentation_slide_title (tree);

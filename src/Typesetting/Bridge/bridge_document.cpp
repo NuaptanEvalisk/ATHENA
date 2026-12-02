@@ -13,6 +13,7 @@
 #include "boot.hpp"
 #include "tm_timer.hpp"
 #include "node_metadata.hpp"
+#include "Document/Model/slide_outline.hpp"
 
 static string
 athena_labels_mode (edit_env env) {
@@ -307,6 +308,11 @@ bridge_document_rep::my_typeset (int desired_status) {
     array<line_item> b= ttt->b;
     string mode = athena_labels_mode (env);
     bool printed= env->get_string (PAGE_PRINTED) == "true";
+    bool deck= env->get_string (PAGE_MEDIUM) == "slideshow";
+    auto visible_child= [&] (tree child) {
+      return !(deck && printed && athena::slides::division_level (child)) &&
+        athena_document_child_visible (child, mode, printed);
+    };
     bool root_document= ttt->br.operator-> () == this;
     bool progressive= ttt->progressive && !ttt->paper &&
                       (root_document? n >= 256:
@@ -327,20 +333,25 @@ bridge_document_rep::my_typeset (int desired_status) {
     int first_visible = -1;
     int last_visible = -1;
     for (i=0; i<n; i++) {
-      if (!athena_document_child_visible (st[i], mode, printed)) continue;
+      if (!visible_child (st[i])) continue;
       if (first_visible == -1) first_visible = i;
       last_visible = i;
     }
 
     int end= 0;
     for (i=0; i<n; i++) {
-      bool visible= athena_document_child_visible (st[i], mode, printed);
+      bool visible= visible_child (st[i]);
       if (visible) {
         int wanted= (!progressive && i==last_visible?
                      desired_status & WANTED_MASK: WANTED_PARAGRAPH);
         ttt->a= (i==first_visible ? a: array<line_item> ());
         ttt->b= (!progressive && i==last_visible ? b: array<line_item> ());
         brs[i]->typeset (PROCESSED+ wanted);
+        if (deck && athena::slides::division_level (st[i])) {
+          array<page_item> boundary;
+          boundary << page_item (tuple ("slide-division-end"), 1);
+          ttt->insert_stack (boundary, stack_border ());
+        }
       }
       else if (is_compound (st[i], "folded-hidden")) {
         ttt->a= array<line_item> ();

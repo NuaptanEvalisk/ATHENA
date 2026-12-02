@@ -58,6 +58,42 @@ submit_focus_action (
 
 void
 QTMCommandRegistry::registerFocusDocumentCommands () {
+  for (const QString id: {QStringLiteral ("insert-slide-type"), QStringLiteral ("insert-slide-division"),
+                          QStringLiteral ("popup-slide-division")}) {
+    const bool popup= id == "popup-slide-division", types= id == "insert-slide-type";
+    const auto available= [popup] (const QTMCommandContext& ctx) {
+      QTMCommandState state;
+      auto* proxy= editor_proxy_for_context (ctx);
+      if (!proxy || proxy->document_menu_state ().page_rendering != "slideshow") return state;
+      state.available= !popup || proxy->popup_menu_state ().slide_division_row >= 0;
+      state.enabled= state.available && !proxy->editor_command_state ().read_only ();
+      return state;
+    };
+    registerProvider (id, QTMCommandScope::Editor,
+      [=] (const QTMCommandContext& ctx) {
+        QVector<QTMCommandDynamicItem> out;
+        if (!available (ctx).enabled) return out;
+        auto* proxy= editor_proxy_for_context (ctx);
+        if (types) {
+          for (const auto& type: proxy->focus_toolbar_state ().slide_types)
+            out.append (enabled_dynamic_item (qstring (type.value), qstring (type.label)));
+        }
+        else {
+          for (const QString key: {QStringLiteral ("Section"), QStringLiteral ("Subsection"), QStringLiteral ("Subsubsection")})
+            out.append (enabled_dynamic_item (key.toLower (), popup ? QObject::tr ("Change to %1").arg (key) : key));
+          if (popup) out.append (enabled_dynamic_item ("delete", QObject::tr ("Delete section marker")));
+        }
+        return out;
+      },
+      [=] (const QString& key, const QTMCommandContext& ctx) {
+        if (!available (ctx).enabled) return false;
+        return thumbnails_slide_action (ctx.lastDocument.actor, ctx.lastDocument.view,
+          types ? slide_page_operation::insert_type : !popup ? slide_page_operation::insert_division :
+          key == "delete" ? slide_page_operation::erase_division : slide_page_operation::retype_division,
+          popup ? editor_proxy_for_context (ctx)->popup_menu_state ().slide_division_row : -1,
+          0, key.toStdString ());
+      }, available);
+  }
   registerProvider (
     "editor-focus-document-styles", QTMCommandScope::Editor,
     [] (const QTMCommandContext& context) {

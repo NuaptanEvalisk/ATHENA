@@ -10,6 +10,7 @@
 ******************************************************************************/
 
 #include "Editor/Commands/edit_interface.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include "boot.hpp"
 #include "Editor/Commands/native_input_events.hpp"
 #include "Editor/Commands/structured_commands.hpp"
@@ -611,6 +612,16 @@ edit_interface_rep::mouse_adjust (SI x, SI y, int mods) {
 void
 edit_interface_rep::publish_context_menu (
   SI x, SI y, int mods, actor_popup_menu_snapshot popup) {
+  if (get_init_string (PAGE_MEDIUM) == "slideshow") {
+    const path target= tree_path (path (), x, y, 0);
+    const athena::slides::deck_structure deck (the_buffer ());
+    for (size_t i=0; i<deck.rows.size (); ++i) {
+      if (deck.rows[i].level && (the_buffer_path () * deck.rows[i].where) <= target) {
+        popup.slide_division_row= int (i);
+        break;
+      }
+    }
+  }
   rectangles ignored;
   tree hit= eb->message ("link-target", x, y, ignored);
   if (is_tuple (hit, "link-target", 1) && is_atomic (hit[1])) {

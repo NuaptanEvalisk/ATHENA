@@ -6,6 +6,17 @@
 #include <set>
 
 namespace athena::slides {
+inline bool flag (const tree& t, const char* key, bool fallback= false) {
+  if (const auto* m= node::get (t)) {
+    auto it= m->properties.find (key);
+    if (it != m->properties.end ())
+      if (const auto* v= std::get_if<bool> (&it->second.data)) return *v;
+  }
+  return fallback;
+}
+inline bool field_visible (const tree& t, const std::string& key) {
+  return key != "subtitle" || flag (t, "athena:show-subtitle", true);
+}
 struct source_page_sequence {
   std::vector<tree> pages;
   std::vector<tree> context;
@@ -69,7 +80,8 @@ inline std::vector<page_type> types (const reader& read) {
 inline std::vector<std::string> fields (const tree& t, const reader& read) {
   std::vector<std::string> result;
   if (kind (t).empty ()) return result;
-  for (const auto& f: definition (kind (t), read).fields) result.push_back (f.key);
+  for (const auto& f: definition (kind (t), read).fields)
+    if (field_visible (t, f.key)) result.push_back (f.key);
   return result;
 }
 inline tree value (const tree& source, const field& f, const reader& read) {

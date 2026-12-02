@@ -17,6 +17,8 @@
 #include <QClipboard>
 #include <QHideEvent>
 #include <QLabel>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QListWidget>
 #include <QMenu>
 #include <QMessageBox>
@@ -95,7 +97,7 @@ public:
     }
     else painter->setPen (option.palette.text ().color ());
     painter->drawText (textRect, Qt::AlignHCenter | Qt::AlignVCenter,
-                       caption);
+                       metrics.elidedText (caption, Qt::ElideRight, textRect.width ()));
     painter->restore ();
   }
 };
@@ -156,8 +158,13 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
         &QAction::triggered, this, [this, kind=type.value] {
           if (available && slideshow && writable)
             (void) thumbnails_slide_action (actor, view,
-              slide_page_operation::insert_type, activeSlide, 0, kind);
+              slide_page_operation::insert_type, -1, 0, kind);
         });
+    auto* divisions= kinds->addMenu (tr ("Insert section before slide"));
+    for (const char* kind: {"section", "subsection", "subsubsection"})
+      connect (divisions->addAction (tr (kind)), &QAction::triggered, this, [this, kind] {
+        thumbnails_slide_action (actor, view, slide_page_operation::insert_division, -1, 0, kind);
+      });
   });
   newSlide->setMenu (kinds);
   newSlide->hide ();
@@ -165,7 +172,7 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
   connect (newSlide, &QToolButton::clicked, this, [this] {
     if (available && slideshow && writable)
       (void) thumbnails_slide_action (
-        actor, view, slide_page_operation::insert_after, activeSlide);
+        actor, view, slide_page_operation::insert_after);
   });
   // QAbstractScrollArea dispatches viewport context-menu events through the
   // item view. Its signal position is already in viewport coordinates.
@@ -175,12 +182,25 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
     if (!available || !slideshow) return;
     QListWidgetItem* item= list->itemAt (pos);
     if (!item) return;
-    const int index= list->row (item);
+    const int row= list->row (item);
+    const int index= pages[row].slide;
     const athena_actor_id targetActor= actor;
     const athena_view_id targetView= view;
     const QMimeData* offer= QApplication::clipboard ()->mimeData ();
     const bool canPaste= offer && offer->hasFormat (slide_clipboard_mime);
     QMenu menu (this);
+    if (pages[row].division) {
+      if (!writable) return;
+      auto* types= menu.addMenu (tr ("Section level"));
+      for (const char* kind: {"section", "subsection", "subsubsection"})
+        types->addAction (tr (kind))->setData (QString::fromLatin1 (kind));
+      QAction* erase= menu.addAction (tr ("Delete section marker"));
+      auto* chosen= menu.exec (list->viewport ()->mapToGlobal (pos));
+      if (chosen && actor == targetActor && view == targetView)
+        thumbnails_slide_action (actor, view, chosen == erase ? slide_page_operation::erase_division :
+          slide_page_operation::retype_division, row, 0, chosen->data ().toString ().toStdString ());
+      return;
+    }
     QAction* copy= menu.addAction (tr ("Copy"));
     QAction* before= menu.addAction (tr ("Paste before"));
     QAction* after= menu.addAction (tr ("Paste after"));
@@ -191,7 +211,7 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
     QAction* movePrevious= menu.addAction (tr ("Move earlier"));
     QAction* moveNext= menu.addAction (tr ("Move later"));
     movePrevious->setEnabled (writable && index > 0);
-    moveNext->setEnabled (writable && index+1 < pages.size ());
+    moveNext->setEnabled (writable && index < pages.back ().slide);
     menu.addSeparator ();
     QAction* insertBefore= menu.addAction (tr ("Insert before"));
     QAction* insertAfter= menu.addAction (tr ("Insert after"));
@@ -347,6 +367,20 @@ QTMThumbnailsPane::acceptManifest (athena_view_id target, owned_actor_blob blob)
   if (available) {
     message->setVisible (pages.isEmpty ());
     list->setVisible (!pages.isEmpty ());
+  }
+  if (slides) {
+    const size_t offset= sizeof (header) + pages.size () * sizeof (thumbnail_page_bounds);
+    const auto titles= offset == blob.size () ? QJsonObject () :
+      QJsonDocument::fromJson (QByteArray::fromRawData (
+        reinterpret_cast<const char*> (blob.data () + offset), blob.size ()-offset)).object ();
+    for (int i=0; i<pages.size (); ++i) {
+      const int level= pages[i].division;
+      const QString label= level == 1 ? tr ("Section") : level == 2 ? tr ("Subsection") :
+        level == 3 ? tr ("Subsubsection") : tr ("Slide %1").arg (pages[i].slide+1);
+      const QString caption= level ? label + ": " + titles.value (QString::number (i)).toString () : label;
+      list->item (i)->setText (caption);
+      list->item (i)->setToolTip (caption);
+    }
   }
   message->setText (pages.isEmpty () ? tr ("Waiting for paginated layout…") : QString ());
   updateVisibleThumbnails ();
@@ -564,7 +598,8 @@ thumbnails_slide_action (athena_actor_id actor, athena_view_id view,
                           slide_page_operation operation, int index,
                           std::uint64_t confirmed, std::string kind) {
   athena_blob_id payload= ATHENA_NO_BLOB;
-  if (operation == slide_page_operation::insert_type) {
+  if (operation == slide_page_operation::insert_type || operation == slide_page_operation::insert_division ||
+      operation == slide_page_operation::retype_division) {
     auto reservation= actor_blob_registry::instance ().allocate (kind.size ());
     std::memcpy (reservation.data (), kind.data (), kind.size ());
     payload= reservation.publish ();

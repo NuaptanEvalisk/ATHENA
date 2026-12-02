@@ -73,6 +73,8 @@ class QTMSlideshowWindow final: public QWidget {
   athena_actor_id actor_;
   athena_view_id view_;
   const int count_;
+  const QList<QPair<QString,int>> sections_;
+  const QHash<QString,int> targets_;
   int page_;
   bool finished_= false;
   bool blackout_= false;
@@ -623,6 +625,12 @@ protected:
     last->setEnabled (page_+1 < count_);
     menu.addSeparator ();
     QAction* jump= menu.addAction (tr ("Go to slide…  Ctrl+G"));
+    if (!sections_.isEmpty ()) {
+      auto* chapters= menu.addMenu (tr ("Go to section"));
+      for (const auto& [title, index]: sections_)
+        connect (chapters->addAction (title), &QAction::triggered, this,
+                 [this, index] { go (index); });
+    }
     QAction* panorama= menu.addAction (tr ("Panorama"));
     auto* slider= new QSlider (Qt::Horizontal, &menu);
     slider->setRange (1, count_);
@@ -674,7 +682,19 @@ protected:
       event->accept ();
       return;
     }
-    if (event->button () == Qt::LeftButton) { next (); event->accept (); return; }
+    if (event->button () == Qt::LeftButton) {
+      event->accept ();
+      const auto found= images_.constFind (page_);
+      if (pageLoaded_ && !transitionRunning_ && !finished_ && !blackout_ && found != images_.cend ()) {
+        const QSizeF size= found->pixels.size ();
+        const qreal fit= std::min (width ()/size.width (), height ()/size.height ()) * zoom_;
+        const QPointF p= (event->position () - QPointF (width ()/2.,height ()/2.) - pan_) / fit +
+                         QPointF (size.width ()/2., size.height ()/2.);
+        for (const auto& [area, ref]: found->scene->links)
+          if (area.contains (p) && targets_.contains (ref)) { go (targets_.value (ref)); return; }
+      }
+      next (); return;
+    }
     QWidget::mouseReleaseEvent (event);
   }
 
@@ -728,8 +748,8 @@ protected:
 
 public:
   QTMSlideshowWindow (athena_actor_id actor, athena_view_id view,
-                      int count, int initial):
-    actor_ (actor), view_ (view), count_ (count),
+                      int count, int initial, QList<QPair<QString,int>> sections, QHash<QString,int> targets):
+    actor_ (actor), view_ (view), count_ (count), sections_ (std::move (sections)), targets_ (std::move (targets)),
     page_ (std::clamp (initial, 0, count-1)),
     panZoom_ (slideshow_option ("slideshow pan zoom", "off")),
     visibility_ (slideshow_setting ("slideshow controls visibility", "hover")),
@@ -862,12 +882,12 @@ void qtm_slideshow_accept_scene (athena_actor_id actor, athena_view_id view,
 
 void
 qtm_slideshow_open (athena_actor_id actor, athena_view_id view,
-                     int page_count, int initial_page) {
+                     int page_count, int initial_page, QList<QPair<QString,int>> sections, QHash<QString,int> targets) {
   if (actor == ATHENA_NO_ACTOR || view == ATHENA_NO_VIEW || page_count < 1)
     return;
   // Explicitly separate top-level window. Never reparent or replace the
   // original Buffer Editor, which remains a normal editable document.
-  try { new QTMSlideshowWindow (actor, view, page_count, initial_page); }
+  try { new QTMSlideshowWindow (actor, view, page_count, initial_page, std::move (sections), std::move (targets)); }
   catch (const std::exception& failure) {
     QMessageBox::warning (QApplication::activeWindow (), "Slideshow", QString::fromUtf8 (failure.what ()));
   }

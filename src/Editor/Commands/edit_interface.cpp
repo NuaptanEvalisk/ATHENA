@@ -999,6 +999,13 @@ editor_rep::focus_toolbar_state_snapshot () {
   const athena::contracts::editing_query fields {entry->contract_context ()};
   tree t= the_subtree (focus);
   snapshot.flags= ACTOR_FOCUS_TOOLBAR_VALID;
+  if (get_init_string (PAGE_MEDIUM) == "slideshow")
+    for (const auto& type: athena::slides::types (presentation_field_reader (*this))) {
+      actor_focus_choice_snapshot choice;
+      choice.value= type.id;
+      choice.label= type.label;
+      snapshot.slide_types.push_back (std::move (choice));
+    }
 
   for (path p= focus; !is_nil (p); p= path_up (p)) {
     if (!test_subtree (p)) continue;
@@ -1450,12 +1457,6 @@ editor_rep::focus_toolbar_state_snapshot () {
     snapshot.beamer_style= defined_at_init ("beamer-style");
 
     if (snapshot.has (ACTOR_FOCUS_TOOLBAR_SLIDE_PAGE_CONTEXT)) {
-      for (const auto& type: athena::slides::types (presentation_field_reader (*this))) {
-        actor_focus_choice_snapshot choice;
-        choice.value= type.id;
-        choice.label= type.label;
-        snapshot.slide_types.push_back (std::move (choice));
-      }
       const int page_count= presentation_page_count ();
       for (int i=0; i<page_count; ++i)
         snapshot.slide_names.push_back ("Slide " + std::to_string (i+1));

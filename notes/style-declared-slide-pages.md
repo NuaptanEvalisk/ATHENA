@@ -67,7 +67,10 @@ The built-in Seafoam style demonstrates title, section, content and blank page
 declarations. Its square title bands, typography and segmented footer are all
 defined in `ATHENA/styles/seafoam.ats`.
 
-Title and subtitle are local fields. Author, affiliation and the long-form date
+Title and subtitle are local fields. On title and section slides, Node
+properties can hide the subtitle without erasing it. Hidden fields are
+omitted from keyboard navigation as well as from the slide.
+Author, affiliation and the long-form date
 are shared document variables. Every page type also declares `footer-author`,
 `footer-title` and `footer-date`, each bound to its own shared variable. Short
 footer forms are deliberately independent of the full cover forms.
@@ -81,3 +84,17 @@ Use `quasiquote` with unquoted field arguments when assigning `page-this-footer`
 this captures the current slide's field values and editing loci, while delaying
 page numbering until pagination. During slideshow pagination, `page-nr` supplies
 the current number and `slide-page-count` supplies the total physical slide count.
+
+## Deck Structure
+
+Insert > Section before slide and the Thumbnails menu insert an ordinary
+section, subsection or subsubsection with the `athena:slide-division` property
+before the current slide. Edit its title in the document. Its compact editing
+row and thumbnail do not count as slides. Right-click either to change the
+level or remove just the marker. Playback and PDF omit these rows.
+
+Insert > Slide > Outline creates a generated agenda from the markers and
+section slides in document order. Node properties can also include content
+slide titles. In playback, click an entry or use Go to section in the
+context menu; a marker targets the first slide after it. Consecutive
+markers may therefore have the same destination.

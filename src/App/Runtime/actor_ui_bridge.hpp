@@ -199,6 +199,7 @@ struct actor_document_menu_snapshot {
 
 struct actor_popup_menu_snapshot {
   bool ready= false;
+  int slide_division_row= -1;
   std::uint64_t touch_request= 0;
   std::string touch_target;
   std::shared_ptr<const QImage> touch_preview;

@@ -21,6 +21,7 @@
 struct lazy_document_rep: public lazy_rep {
   array<lazy> par;   // the paragraphs
   bool slide= false;
+  std::vector<int> division_ends;
   tree slide_background;
 
   lazy_document_rep (edit_env env, tree t, path ip);

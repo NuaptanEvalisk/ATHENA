@@ -11,6 +11,7 @@ struct thumbnail_page_bounds {
   std::int64_t x1= 0, y1= 0, x2= 0, y2= 0;
   // Slideshow: stable page identity, independent of the cursor and other pages.
   std::uint64_t content_signature= 0;
+  std::int32_t slide= 0, division= 0;
 };
 
 struct thumbnail_manifest_header {
@@ -30,7 +31,7 @@ constexpr std::uint32_t THUMBNAIL_MANIFEST_SLIDES= 1U;
 enum class slide_page_operation: std::uint64_t {
   insert_before, insert_after, duplicate, erase, copy,
   paste_before, paste_after, move_previous, move_next,
-  insert_type
+  insert_type, insert_division, retype_division, erase_division
 };
 
 #endif

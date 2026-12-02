@@ -3,7 +3,14 @@
 <node tag="document">
   <node tag="style"><text>source</text></node>
   <node tag="body"><node tag="document">
-    <node tag="assign"><text>slide-page-types</text><node tag="tuple"><text>title</text><text>section</text><text>content</text><text>blank</text></node></node>
+    <node tag="assign"><text>slide-page-types</text><node tag="tuple"><text>title</text><text>section</text><text>content</text><text>outline</text><text>blank</text></node></node>
+    <node tag="assign"><text>slide-page-type-outline</text><node tag="tuple"><text>Outline</text><text>render-slide-outline</text><node tag="tuple"/></node></node>
+    <node tag="assign"><text>render-slide-outline</text><node tag="macro"><text>body</text>
+      <node tag="render-slide-content"><text>Outline</text><node tag="arg"><text>body</text></node></node>
+    </node></node>
+    <node tag="assign"><text>render-slide-outline-entry</text><node tag="macro"><text>depth</text><text>link</text>
+      <node tag="concat"><node tag="space"><node tag="times"><node tag="arg"><text>depth</text></node><text>1.5fn</text></node></node><node tag="arg"><text>link</text></node></node>
+    </node></node>
     <node tag="assign"><text>slide-default-type</text><text>blank</text></node>
     <node tag="assign"><text>slide-page-type-title</text><node tag="tuple">
       <text>Title</text><text>render-slide-title</text><node tag="tuple">

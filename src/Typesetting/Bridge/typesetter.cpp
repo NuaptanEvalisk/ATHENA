@@ -16,6 +16,7 @@
 #include "Typesetting/Env/local_environment.hpp"
 #include "Core/Abstractions/exception_recovery.hpp"
 #include "Document/State/directory_session.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include <memory>
 #include <stdexcept>
 #include <algorithm>
@@ -303,6 +304,18 @@ typesetter_rep::typeset_pass () {
   // Test whether we are doing a complete typesetting
   env->complete= br->my_typeset_will_be_complete ();
   tree st= br->st;
+  if (env->get_string (PAGE_MEDIUM) == "slideshow") {
+    const athena::slides::deck_structure deck (st);
+    const tree entries= deck.outline ();
+    env->write ("slide-outline-entries", entries);
+    if (slide_outline_entries != entries) {
+      if (slide_outline_entries != tree (UNINIT))
+        for (const auto& row: deck.rows)
+          if (athena::slides::kind (row.source) == "outline")
+            br->notify_assign (row.where, row.source);
+      slide_outline_entries= entries;
+    }
+  }
   int i= 0, n= N(st);
   if (is_compound (st[0], "show-preamble")) { i++; env->complete= false; }
   if (is_compound (st[0], "hide-preamble")) i++;

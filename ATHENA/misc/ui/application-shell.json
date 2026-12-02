@@ -894,6 +894,12 @@
       "label": "Insert",
       "items": [
         { "command": "editor.focus.slide-new", "focus_requires": ["slide-page-context"] },
+        { "submenu": "insert-slide-type", "label": "Slide", "items": [
+          { "provider": "insert-slide-type" }
+        ] },
+        { "submenu": "insert-slide-division", "label": "Section before slide", "items": [
+          { "provider": "insert-slide-division" }
+        ] },
         {
           "submenu": "insert-document-data",
           "label": "Document header",
@@ -1969,6 +1975,7 @@
       "items": [
         { "command": "editor.ask-ai", "requires": ["selection"] },
         { "provider": "popup-presentation" },
+        { "provider": "popup-slide-division" },
         { "separator": true },
         { "provider": "popup-artifact" },
         { "provider": "popup-reject-artifact" },
