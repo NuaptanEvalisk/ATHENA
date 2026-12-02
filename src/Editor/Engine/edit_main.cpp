@@ -506,7 +506,6 @@ edit_main_rep::print_to_file (url name, string first, string last) {
     throw;
   }
   if (wait) system_wait ("");
-  set_message ("Done printing", "print to file");
 }
 
 void

@@ -13,6 +13,10 @@
 #include "UI/Qt/Commands/QTMCommandRegistryInternal.hpp"
 
 #include "UI/Qt/Document/QTMDocumentSearchBar.hpp"
+#include "UI/Qt/Document/QTMFileShare.hpp"
+#include "Document/Model/compound_edit_batch.hpp"
+#include "Domains/References/node_reference_export.hpp"
+#include "Editor/Commands/document_print.hpp"
 #include "UI/Qt/Dialogs/QTMNativeDialogs.hpp"
 #include "boot.hpp"
 #include "document_persistence.hpp"
@@ -638,6 +642,37 @@ execute_program_language (const QString& key,
 
 void
 QTMCommandRegistry::registerEditorCommands () {
+  for (const auto& [id, suffix]: {
+         std::pair {"editor.share-native", "ath"}, {"editor.share-pdf", "pdf"},
+         {"editor.share-tex", "tex"}}) {
+    registerBehavior (id, QTMCommandScope::Editor,
+      [ext= QString::fromLatin1 (suffix)] (const QTMCommandContext& context) {
+        const auto& doc= context.lastDocument;
+        if (!doc.has_view () || !doc.has_buffer_name ()) return false;
+        QString stem= QFileInfo (to_qstring (as_string (tail (frozen_document_url (context))))).completeBaseName ();
+        if (stem.isEmpty ()) stem= QObject::tr ("Untitled");
+        qtm_share_export (context.shell.data (), stem + "." + ext,
+          [actor= doc.actor, view= doc.view, ext] (const QString& path, QTMShareFinished done) {
+            athena::avd::submit_source_task (actor, view, [ext, path, done] (editor_rep&) {
+              if (ext == "pdf") {
+                athena_node_reference_with_native_export ([path] (editor_rep&) {
+                  document_print_with_cover (url_system (from_qstring (path)));
+                }, [done] (std::string error) { done (QString::fromStdString (error)); }, false);
+              }
+              else if (buffer_export (get_current_buffer_safe (), url_system (from_qstring (path)),
+                                      ext == "ath" ? "texmacs" : "latex"))
+                throw std::runtime_error ("Could not export the document to " + path.toStdString ());
+            }, [done, ext] (std::string error) {
+              if (ext != "pdf" || !error.empty ()) done (QString::fromStdString (error));
+            });
+          });
+        return true;
+      },
+      [] (const QTMCommandContext& context) {
+        const bool available= context.lastDocument.has_view () && context.lastDocument.has_buffer_name ();
+        return QTMCommandState {available, available};
+      });
+  }
   registerProvider (
     "editor-program-languages", QTMCommandScope::Editor,
     [] (const QTMCommandContext& context) {

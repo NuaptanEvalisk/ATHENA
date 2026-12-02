@@ -130,6 +130,24 @@
       "help": "Export the active document as PDF with the ATHENA source embedded"
     },
     {
+      "id": "editor.share-native",
+      "label": "As ATHENA File",
+      "category": "File",
+      "help": "Drag the native ATHENA document or compound document file to another application"
+    },
+    {
+      "id": "editor.share-pdf",
+      "label": "As PDF",
+      "category": "File",
+      "help": "Drag a PDF export of the current document to another application"
+    },
+    {
+      "id": "editor.share-tex",
+      "label": "As TeX",
+      "category": "File",
+      "help": "Drag a LaTeX export of the current ATHENA document to another application"
+    },
+    {
       "id": "file.restart",
       "label": "Restart ATHENA",
       "category": "File",
@@ -782,6 +800,16 @@
                 { "provider": "selection-image-formats" }
               ]
             }
+          ]
+        },
+        { "separator": true },
+        {
+          "submenu": "file-share",
+          "label": "Share by Drag and Drop",
+          "items": [
+            { "command": "editor.share-native" },
+            { "command": "editor.share-pdf" },
+            { "command": "editor.share-tex" }
           ]
         },
         { "separator": true },

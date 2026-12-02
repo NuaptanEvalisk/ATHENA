@@ -8,6 +8,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 #include "UI/Qt/Document/QTMCompoundDocument.hpp"
+#include "UI/Qt/Document/QTMFileShare.hpp"
 #include "boot.hpp"
 #include "UI/Qt/Shell/QTMApplication.hpp"
 #include "athena_platform.hpp"
@@ -122,6 +123,7 @@ struct CompoundPdfJob {
   QPointer<QProgressDialog> progress;
   std::atomic<bool> cancelled {false};
   bool preview= false;
+  QTMShareFinished shared;
   int next_page= -1;
 };
 
@@ -742,7 +744,8 @@ class QTMCompoundViewport: public QAbstractScrollArea {
     io_pending_= false;
     pdf_job_.reset ();
     invalidateCounters (0);
-    if (!error.isEmpty () && !job->cancelled) reportFailure (tr ("Export Compound PDF"), error);
+    if (job->shared) job->shared (error);
+    else if (!error.isEmpty () && !job->cancelled) reportFailure (tr ("Export Compound PDF"), error);
     else if (error.isEmpty () && job->preview)
       QDesktopServices::openUrl (QUrl::fromLocalFile (job->destination));
   }
@@ -800,17 +803,22 @@ class QTMCompoundViewport: public QAbstractScrollArea {
       }, [finish] (std::string error) { if (!error.empty ()) finish (std::move (error)); });
   }
 
-  void exportPdf (bool preview) {
+  void exportPdf (bool preview, QString target= {}, QTMShareFinished shared= {}) {
     if (io_pending_ || edit_pending_ || members_.empty ()) return;
-    const auto target= QFileDialog::getSaveFileName (&owner_, tr ("Export Compound PDF"),
+    if (target.isEmpty ()) target= QFileDialog::getSaveFileName (&owner_, tr ("Export Compound PDF"),
       QFileInfo (filename_).absolutePath () + "/" + QFileInfo (filename_).completeBaseName () + ".pdf",
       tr ("PDF documents (*.pdf)"));
     if (target.isEmpty ()) return;
     auto job= std::make_shared<CompoundPdfJob> ();
-    if (!job->directory.isValid ()) { reportFailure (tr ("Export Compound PDF"), tr ("Could not create temporary directory")); return; }
+    const auto fail= [&] (QString error) {
+      if (shared) shared (error);
+      else reportFailure (tr ("Export Compound PDF"), error);
+    };
+    if (!job->directory.isValid ()) { fail (tr ("Could not create temporary directory")); return; }
     job->destination= target;
     try { job->original= file_revision (target); }
-    catch (const std::exception& e) { reportFailure (tr ("Export Compound PDF"), QString::fromUtf8 (e.what ())); return; }
+    catch (const std::exception& e) { fail (QString::fromUtf8 (e.what ())); return; }
+    job->shared= std::move (shared);
     job->preview= preview;
     job->pdf_members.resize (members_.size ());
     job->progress= new QProgressDialog (tr ("Preparing compound PDF"), tr ("Cancel"), 0, int (members_.size ()), &owner_);
@@ -1573,6 +1581,7 @@ protected:
 
 public:
   bool commandsEnabled (const QString& id) const {
+    if (id == "editor.share-tex" || (id == "editor.share-pdf" && members_.empty ())) return false;
     // These operations require a single persistent document, not an AVD view.
     if (id == "editor.export-pdf-embedded" ||
         id == "editor.print-page-selection" || id == "editor.print-page-selection-to-file" ||
@@ -1592,6 +1601,8 @@ public:
     return canvas;
   }
   bool ownsCommand (const QString& id) const {
+    if (id == "editor.share-native" || id == "editor.share-pdf" || id == "editor.share-tex")
+      return true;
     if (id == "editor.export-pdf-embedded" ||
         id == "editor.print-page-selection" || id == "editor.print-page-selection-to-file" ||
         id == "editor.revert") return true;
@@ -1618,6 +1629,15 @@ public:
     });
   }
   bool invokeCommand (const QString& id) {
+    if (id == "editor.share-native") {
+      qtm_share_existing_file (&owner_, filename_);
+      return true;
+    }
+    if (id == "editor.share-pdf") {
+      qtm_share_export (&owner_, QFileInfo (filename_).completeBaseName () + ".pdf",
+        [this] (const QString& path, QTMShareFinished done) { exportPdf (false, path, std::move (done)); });
+      return true;
+    }
     if (id == "editor.save-as") { saveAs (); return true; }
     if (id == "editor.clear-selection" && !selection_.empty ()) {
       queueInput ([] (QTMCompoundViewport& self) { self.selectionCommand ("editor.delete"); }); return true;

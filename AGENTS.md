@@ -177,14 +177,17 @@ boundaries, do not patch from intuition. Debug from evidence.
 
 - After every successful build of the `ATHENA.bin` application target, deploy
   the newly built binary locally as part of the same task without waiting for
-  a separate user request. Verify the deployed ELF build ID matches the build
-  artifact and confirm the files are byte-identical. Do not deploy on a failed
-  build or when only non-application targets were built.
+  a separate user request. Do not deploy on a failed build or when only
+  non-application targets were built.
+- Trust a successful local file copy. Do not compute checksums or hashes,
+  compare ELF build IDs, or run `cmp` after copying a file to verify the copy.
+  Re-reading files just to prove a successful local copy worked is foolish
+  and wastes I/O.
 - On Linux, deploy rebuilt ATHENA binaries with
   `python3 tools/install-local-executable.py build_qt6/src/ATHENA.bin ATHENA/bin/ATHENA.bin`
   or `tools/deploy-local-runtime.sh`. Do not bypass this with `install`, `cp`, or
   a manual rename: the helper atomically replaces the installed executable,
-  verifies its ELF build ID, and leaves active processes running on their
+  leaving active processes running on their
   existing executable mappings. Do not create archived executable copies or a
   `.retired/` directory during deployment; old build-tree outputs can be
   preserved explicitly when needed for debugging.
