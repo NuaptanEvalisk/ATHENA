@@ -106,19 +106,11 @@ void presentation_ensure_pages () {
 }
 
 int presentation_page_index () {
-  tree page= current_page ();
-  if (page == tree (UNINIT)) {
-    const athena::slides::deck_structure deck (page_body ());
-    const path cursor= get_current_editor ()->the_path () / get_current_editor ()->the_buffer_path ();
-    for (const auto& row: deck.rows)
-      if (row.level && row.where <= cursor)
-        return std::min (row.slide, deck.count-1);
-    return 0;
-  }
-  auto pages= page_list ();
-  for (size_t i=0; i<pages.size (); ++i)
-    if (obtain_ip (pages[i]) == obtain_ip (page)) return (int) i;
-  return 0;
+  const athena::slides::deck_structure deck (page_body ());
+  if (!deck.count) return 0;
+  editor ed= get_current_editor ();
+  const auto& row= deck.rows[deck.row_at (ed->the_path () / ed->the_buffer_path ())];
+  return std::min (row.slide, deck.count-1);
 }
 
 tree presentation_page_copy (int index) {
@@ -143,43 +135,62 @@ void presentation_switch_to (int index) {
   go (pages[index][0]);
 }
 
-bool presentation_edit_division (slide_page_operation op, int index, const std::string& kind) {
+bool presentation_edit_deck_row (slide_page_operation op, int index, const std::string& kind) {
+  using operation= slide_page_operation;
+  editor ed= get_current_editor ();
   const athena::slides::deck_structure deck (page_body ());
-  const bool insert= op == slide_page_operation::insert_division;
-  if (op != slide_page_operation::erase_division && kind != "section" &&
-      kind != "subsection" && kind != "subsubsection") return false;
-  for (size_t i=0; i<deck.rows.size (); ++i) {
-    const auto& row= deck.rows[i];
-    if (insert ? row.level || index != row.slide : !row.level || int (i) != index) continue;
-    const path absolute= get_current_editor ()->the_buffer_path () * row.where;
-    const int at= last_item (absolute);
-    tree parent= get_current_editor ()->the_subtree (path_up (absolute));
-    if (op == slide_page_operation::erase_division) {
-      tree_remove (parent, at, 1);
-      presentation_switch_to (std::min (row.slide, deck.count-1));
-    }
-    else {
-      tree heading= compound (string (kind.c_str ()), insert ? tree ("") : row.source[0]);
-      if (insert) {
-        athena::node::metadata meta;
-        meta.id= athena::node::new_id ();
-        meta.properties["athena:slide-division"]= athena::node::property (true);
-        athena::node::set (heading, meta);
-        tree_insert (parent, at, tree (TUPLE, heading));
-      }
-      else {
-        athena::node::copy_metadata (row.source, heading);
-        tree_assign (parent[at], heading);
-      }
-      get_current_editor ()->go_to_start (absolute * 0);
-    }
+  if (index < 0) index= deck.row_at (ed->the_path () / ed->the_buffer_path ());
+  if (index >= int (deck.rows.size ())) return false;
+  const auto& row= deck.rows[index];
+  const path absolute= ed->the_buffer_path () * row.where;
+  tree parent= ed->the_subtree (path_up (absolute));
+  const int at= last_item (absolute);
+  if (op == operation::move_previous || op == operation::move_next) {
+    const bool later= op == operation::move_next;
+    const int target= index + (later ? 1 : -1);
+    if (target < 0 || target >= int (deck.rows.size ())) return false;
+    const path neighbor= ed->the_buffer_path () * deck.rows[target].where;
+    tree destination= ed->the_subtree (path_up (neighbor));
+    const int insert= last_item (neighbor) + (later && path_up (neighbor) != path_up (absolute));
+    tree moved= copy (row.source);
+    tree_remove (parent, at, 1);
+    tree_insert (destination, insert, tree (TUPLE, moved));
+    go (destination[insert][0]);
     return true;
   }
-  return false;
+  if (op == operation::erase_division) {
+    if (!row.level) return false;
+    tree_remove (parent, at, 1);
+    presentation_switch_to (std::min (row.slide, deck.count-1));
+    return true;
+  }
+  tree item (UNINIT);
+  if (op == operation::insert_before || op == operation::insert_after)
+    item= new_page (tree (DOCUMENT, ""), kind.empty () ? athena::slides::kind (row.source) : kind);
+  else {
+    if (kind != "section" && kind != "subsection" && kind != "subsubsection") return false;
+    if (op == operation::retype_division) {
+      if (!row.level) return false;
+      item= compound (string (kind.c_str ()), row.source[0]);
+      athena::node::copy_metadata (row.source, item);
+      tree_assign (parent[at], item);
+      go (parent[at][0]);
+      return true;
+    }
+    item= compound (string (kind.c_str ()), "");
+    athena::node::metadata meta;
+    meta.id= athena::node::new_id ();
+    meta.properties["athena:slide-division"]= athena::node::property (true);
+    athena::node::set (item, meta);
+  }
+  const int insert= at + (op == operation::insert_after || op == operation::division_after);
+  tree_insert (parent, insert, tree (TUPLE, item));
+  go (parent[insert][0]);
+  return true;
 }
 
 bool presentation_edit_page (slide_page_operation operation, int index,
-                             tree paste_content, std::string kind) {
+                             tree paste_content) {
   auto pages= page_list ();
   const int count= (int) pages.size ();
   if (count == 0) return false;
@@ -208,21 +219,6 @@ bool presentation_edit_page (slide_page_operation operation, int index,
     return true;
   }
   if (operation == slide_page_operation::copy) return true;
-  if (operation == slide_page_operation::move_previous ||
-      operation == slide_page_operation::move_next) {
-    const bool next= operation == slide_page_operation::move_next;
-    const int target= index + (next ? 1 : -1);
-    if (target < 0 || target >= count) return false;
-    const path target_ip= obtain_ip (pages[target]);
-    tree destination= get_current_editor ()->the_subtree (reverse (target_ip->next));
-    const int insert= target_ip->item +
-      (next && page_ip->next != target_ip->next ? 1 : 0);
-    tree moved= copy (body[at]);
-    tree_remove (body, at, 1);
-    tree_insert (destination, insert, tree (TUPLE, moved));
-    go (destination[insert][0]);
-    return true;
-  }
   tree page (UNINIT);
   if (operation == slide_page_operation::duplicate)
     page= tree_duplicate_source (body[at]);
@@ -231,12 +227,8 @@ bool presentation_edit_page (slide_page_operation operation, int index,
     if (!is_func (paste_content, SLIDE_PAGE, 1)) return false;
     page= tree_duplicate_source (paste_content);
   }
-  else {
-    if (kind.empty ()) kind= athena::slides::kind (body[at]);
-    page= new_page (tree (DOCUMENT, ""), kind);
-  }
-  const bool before= operation == slide_page_operation::insert_before ||
-                     operation == slide_page_operation::paste_before;
+  else return false;
+  const bool before= operation == slide_page_operation::paste_before;
   const int insert= at + (before ? 0 : 1);
   tree_insert (body, insert, tree (TUPLE, page));
   go (body[insert][0]);

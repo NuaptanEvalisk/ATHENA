@@ -20,6 +20,11 @@ struct deck_structure {
   std::vector<deck_row> rows;
   int count= 0;
   explicit deck_structure (const tree& root) { collect (root, path ()); }
+  int row_at (path cursor) const {
+    for (int i=0; i<int (rows.size ()); ++i)
+      if (common (rows[i].where, cursor) == rows[i].where) return i;
+    return 0;
+  }
   void collect (const tree& t, path p) {
     if (is_document (t)) {
       for (int i=0; i<N(t); ++i) collect (t[i], p * i);

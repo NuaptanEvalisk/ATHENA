@@ -43,6 +43,7 @@ private:
   void resetDocument (athena_actor_id actor, athena_view_id view);
   void activatePage (int page);
   bool thumbnailIsCurrent (int index) const;
+  void reconcileRows (const QVector<thumbnail_page_bounds>& next, bool slides);
 
   struct cached_thumbnail {
     QImage image;

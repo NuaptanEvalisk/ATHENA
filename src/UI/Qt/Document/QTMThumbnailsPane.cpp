@@ -107,6 +107,17 @@ bool paginated (const std::string& mode) {
          mode == "book" || mode == "panorama";
 }
 
+void add_slide_types (QMenu* menu, const std::vector<actor_focus_choice_snapshot>& types) {
+  for (const auto& type: types)
+    menu->addAction (QString::fromStdString (type.label))->setData (
+      QString::fromStdString (type.value));
+}
+
+void add_division_types (QMenu* menu) {
+  for (const auto* label: {"Section", "Subsection", "Subsubsection"})
+    menu->addAction (QObject::tr (label))->setData (QString::fromLatin1 (label).toLower ());
+}
+
 qt_actor_widget_rep* canvas_proxy (QTMMainTabWindow* shell) {
   if (!shell) return nullptr;
   QWidget* pane= shell->lastActiveDocumentWidget ();
@@ -153,18 +164,24 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
     kinds->clear ();
     auto* proxy= canvas_proxy (QTMMainTabWindow::topTabWindow ());
     if (!proxy || proxy->view_id () != view) return;
-    for (const auto& type: proxy->focus_toolbar_state ().slide_types)
-      connect (kinds->addAction (QString::fromStdString (type.label)),
-        &QAction::triggered, this, [this, kind=type.value] {
+    add_slide_types (kinds, proxy->document_menu_state ().slide_types);
+    for (auto* action: kinds->actions ())
+      connect (action, &QAction::triggered, this, [this, action] {
           if (available && slideshow && writable)
             (void) thumbnails_slide_action (actor, view,
-              slide_page_operation::insert_type, -1, 0, kind);
+              slide_page_operation::insert_after, -1, 0, action->data ().toString ().toStdString ());
         });
-    auto* divisions= kinds->addMenu (tr ("Insert section before slide"));
-    for (const char* kind: {"section", "subsection", "subsubsection"})
-      connect (divisions->addAction (tr (kind)), &QAction::triggered, this, [this, kind] {
-        thumbnails_slide_action (actor, view, slide_page_operation::insert_division, -1, 0, kind);
+    if (!kinds->isEmpty ()) kinds->addSeparator ();
+    for (bool after: {false, true}) {
+      auto* divisions= kinds->addMenu (after ? tr ("Insert section after slide") :
+                                              tr ("Insert section before slide"));
+      add_division_types (divisions);
+      connect (divisions, &QMenu::triggered, this, [this, after] (QAction* action) {
+        if (available && slideshow && writable)
+          thumbnails_slide_action (actor, view, after ? slide_page_operation::division_after :
+            slide_page_operation::division_before, -1, 0, action->data ().toString ().toStdString ());
       });
+    }
   });
   newSlide->setMenu (kinds);
   newSlide->hide ();
@@ -186,59 +203,66 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
     const int index= pages[row].slide;
     const athena_actor_id targetActor= actor;
     const athena_view_id targetView= view;
-    const QMimeData* offer= QApplication::clipboard ()->mimeData ();
-    const bool canPaste= offer && offer->hasFormat (slide_clipboard_mime);
+    using op= slide_page_operation;
     QMenu menu (this);
+    QHash<QAction*, op> commands;
+    auto action= [&] (const QString& label, op cmd, bool enabled) {
+      auto* a= menu.addAction (label);
+      a->setEnabled (enabled);
+      commands.insert (a, cmd);
+    };
+    auto* proxy= canvas_proxy (QTMMainTabWindow::topTabWindow ());
+    if (!proxy || proxy->view_id () != targetView) return;
+    const auto types= proxy->document_menu_state ().slide_types;
     if (pages[row].division) {
       if (!writable) return;
-      auto* types= menu.addMenu (tr ("Section level"));
-      for (const char* kind: {"section", "subsection", "subsubsection"})
-        types->addAction (tr (kind))->setData (QString::fromLatin1 (kind));
-      QAction* erase= menu.addAction (tr ("Delete section marker"));
-      auto* chosen= menu.exec (list->viewport ()->mapToGlobal (pos));
-      if (chosen && actor == targetActor && view == targetView)
-        thumbnails_slide_action (actor, view, chosen == erase ? slide_page_operation::erase_division :
-          slide_page_operation::retype_division, row, 0, chosen->data ().toString ().toStdString ());
-      return;
+      auto* levels= menu.addMenu (tr ("Section level"));
+      add_division_types (levels);
+      for (auto* a: levels->actions ()) commands.insert (a, op::retype_division);
     }
-    QAction* copy= menu.addAction (tr ("Copy"));
-    QAction* before= menu.addAction (tr ("Paste before"));
-    QAction* after= menu.addAction (tr ("Paste after"));
-    before->setEnabled (writable && canPaste);
-    after->setEnabled (writable && canPaste);
-    QAction* duplicate= menu.addAction (tr ("Duplicate"));
-    duplicate->setEnabled (writable);
-    QAction* movePrevious= menu.addAction (tr ("Move earlier"));
-    QAction* moveNext= menu.addAction (tr ("Move later"));
-    movePrevious->setEnabled (writable && index > 0);
-    moveNext->setEnabled (writable && index < pages.back ().slide);
+    else {
+      const auto* offer= QApplication::clipboard ()->mimeData ();
+      const bool paste= writable && offer && offer->hasFormat (slide_clipboard_mime);
+      action (tr ("Copy"), op::copy, true);
+      action (tr ("Paste before"), op::paste_before, paste);
+      action (tr ("Paste after"), op::paste_after, paste);
+      action (tr ("Duplicate"), op::duplicate, writable);
+    }
+    action (tr ("Move earlier"), op::move_previous, writable && row > 0);
+    action (tr ("Move later"), op::move_next, writable && row+1 < pages.size ());
     menu.addSeparator ();
-    QAction* insertBefore= menu.addAction (tr ("Insert before"));
-    QAction* insertAfter= menu.addAction (tr ("Insert after"));
-    insertBefore->setEnabled (writable);
-    insertAfter->setEnabled (writable);
+    for (bool after: {false, true}) {
+      auto* choices= menu.addMenu (after ? tr ("Insert after") : tr ("Insert before"));
+      choices->setEnabled (writable);
+      const auto insert= after ? op::insert_after : op::insert_before;
+      choices->addSection (tr ("Slide pages"));
+      if (types.empty ()) commands.insert (choices->addAction (tr ("Slide")), insert);
+      else {
+        add_slide_types (choices, types);
+        for (auto* a: choices->actions ()) if (!a->isSeparator ()) commands.insert (a, insert);
+      }
+      choices->addSection (tr ("Section markers"));
+      const int firstMarker= choices->actions ().size ();
+      add_division_types (choices);
+      for (auto* a: choices->actions ().mid (firstMarker))
+        commands.insert (a, after ? op::division_after : op::division_before);
+    }
     menu.addSeparator ();
-    QAction* erase= menu.addAction (tr ("Delete slide"));
-    erase->setEnabled (writable);
-    QAction* chosen= menu.exec (list->viewport ()->mapToGlobal (pos));
+    if (pages[row].division) action (tr ("Delete section marker"), op::erase_division, writable);
+    else action (tr ("Delete slide"), op::erase, writable);
+    auto* chosen= menu.exec (list->viewport ()->mapToGlobal (pos));
     if (!chosen || actor != targetActor || view != targetView) return;
-    const auto operation= chosen == copy ? slide_page_operation::copy :
-      chosen == before ? slide_page_operation::paste_before :
-      chosen == after ? slide_page_operation::paste_after :
-      chosen == duplicate ? slide_page_operation::duplicate :
-      chosen == movePrevious ? slide_page_operation::move_previous :
-      chosen == moveNext ? slide_page_operation::move_next :
-      chosen == insertBefore ? slide_page_operation::insert_before :
-      chosen == insertAfter ? slide_page_operation::insert_after :
-      slide_page_operation::erase;
-    (void) thumbnails_slide_action (targetActor, targetView, operation, index);
+    const auto cmd= commands.constFind (chosen);
+    if (cmd != commands.cend ())
+      thumbnails_slide_action (actor, view, *cmd, *cmd >= op::insert_before ? row : index,
+                               0, chosen->data ().toString ().toStdString ());
   });
   connect (list, &QListWidget::itemClicked, this,
            [this] (QListWidgetItem* item) {
     activatePage (list->row (item));
   });
   connect (list->verticalScrollBar (), &QScrollBar::valueChanged,
-           this, [this] { updateVisibleThumbnails (); });
+           this, [this] { updateVisibleThumbnails (); }, Qt::QueuedConnection);
   timer->setInterval (300);
   connect (timer, &QTimer::timeout, this, [this] { refresh (); });
   timer->start ();
@@ -288,6 +312,57 @@ QTMThumbnailsPane::thumbnailIsCurrent (int index) const {
 }
 
 void
+QTMThumbnailsPane::reconcileRows (const QVector<thumbnail_page_bounds>& next, bool slides) {
+  auto key= [slides] (const thumbnail_page_bounds& page, int index) {
+    if (!slides) return std::uint64_t (index);
+    return page.source_key ? page.source_key : page.content_signature;
+  };
+  if (slides == slideshow && next.size () == pages.size ()) {
+    int i= 0;
+    while (i<next.size () && key (next[i], i) == key (pages[i], i)) ++i;
+    if (i == next.size ()) return;
+  }
+
+  QHash<std::uint64_t, QList<int>> oldRows;
+  QVector<QListWidgetItem*> oldItems (pages.size ());
+  for (int i=pages.size ()-1; i>=0; --i) {
+    oldItems[i]= list->item (i);
+    if (slides == slideshow) oldRows[key (pages[i], i)].append (i);
+  }
+  QVector<int> from (next.size (), -1);
+  QVector<bool> retained (pages.size (), false);
+  for (int i=0; i<next.size (); ++i) {
+    auto old= oldRows.find (key (next[i], i));
+    if (old != oldRows.end () && !old->isEmpty ()) {
+      from[i]= old->takeLast ();
+      retained[from[i]]= true;
+    }
+  }
+  for (int i=pages.size ()-1; i>=0; --i)
+    if (!retained[i]) delete list->takeItem (i);
+
+  QHash<int, cached_thumbnail> carried;
+  int highlight= -1;
+  for (int i=0; i<next.size (); ++i) {
+    const int old= from[i];
+    if (old < 0) {
+      auto* item= new QListWidgetItem;
+      item->setTextAlignment (Qt::AlignHCenter);
+      list->insertItem (i, item);
+      continue;
+    }
+    auto* item= oldItems[old];
+    if (list->item (i) != item)
+      list->insertItem (i, list->takeItem (list->row (item)));
+    if (auto image= cache.constFind (old); image != cache.cend ())
+      carried.insert (i, *image);
+    if (old == highlightedPage) highlight= i;
+  }
+  highlightedPage= highlight;
+  cache.swap (carried);
+}
+
+void
 QTMThumbnailsPane::acceptManifest (athena_view_id target, owned_actor_blob blob) {
   if (!blob || target != view ||
       blob.size () < sizeof (thumbnail_manifest_header)) return;
@@ -297,33 +372,12 @@ QTMThumbnailsPane::acceptManifest (athena_view_id target, owned_actor_blob blob)
                        sizeof (thumbnail_page_bounds)) return;
   if (header.signature == signature) return;
   const bool slides= (header.flags & THUMBNAIL_MANIFEST_SLIDES) != 0;
-  const bool sameEntries= slideshow == slides &&
-    pages.size () == int (header.count);
-  if (slideshow != slides) cache.clear ();
-  else if (!sameEntries) {
-    // Screen insertion/removal changes indices. Move existing rasters by the
-    // source content identity so unaffected pages remain visible immediately.
-    // Paper pages have no separate content identity; keep their old position as
-    // a temporary image while new pagination rasters are being prepared.
-    QHash<int, cached_thumbnail> carried;
-    if (slides) {
-      const std::byte* incoming= blob.data () + sizeof (header);
-      for (int i=0; i<int (header.count); ++i) {
-        thumbnail_page_bounds next;
-        std::memcpy (&next, incoming + i*sizeof (next), sizeof (next));
-        for (int j=0; j<pages.size (); ++j)
-          if (pages[j].content_signature == next.content_signature &&
-              cache.contains (j)) {
-            carried.insert (i, cache.value (j));
-            break;
-          }
-      }
-    }
-    else
-      for (int i=0; i<int (header.count); ++i)
-        if (cache.contains (i)) carried.insert (i, cache.value (i));
-    cache.swap (carried);
-  }
+  QVector<thumbnail_page_bounds> next (header.count);
+  if (header.count)
+    std::memcpy (next.data (), blob.data () + sizeof (header),
+                 next.size () * sizeof (thumbnail_page_bounds));
+  reconcileRows (next, slides);
+  pages.swap (next);
   signature= header.signature;
   styleSignature= header.style_signature;
   contentSignature= header.content_signature;
@@ -335,34 +389,12 @@ QTMThumbnailsPane::acceptManifest (athena_view_id target, owned_actor_blob blob)
   // An invalidated image is still the best available image. Leave it displayed
   // until RenderService delivers its replacement, without a blank intermediate
   // frame. Freshness is tracked separately from the cached image above.
-  pages.resize (int (header.count));
-  if (header.count)
-    std::memcpy (pages.data (), blob.data () + sizeof (header),
-                 std::size_t (header.count) * sizeof (thumbnail_page_bounds));
-  if (!sameEntries) {
-    list->clear ();
-    highlightedPage= -1;
-    for (int i=0; i<pages.size (); ++i) {
-      auto* item= new QListWidgetItem (
-        slides ? tr ("Slide %1").arg (i+1) : tr ("Page %1").arg (i+1));
-      item->setTextAlignment (Qt::AlignHCenter);
-      auto oldImage= cache.constFind (i);
-      if (oldImage != cache.cend ()) {
-        item->setData (Qt::UserRole, oldImage->image.size ());
-        item->setIcon (QPixmap::fromImage (oldImage->image));
-      }
-      else item->setData (Qt::UserRole, thumbnail_preview_size (pages[i]));
-      list->addItem (item);
-    }
-  }
-  else {
-    for (int i=0; i<pages.size (); ++i) {
-      const QSize preferred= thumbnail_preview_size (pages[i]);
-      QListWidgetItem* item= list->item (i);
-      if (item->data (Qt::UserRole).toSize () != preferred &&
-          !cache.contains (i))
-        item->setData (Qt::UserRole, preferred);
-    }
+  for (int i=0; i<pages.size (); ++i) {
+    const QSize preferred= thumbnail_preview_size (pages[i]);
+    QListWidgetItem* item= list->item (i);
+    if (!slides) item->setText (tr ("Page %1").arg (i+1));
+    if (item->data (Qt::UserRole).toSize () != preferred && !cache.contains (i))
+      item->setData (Qt::UserRole, preferred);
   }
   if (available) {
     message->setVisible (pages.isEmpty ());
@@ -598,7 +630,9 @@ thumbnails_slide_action (athena_actor_id actor, athena_view_id view,
                           slide_page_operation operation, int index,
                           std::uint64_t confirmed, std::string kind) {
   athena_blob_id payload= ATHENA_NO_BLOB;
-  if (operation == slide_page_operation::insert_type || operation == slide_page_operation::insert_division ||
+  if ((!kind.empty () && (operation == slide_page_operation::insert_before ||
+                          operation == slide_page_operation::insert_after)) ||
+      operation == slide_page_operation::division_before || operation == slide_page_operation::division_after ||
       operation == slide_page_operation::retype_division) {
     auto reservation= actor_blob_registry::instance ().allocate (kind.size ());
     std::memcpy (reservation.data (), kind.data (), kind.size ());

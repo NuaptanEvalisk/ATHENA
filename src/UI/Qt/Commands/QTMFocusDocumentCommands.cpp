@@ -59,6 +59,7 @@ submit_focus_action (
 void
 QTMCommandRegistry::registerFocusDocumentCommands () {
   for (const QString id: {QStringLiteral ("insert-slide-type"), QStringLiteral ("insert-slide-division"),
+                          QStringLiteral ("insert-slide-division-after"),
                           QStringLiteral ("popup-slide-division")}) {
     const bool popup= id == "popup-slide-division", types= id == "insert-slide-type";
     const auto available= [popup] (const QTMCommandContext& ctx) {
@@ -75,7 +76,7 @@ QTMCommandRegistry::registerFocusDocumentCommands () {
         if (!available (ctx).enabled) return out;
         auto* proxy= editor_proxy_for_context (ctx);
         if (types) {
-          for (const auto& type: proxy->focus_toolbar_state ().slide_types)
+          for (const auto& type: proxy->document_menu_state ().slide_types)
             out.append (enabled_dynamic_item (qstring (type.value), qstring (type.label)));
         }
         else {
@@ -88,7 +89,9 @@ QTMCommandRegistry::registerFocusDocumentCommands () {
       [=] (const QString& key, const QTMCommandContext& ctx) {
         if (!available (ctx).enabled) return false;
         return thumbnails_slide_action (ctx.lastDocument.actor, ctx.lastDocument.view,
-          types ? slide_page_operation::insert_type : !popup ? slide_page_operation::insert_division :
+          types ? slide_page_operation::insert_after :
+          id == "insert-slide-division-after" ? slide_page_operation::division_after :
+          !popup ? slide_page_operation::division_before :
           key == "delete" ? slide_page_operation::erase_division : slide_page_operation::retype_division,
           popup ? editor_proxy_for_context (ctx)->popup_menu_state ().slide_division_row : -1,
           0, key.toStdString ());

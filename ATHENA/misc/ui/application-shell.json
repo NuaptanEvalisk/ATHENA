@@ -900,6 +900,9 @@
         { "submenu": "insert-slide-division", "label": "Section before slide", "items": [
           { "provider": "insert-slide-division" }
         ] },
+        { "submenu": "insert-slide-division-after", "label": "Section after slide", "items": [
+          { "provider": "insert-slide-division-after" }
+        ] },
         {
           "submenu": "insert-document-data",
           "label": "Document header",

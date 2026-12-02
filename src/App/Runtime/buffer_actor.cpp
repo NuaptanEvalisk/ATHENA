@@ -90,18 +90,19 @@ make_thumbnail_manifest (editor_rep* editor, edit_typeset_rep* typeset, bool tit
   result.pages= typeset->thumbnail_page_geometry ();
   if (editor->get_init_string ("page-medium") == "slideshow") {
     result.flags= THUMBNAIL_MANIFEST_SLIDES;
-    result.active= static_cast<std::uint32_t> (presentation_page_index ());
     const athena::slides::deck_structure deck (editor->the_buffer ());
-    const path cursor= editor->the_path ();
+    result.active= deck.row_at (editor->the_path () / editor->the_buffer_path ());
     for (size_t i=0; i<deck.rows.size () && i<result.pages.size (); ++i) {
       result.pages[i].slide= deck.rows[i].slide;
       result.pages[i].division= deck.rows[i].level;
+      if (titles) {
+        const auto id= athena::node::id (deck.rows[i].source);
+        if (!id.empty ()) result.pages[i].source_key= std::hash<std::string>{}(id);
+      }
       if (titles && deck.rows[i].level) {
         const string title= athena_heading_title (deck.rows[i].source);
         result.division_titles.insert (QString::number (i), QString::fromUtf8 (title.data (), N(title)));
       }
-      const path root= editor->the_buffer_path () * deck.rows[i].where;
-      if (common (root, cursor) == root) result.active= i;
     }
   }
   return result;
@@ -111,9 +112,11 @@ std::vector<std::uint64_t>
 thumbnail_slide_signatures (editor_rep* editor) {
   const auto source= athena::slides::source_pages (editor->the_buffer ());
   std::uint64_t common= 1469598103934665603ULL;
+  // Division markers have their own rows and affect outlines, not ordinary slides.
   for (const auto& context: source.context)
-    common= (common * 1099511628211ULL) ^
-            static_cast<std::uint32_t> (hash (context));
+    if (!athena::slides::division_level (context))
+      common= (common * 1099511628211ULL) ^
+              static_cast<std::uint32_t> (hash (context));
   std::vector<std::uint64_t> result;
   const athena::slides::deck_structure deck (editor->the_buffer ());
   const auto outline= hash (deck.outline ());
@@ -2141,10 +2144,10 @@ buffer_actor::dispatch (actor_command_record& command) {
     const auto operation= static_cast<slide_page_operation> (command.argument[0]);
     if (operation > slide_page_operation::erase_division) break;
     int index= static_cast<int> (command.argument[1]);
-    if (index < 0) index= presentation_page_index ();
-    const bool division= operation >= slide_page_operation::insert_division;
-    tree content= division ? tree (UNINIT) : presentation_page_copy (index);
-    if (!division && content == tree (UNINIT)) break;
+    const bool deck_row= operation >= slide_page_operation::insert_before;
+    if (!deck_row && index < 0) index= presentation_page_index ();
+    tree content= deck_row ? tree (UNINIT) : presentation_page_copy (index);
+    if (!deck_row && content == tree (UNINIT)) break;
     if (operation == slide_page_operation::copy) {
       if (!editor->ui_endpoint) break;
       const std::string xml= athena::document::write_xml_v3 (
@@ -2171,11 +2174,10 @@ buffer_actor::dispatch (actor_command_record& command) {
     }
     tree paste_content (UNINIT);
     std::string slide_kind;
-    if (division && payload)
+    if (deck_row && payload)
       slide_kind.assign (reinterpret_cast<const char*> (payload.data ()), payload.size ());
-    if (operation == slide_page_operation::insert_type) {
-      if (!payload) break;
-      slide_kind.assign (reinterpret_cast<const char*> (payload.data ()), payload.size ());
+    if ((operation == slide_page_operation::insert_before ||
+         operation == slide_page_operation::insert_after) && payload) {
       const auto types= athena::slides::types (presentation_field_reader (*editor));
       if (std::none_of (types.begin (), types.end (), [&] (const auto& type) {
             return type.id == slide_kind;
@@ -2192,8 +2194,8 @@ buffer_actor::dispatch (actor_command_record& command) {
     editor->before_menu_action ();
     bool changed;
     try {
-      changed= division ? presentation_edit_division (operation, index, slide_kind) :
-        presentation_edit_page (operation, index, paste_content, slide_kind);
+      changed= deck_row ? presentation_edit_deck_row (operation, index, slide_kind) :
+        presentation_edit_page (operation, index, paste_content);
       editor->after_menu_action ();
     }
     catch (...) {

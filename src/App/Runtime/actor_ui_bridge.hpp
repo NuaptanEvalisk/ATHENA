@@ -186,6 +186,7 @@ struct actor_document_menu_snapshot {
   std::string foreground_color;
   std::string page_rendering;
   std::string materials_citation_style;
+  std::vector<actor_focus_choice_snapshot> slide_types;
   std::vector<actor_focus_choice_snapshot> document_styles;
   std::vector<actor_focus_choice_snapshot> document_packages;
   std::vector<actor_focus_choice_snapshot> current_packages;
@@ -258,7 +259,6 @@ struct actor_focus_toolbar_snapshot {
   std::vector<actor_focus_choice_snapshot> document_packages;
   std::vector<actor_focus_choice_snapshot> current_packages;
   std::vector<std::string> slide_names;
-  std::vector<actor_focus_choice_snapshot> slide_types;
   bool beamer_style= false;
   bool slide_propose_title= false;
   bool slide_propose_graphics= false;

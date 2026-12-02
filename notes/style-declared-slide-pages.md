@@ -87,9 +87,12 @@ the current number and `slide-page-count` supplies the total physical slide coun
 
 ## Deck Structure
 
-Insert > Section before slide and the Thumbnails menu insert an ordinary
-section, subsection or subsubsection with the `athena:slide-division` property
-before the current slide. Edit its title in the document. Its compact editing
+The Insert menu and the New slide dropdown can insert a section, subsection
+or subsubsection marker before or after the current row. In Thumbnails,
+right-click any slide or marker and choose Insert before or Insert after,
+then choose either a slide type or a section marker. Move earlier/later
+crosses exactly one row, including markers. Each marker is an ordinary
+heading with the `athena:slide-division` property. Edit its title in the document. Its compact editing
 row and thumbnail do not count as slides. Right-click either to change the
 level or remove just the marker. Playback and PDF omit these rows.
 

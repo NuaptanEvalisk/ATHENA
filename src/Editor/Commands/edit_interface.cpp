@@ -875,6 +875,13 @@ editor_rep::document_menu_state_snapshot () {
   assign (snapshot.document_language, document_get_language (this));
   assign (snapshot.foreground_color, get_init_string ("color"));
   assign (snapshot.page_rendering, document_get_init_page_rendering (this));
+  if (snapshot.page_rendering == "slideshow")
+    for (const auto& type: athena::slides::types (presentation_field_reader (*this))) {
+      actor_focus_choice_snapshot choice;
+      choice.value= type.id;
+      choice.label= type.label;
+      snapshot.slide_types.push_back (std::move (choice));
+    }
   assign (snapshot.background_color, get_init_string ("bg-color"));
 
   array<string> styleNames= document_grouped_style_names ();
@@ -999,13 +1006,6 @@ editor_rep::focus_toolbar_state_snapshot () {
   const athena::contracts::editing_query fields {entry->contract_context ()};
   tree t= the_subtree (focus);
   snapshot.flags= ACTOR_FOCUS_TOOLBAR_VALID;
-  if (get_init_string (PAGE_MEDIUM) == "slideshow")
-    for (const auto& type: athena::slides::types (presentation_field_reader (*this))) {
-      actor_focus_choice_snapshot choice;
-      choice.value= type.id;
-      choice.label= type.label;
-      snapshot.slide_types.push_back (std::move (choice));
-    }
 
   for (path p= focus; !is_nil (p); p= path_up (p)) {
     if (!test_subtree (p)) continue;

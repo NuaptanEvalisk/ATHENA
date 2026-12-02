@@ -60,8 +60,8 @@ boundaries, do not patch from intuition. Debug from evidence.
   label creates a destination; generated ids are not logical labels.
 - Do not hardcode feature-specific naming schemes in lower layers. Export naming
   belongs in export code; rendering should consume semantic refs and anchors.
-- Use minimal reproductions before patching broad flows. Test label-only,
-  hyperlink-only, and combined cases separately.
+- When testing is permitted below, keep reproductions minimal. For PDF label
+  failures, distinguish label-only, hyperlink-only, and combined cases.
 - Read the exact function before stating intent. If asked what a function does,
   describe behavior from code, not from assumed design.
 - Add diagnostics as temporary, scoped checks against concrete expectations.
@@ -80,13 +80,24 @@ boundaries, do not patch from intuition. Debug from evidence.
 
 ## Testing And Defensive Programming Policy
 
-- Tests are not a default deliverable or a completion ritual. For changes whose
-  logic is clear from the code, do not add or run tests merely because code
-  changed. Most straightforward changes do not need a regression test.
-- Use targeted tests only for genuinely complex logic or concrete uncertainty
-  that static reasoning cannot resolve, or when the user explicitly requests
-  them. Identify the uncertainty first; an existing test suite is not itself a
-  reason to run it. Do not turn a narrow change into a broad regression run.
+- **Never use Xvfb (including `xvfb-run`) for testing without the user's
+  explicit permission for the current task.** An active goal, a compelling
+  technical reason, or permission granted for an earlier task is not Xvfb
+  authorization.
+**Do not write or run tests unless one of these three conditions holds:**
+
+1. You are working on an active `/goal` and the test serves that goal.
+2. The user explicitly requests testing.
+3. You are diagnosing a specific failure and static analysis cannot establish
+   the cause, or the diagnosis requires dynamic tracing with GDB. Identify
+   the unanswered question and collect only the runtime evidence needed.
+
+- Otherwise, no unit tests, smoke tests, integration tests, or manual GUI
+  checks. A request to implement or fix something is not a request to test it.
+  For ordinary changes, build and deploy as needed; leave acceptance testing
+  to the user. The author's own check is not independent acceptance testing.
+- These exceptions permit testing; they do not require it or override an
+  instruction not to test. None waives the Xvfb permission rule above.
 - Avoid tests that repeat implementation constants, configuration tables,
   exact registry counts, trivial setters/getters or simple forwarding logic.
   Do not pursue test counts or coverage percentages as goals.
@@ -143,8 +154,7 @@ boundaries, do not patch from intuition. Debug from evidence.
   compensating overrides that were added while debugging, unless they protect a
   distinct invariant and are documented by code structure.
 - Treat "I found the source but patched elsewhere" as a failed debugging
-  transition. Revert that direction, move the fix to the source layer, and then
-  retest.
+  transition. Revert that direction and move the fix to the source layer.
 
 ## Filesystem Search Safety
 
@@ -172,6 +182,30 @@ boundaries, do not patch from intuition. Debug from evidence.
 - Treat "write something that looks approximately right" as a failed engineering
   decision, not as incremental progress. Do not leave the approximation in the
   worktree while switching to the proper implementation.
+
+## Temporary Files
+
+- Put scratch output in a task-owned temporary directory (use `mktemp -d`),
+  not in a collection of loose files under `/tmp`.
+- Remove temporary logs, screenshots, probes, profiles and document copies
+  as soon as they are no longer needed. Clean up on failure or cancellation
+  too. After a forced stop, the caller owns cleanup; do not rely on the
+  killed process to run its exit handlers.
+- Keep requested deliverables separate from scratch files. Delete only known
+  task-owned paths, never everything matching a shared prefix in `/tmp`.
+
+## Stopping Processes
+
+- Once you decide a running task must stop, send `SIGKILL` immediately
+  (`kill -9`). Do not request a graceful shutdown, send `SIGINT` or
+  `SIGTERM` first, or wait for a grace period.
+- Stop work whose result is already useless or will be obsolete before it
+  finishes. In particular, if a source edit invalidates an in-flight build,
+  kill the obsolete build and its compiler, linker and LTO workers before
+  starting its replacement. The same rule applies to an unwanted Xvfb run.
+- Target the task's dedicated process group when it has one; otherwise
+  target its identified processes. Do not leave workers running by killing
+  only the launcher, or kill unrelated sessions by matching a program name.
 
 ## Local Executable Deployment
 
@@ -219,5 +253,5 @@ boundaries, do not patch from intuition. Debug from evidence.
   bindings. Generated files belong in the build directory, not source control.
 - Keep native implementation and thread/actor ownership outside the XML.
   Generated marshalling does not authorize GUI access or editor-state access.
-- Verify the generator and the resulting binary's native command dispatch.
-  A changed declaration alone does not prove a command can be invoked.
+- Inspect the generated adapter and build its consumer. Exercise native
+  dispatch at runtime only when permitted by the testing policy above.
