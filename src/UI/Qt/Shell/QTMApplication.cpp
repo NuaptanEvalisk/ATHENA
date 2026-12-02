@@ -14,6 +14,7 @@
 #include <QKeyEvent>
 #include <QTouchEvent>
 #include <QNativeGestureEvent>
+#include <QWindow>
   
 QTMApplication::QTMApplication (int& argc, char** argv) :
   QApplication (argc, argv), mStartupWindow (nullptr) { }
@@ -277,6 +278,20 @@ bool QTMApplication::notify (QObject* receiver, QEvent* event)
         cout << " points=" << touch_event->points ().size ();
       }
       cout << LF;
+    }
+    // QWidgetWindow routes native gestures via application-wide widgetAt().
+    // Wayland window origins need not form a common desktop coordinate space.
+    // Hit-test in the compositor's target window instead.
+    if (event && event->type () == QEvent::NativeGesture &&
+        platformName ().startsWith ("wayland") &&
+        !activePopupWidget () && !activeModalWidget ()) {
+      if (auto* window= qobject_cast<QWindow*> (receiver)) {
+        if (auto* root= QWidget::find (window->winId ())) {
+          auto* gesture= static_cast<QNativeGestureEvent*> (event);
+          QWidget* child= root->childAt (gesture->position ().toPoint ());
+          receiver= child ? child : root;
+        }
+      }
     }
     return QApplication::notify (receiver, event);
   }
