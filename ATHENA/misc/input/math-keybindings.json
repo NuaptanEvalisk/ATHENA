@@ -7593,6 +7593,15 @@
           "key": "- - > var",
           "actions": [
             {
+              "op": "insert-tree",
+              "value": ["named-symbol", "texmacs:longrightharpoonup"]
+            }
+          ]
+        },
+        {
+          "key": "- - > var var",
+          "actions": [
+            {
               "op": "insert-content",
               "pieces": [
                 [
@@ -7604,7 +7613,7 @@
           ]
         },
         {
-          "key": "- - > var var",
+          "key": "- - > var var var",
           "actions": [
             {
               "op": "insert-content",
@@ -7618,7 +7627,7 @@
           ]
         },
         {
-          "key": "- - > var var var",
+          "key": "- - > var var var var",
           "actions": [
             {
               "op": "insert-content",
@@ -9052,6 +9061,15 @@
         {
           "key": "- > /",
           "text": "↛"
+        },
+        {
+          "key": "- - > /",
+          "actions": [
+            {
+              "op": "insert-tree",
+              "value": ["neg", "⟶"]
+            }
+          ]
         },
         {
           "key": "< - /",
