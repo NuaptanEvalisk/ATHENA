@@ -304,6 +304,18 @@ tree main_data (tree t, tree source, string formal, const notes& title_notes) {
   tree out (DOCUMENT);
   append_titles (out, source, formal, title_notes);
   auto names= fields (t, "doc-author");
+  // Keep unchanged authors attached to their editable doc-data occurrence.
+  // Clustered or annotated authors can instead be synthesized presentation.
+  auto original= fields (source, "doc-author");
+  if (names.size () == original.size ()) {
+    size_t n= 0;
+    for (int i= 0; i < N (source); ++i) {
+      if (!tag (source[i], "doc-author")) continue;
+      if (athena::node::content_equal (names[n], source[i]))
+        names[n]= tree (ARG, formal, as_string (i));
+      ++n;
+    }
+  }
   if (names.size () <= 1)
     append (out, names);
   else {
@@ -389,13 +401,14 @@ tree native_doc_data (tree source, tree options, string formal) {
   return compound ("doc-make-rich-title", hidden_data (t),
                    tree (DOCUMENT, main_data (t, source, formal, title_notes)));
 }
-tree native_author_data (tree t) {
+tree native_author_data (tree t, string formal) {
   tree out (DOCUMENT);
   for (auto field :
        {"author-name", "author-name-affiliation", "author-affiliation",
         "author-affiliation-note", "author-email", "author-email-note",
         "author-homepage", "author-homepage-note", "author-misc", "author-misc-note"})
-    append (out, fields (t, field));
+    for (int i= 0; i < N (t); ++i)
+      if (tag (t[i], field)) out << tree (ARG, formal, as_string (i));
   return out;
 }
 tree native_abstract_data (tree t, string formal) {
