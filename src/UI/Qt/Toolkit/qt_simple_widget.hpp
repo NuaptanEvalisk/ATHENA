@@ -82,6 +82,10 @@ public:
   virtual void handle_keypress (string key, time_t t);
   virtual void handle_text_input (string text, time_t t);
   virtual void handle_keyboard_focus (bool has_focus, time_t t);
+  virtual bool try_keyboard_focus (bool has_focus, time_t t) {
+    handle_keyboard_focus (has_focus, t);
+    return true;
+  }
   virtual void handle_cursor_blink (bool visible);
   virtual void handle_user_scroll (time_t t);
   virtual void handle_mouse (string kind, SI x, SI y, int mods, time_t t,

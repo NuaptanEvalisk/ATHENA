@@ -612,8 +612,8 @@ edit_replace_rep::document_search (tree what, bool case_insensitive) {
   for (int i=0; i+1<N(document_search_sels); i+=2)
     document_search_hits.push_back ({document_search_sels[i], document_search_sels[i+1]});
   const auto collect_fields= [&] (auto&& visit, tree source, path p) -> void {
-    if (athena::enunciation::is_enunciation (source) &&
-        search_source_accessible (p, preparation)) {
+    if (athena::enunciation::is_enunciation (source)) {
+      std::optional<path> anchor;
       for (const char* field: {"name", "year", "attribution"}) {
         const auto values= athena::enunciation::title_fields (source, field);
         for (int i=0; i<(int) values.size (); ++i) {
@@ -621,11 +621,14 @@ edit_replace_rep::document_search (tree what, bool case_insensitive) {
             {athena::contracts::builtin_contracts (), athena::contracts::access_policy::normal},
             values[i], what, path (), case_insensitive, 1000000);
           if (N(matches) == 0) continue;
-          const auto context= prepare_search_entry (p, preparation);
-          const path anchor= p * cursor_navigation ({context->contract_context (),
-            athena::contracts::access_policy::normal}).start (source);
+          if (!anchor) {
+            if (!search_source_accessible (p, preparation)) return;
+            const auto context= prepare_search_entry (p, preparation);
+            anchor= p * cursor_navigation ({context->contract_context (),
+              athena::contracts::access_policy::normal}).start (source);
+          }
           for (int j=0; j+1<N(matches); j+=2)
-            document_search_hits.push_back ({anchor, anchor, field, i, matches[j], matches[j+1]});
+            document_search_hits.push_back ({*anchor, *anchor, field, i, matches[j], matches[j+1]});
         }
       }
     }

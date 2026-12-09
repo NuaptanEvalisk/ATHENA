@@ -14,6 +14,7 @@
 #include "boot.hpp"
 #include "Document/Tree/cursor_navigation.hpp"
 #include "Document/NodeContracts/builtin_contracts.hpp"
+#include "Document/NodeContracts/native_fields.hpp"
 #include "node_metadata.hpp"
 #include "Document/Tree/math_tree_v3.hpp"
 #include "unicode_text.hpp"
@@ -34,7 +35,8 @@ class tree_search_request: private cursor_navigation {
   bool match_cascaded (tree, tree, path);
   bool match_math_grid_row (tree, tree, path);
   bool search_concat (tree, tree, int, int, path, path, path&, path&);
-  void search_string (range_set&, string, tree, path);
+  void search_string (range_set&, string, tree, path,
+                      const std::function<bool()>& admit= {});
   void search_compound (range_set&, tree, tree, path);
   void search_concat (range_set&, tree, tree, path);
   void search_document (range_set&, tree, tree, path);
@@ -46,6 +48,7 @@ public:
   bool case_insensitive_match_flag;
   tree_search_request (athena::contracts::editing_query, int limit);
   bool contains_select_region (tree);
+  void search_literal (range_set&, tree, tree, path, const std::function<bool()>&);
   void search (range_set&, tree, tree, path);
   void search (range_set&, tree, tree, path, path);
   void select (range_set&, tree, tree, path);
@@ -426,7 +429,8 @@ tree_search_request::search_concat (tree t, tree what, int pos, int i,
 ******************************************************************************/
 
 void
-tree_search_request::search_string (range_set& sel, string s, tree what, path p) {
+tree_search_request::search_string (range_set& sel, string s, tree what, path p,
+                                   const std::function<bool()>& admit) {
   athena::text::literal_search source (search_bytes (s), case_insensitive_match_flag);
 
   if (is_atomic (what)) {
@@ -434,6 +438,7 @@ tree_search_request::search_string (range_set& sel, string s, tree what, path p)
     while (pos < N(s) && N(sel) / 2 < search_max_hits) {
       auto hit= source.find (search_bytes (what->label), pos);
       if (!hit) break;
+      if (pos == 0 && admit && !admit ()) return;
       merge (sel, simple_range (p * int (hit->begin), p * int (hit->end)));
       // The empty text atom is a valid source/query value in XML v3. A
       // zero-length hit must still advance to the next grapheme.
@@ -449,6 +454,34 @@ tree_search_request::search_string (range_set& sel, string s, tree what, path p)
       }
       else break;
     }
+  }
+}
+
+// A literal can only match an atom. Defer occurrence-specific macro
+// contracts until a descendant actually matches; reuse them across siblings.
+void
+tree_search_request::search_literal (range_set& sel, tree t, tree what, path p,
+                                     const std::function<bool()>& admit) {
+  if (is_atomic (t)) {
+    if (search_properties_match (t, what))
+      search_string (sel, t->label, what, p, admit);
+    return;
+  }
+  if (is_func (t, RAW_DATA) || is_func (t, NAMED_SYMBOL)) return;
+  const bool fixed= contracts ().access == athena::contracts::access_policy::source ||
+    athena::contracts::native_fields (L(t));
+  std::optional<cursor_navigation> scope;
+  std::optional<bool> admitted;
+  for (int i=0; i<N(t) && N(sel)/2 < search_max_hits; ++i) {
+    if (athena::math_v3::hidden_search_descriptor_slot (t, i)) continue;
+    if (fixed && !is_func (t, HIDDEN) && !contracts ().accessible (t, i)) continue;
+    search_literal (sel, t[i], what, p * i, [&] {
+      if (!admitted) admitted= admit ();
+      if (!*admitted || fixed || is_func (t, HIDDEN)) return *admitted;
+      if (!scope) scope.emplace (navigation (p));
+      return scope->contracts ().accessible (t, i);
+    });
+    if (admitted && !*admitted) break;
   }
 }
 
@@ -730,12 +763,15 @@ range_set
 search (const athena::contracts::source_contract_preparation& prepare,
         athena::contracts::access_policy access, tree t, tree what, path p,
         bool case_insensitive, int limit) {
-  const auto initial= prepare (p);
-  tree_search_request request ({*initial, access}, limit);
+  const bool literal= is_atomic (what) && what->label != "";
+  const auto initial= literal ? nullptr : prepare (p);
+  tree_search_request request ({
+    literal ? athena::contracts::builtin_contracts () : *initial, access}, limit);
   request.preparation= &prepare;
   request.case_insensitive_match_flag= case_insensitive;
   range_set sel;
-  if (request.contains_select_region (what)) request.select (sel, t, what, p);
+  if (literal) request.search_literal (sel, t, what, p, [] { return true; });
+  else if (request.contains_select_region (what)) request.select (sel, t, what, p);
   else request.search (sel, t, what, p);
   return sel;
 }

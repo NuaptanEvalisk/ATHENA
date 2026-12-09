@@ -857,7 +857,7 @@ system_icon_for_link (string target, string type) {
 static int keyboard_events = 0;
 static int keyboard_special= 0;
 
-void
+bool
 qt_gui_rep::process_queued_events (int max) {
   int count = 0;
   while (max < 0 || count < max)  {
@@ -895,8 +895,12 @@ qt_gui_rep::process_queued_events (int max) {
       {
         typedef triple<widget, bool, time_t > T;
         T x = open_box <T> (ev.x2);
-        if (!is_nil (x.x1))
-          concrete_simple_widget (x.x1)->handle_keyboard_focus (x.x2, x.x3);
+        if (!is_nil (x.x1) &&
+            !concrete_simple_widget (x.x1)->try_keyboard_focus (x.x2, x.x3)) {
+          // Keep later input behind the focus transition without blocking Qt.
+          waiting_events.prepend (ev);
+          return false;
+        }
       }
         break;
       case qp_type::QP_MOUSE :
@@ -936,6 +940,7 @@ qt_gui_rep::process_queued_events (int max) {
         break;
     }
   }
+  return true;
 }
 
 void
@@ -1078,17 +1083,21 @@ qt_gui_rep::update () {
     // limit in processed events is reached.
     // If there are no events or the limit is reached then proceed to a redraw.
   
+  bool waiting_for_actor= false;
   if (waiting_events.size() == 0) {
       // If there are no waiting events call the interpose handler at least once
     //if (the_interpose_handler) the_interpose_handler();
   }
   else while (waiting_events.size() > 0 && count_events < max_proc_events) {
-    process_queued_events (1);
+    if (!process_queued_events (1)) {
+      waiting_for_actor= true;
+      break;
+    }
     count_events++;
     //if (the_interpose_handler) the_interpose_handler();
   }
 
-  if (waiting_events.size() > 0) {
+  if (waiting_events.size() > 0 && !waiting_for_actor) {
     cout << "warning: too many pending events in qt_gui_rep::update()" << LF;
   }
 
@@ -1116,6 +1125,7 @@ qt_gui_rep::update () {
   
   time_t delay= needing_update ? 0 : std_delay;
   if (postpone_treatment) delay= 9; // NOTE: force occasional display
+  if (waiting_for_actor) delay= 16;
  
   updatetimer->start (delay);
   updating = false;
@@ -1356,6 +1366,12 @@ event_queue::next () {
   q = q->next;
   --n;
   return ev;
+}
+
+void
+event_queue::prepend (const queued_event& ev) {
+  q= list<queued_event> (ev, q);
+  ++n;
 }
 
 bool

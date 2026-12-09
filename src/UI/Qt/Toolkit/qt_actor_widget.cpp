@@ -309,15 +309,18 @@ qt_actor_widget_rep::handle_text_input (string text, time_t time) {
                static_cast<std::uint64_t> (time));
 }
 
-void
-qt_actor_widget_rep::handle_keyboard_focus (bool focused, time_t time) {
+bool
+qt_actor_widget_rep::try_keyboard_focus (bool focused, time_t time) {
   pending_resize_motion_.reset ();
   if (!focused && completion_popup_) completion_popup_->cancel ();
   refresh_viewport ();
-  (void) buffer_actor::submit_to (
+  if (buffer_actor::try_submit_to (
     actor_id_, actor_command_kind::keyboard_focus, view_id_,
     ATHENA_NO_BLOB, ATHENA_NO_BLOB, EXECUTION_CAPABILITY_BUFFER,
-    focused ? 1 : 0, static_cast<std::uint64_t> (time));
+    focused ? 1 : 0, static_cast<std::uint64_t> (time))) return true;
+  tm_view view= concrete_runtime_view (view_id_);
+  return view == nullptr || view->buf == nullptr || view->buf->actor == nullptr ||
+    view->buf->actor->id () != actor_id_;
 }
 
 void

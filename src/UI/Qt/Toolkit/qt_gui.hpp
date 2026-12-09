@@ -74,6 +74,7 @@ public:
   event_queue();
   
   void append (const queued_event& ev);
+  void prepend (const queued_event& ev);
   queued_event next ();
   bool is_empty() const;
   int size() const;
@@ -161,7 +162,7 @@ public:
                       int mods, time_t t, array<double> d= array<double> ());
   void process_resize (qt_simple_widget_rep *wid, SI x, SI y);
   void process_command (command _cmd);
-  void process_queued_events (int max = -1);
+  bool process_queued_events (int max = -1);
   
   /* befriended interface functions */
   friend class QTMGuiHelper;

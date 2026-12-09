@@ -50,7 +50,7 @@ public:
   void handle_notify_resize (SI width, SI height) override;
   void handle_keypress (string key, time_t time) override;
   void handle_text_input (string text, time_t time) override;
-  void handle_keyboard_focus (bool focused, time_t time) override;
+  bool try_keyboard_focus (bool focused, time_t time) override;
   void handle_cursor_blink (bool visible) override;
   void handle_user_scroll (time_t time) override;
   void handle_mouse (string kind, SI x, SI y, int modifiers, time_t time,
