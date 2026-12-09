@@ -3,34 +3,13 @@
 #include "tree.hpp"
 #include "path.hpp"
 #include "node_metadata.hpp"
-#include <string>
-#include <vector>
+#include "Document/Model/slide_motion_data.hpp"
 
 namespace athena::slides::motion {
 inline constexpr auto transition_key= "athena:slide-transition";
 inline constexpr auto frames_key= "athena:animation-frames";
 inline constexpr auto effects_key= "athena:animations";
 
-struct transition {
-  std::string type= "none", direction= "left";
-  int duration= 500;
-};
-struct event_frame {
-  std::string id, name, trigger= "manual";
-};
-struct effect {
-  std::string frame, category= "entrance", type= "appear", direction= "left";
-  int duration= 500;
-};
-struct object {
-  std::vector<int> source_path;
-  std::vector<effect> effects;
-};
-struct page {
-  transition change;
-  std::vector<event_frame> frames;
-  std::vector<object> objects;
-};
 page describe (const tree& slide, path source_path);
 
 transition read_transition (const tree&);

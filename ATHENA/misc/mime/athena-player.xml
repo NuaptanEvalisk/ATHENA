@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-athena-atp">
+    <comment>ATHENA Player slideshow</comment>
+    <comment xml:lang="zh_CN">ATHENA Player 幻灯片</comment>
+    <glob weight="90" pattern="*.atp"/>
+    <magic priority="80"><match type="string" offset="0" value="ATP1"/></magic>
+    <icon name="org.athena.atp"/>
+    <generic-icon name="x-office-presentation"/>
+  </mime-type>
+</mime-info>

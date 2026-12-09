@@ -28,7 +28,7 @@ int duration (const dict& d) {
   auto it= d.find ("duration");
   if (it == d.end ()) throw std::invalid_argument ("Missing animation duration");
   auto ms= as<std::int64_t> (it->second);
-  if (ms < 1 || ms > 600000) throw std::invalid_argument ("Animation duration must be 1..600000 ms");
+  if (ms < 1 || ms > max_duration_ms) throw std::invalid_argument ("Animation duration must be 1..600000 ms");
   return int (ms);
 }
 void choice (const std::string& value, std::initializer_list<const char*> options) {

@@ -56,9 +56,9 @@ std::vector<QTMSlideLayerState> QTMSlideTimeline::state (int completed, int elap
           const auto bounds= scene->object_bounds[n];
           QPointF offset;
           if (e.direction == "left") offset.setX (-bounds.right ()-2);
-          if (e.direction == "right") offset.setX (scene->full.width ()-bounds.left ()+2);
+          if (e.direction == "right") offset.setX (scene->size.width ()-bounds.left ()+2);
           if (e.direction == "up") offset.setY (-bounds.bottom ()-2);
-          if (e.direction == "down") offset.setY (scene->full.height ()-bounds.top ()+2);
+          if (e.direction == "down") offset.setY (scene->size.height ()-bounds.top ()+2);
           const qreal distance= enter ? 1-QEasingCurve (QEasingCurve::OutCubic).valueForProgress (p) : QEasingCurve (QEasingCurve::InCubic).valueForProgress (p);
           out.transform.translate (offset.x ()*distance, offset.y ()*distance);
         }

@@ -3,6 +3,7 @@
 * DESCRIPTION: Independent, non-editable, actor-rendered slide presentation
 ******************************************************************************/
 #include "UI/Qt/Document/QTMSlideshowWindow.hpp"
+#include "UI/Qt/Document/QTMSlideScene.hpp"
 #include "UI/Qt/Document/QTMSlideCanvas.hpp"
 #include "UI/Qt/Editor/QTMRenderService.hpp"
 #include "App/Runtime/buffer_actor.hpp"

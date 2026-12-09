@@ -483,6 +483,7 @@ QTMIconManager::getDocumentIcon (const QString& filename) {
   if (extension == "ath") name= "text-x-athena";
   else if (extension == "ats") name= "text-x-athena-style";
   else if (extension == "avd") name= "application-x-athena-avd";
+  else if (extension == "atp") name= "application-x-athena-atp";
   else return QIcon ();
   const QString key= "document:" + name;
   if (!icon_table.contains (key)) {

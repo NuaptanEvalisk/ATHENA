@@ -263,11 +263,14 @@ def write_desktop_and_icon(appdir: Path, runtime: Path):
     copy_file(runtime / "misc/mime/ATHENA.desktop", desktop)
     copy_file(runtime / "misc/mime/athena.xml",
               appdir / "usr/share/mime/packages/athena.xml")
+    copy_file(runtime / "misc/mime/athena-player.xml",
+              appdir / "usr/share/mime/packages/athena-player.xml")
     copy_file(runtime / "misc/images/ATHENA.svg",
               appdir / "usr/share/icons/hicolor/scalable/apps/ATHENA.svg")
     for name, installed in (("text-x-athena", "org.athena.document"),
                             ("text-x-athena-style", "org.athena.style"),
-                            ("application-x-athena-avd", "org.athena.avd")):
+                            ("application-x-athena-avd", "org.athena.avd"),
+                            ("application-x-athena-atp", "org.athena.atp")):
         copy_file(runtime / f"misc/images/{name}.svg",
                   appdir / f"usr/share/icons/hicolor/scalable/mimetypes/{installed}.svg")
     icon_src = runtime / "misc/images/ATHENA-512.png"

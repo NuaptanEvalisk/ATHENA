@@ -12,6 +12,8 @@
 
 void vault_create_dialog_native (url directory);
 void vault_load_directory_native (url directory);
+// GUI owner: open a vault and apply its preference policy before loading documents.
+string vault_open_existing_directory (url directory);
 void vault_open_dialog_native ();
 void vault_unload_native ();
 void vault_notify_preferences_mode (string key, string value);

@@ -130,6 +130,12 @@
       "help": "Export the active document as PDF with the ATHENA source embedded"
     },
     {
+      "id": "editor.export-player",
+      "label": "ATHENA Player slideshow (.atp)",
+      "category": "File",
+      "help": "Export a self-contained vector slideshow for ATHENA Player"
+    },
+    {
       "id": "editor.share-native",
       "label": "As ATHENA File",
       "category": "File",
@@ -793,6 +799,7 @@
             { "separator": true },
             { "command": "editor.export-pdf" },
             { "command": "editor.export-pdf-embedded" },
+            { "command": "editor.export-player" },
             {
               "submenu": "file-export-selection-image",
               "label": "Export selection as image",

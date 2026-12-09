@@ -2493,7 +2493,13 @@ buffer_actor::dispatch (actor_command_record& command) {
     bool failed= export_editor == nullptr;
     if (!failed && format == "postscript")
       throw std::runtime_error ("PostScript export is not supported; use PDF");
-    if (!failed && format == "pdf") {
+    if (!failed && format == "atp") {
+      auto* typeset= dynamic_cast<edit_typeset_rep*> (export_editor);
+      if (!typeset) throw std::runtime_error ("ATP export needs a typeset document");
+      const string path= concretize (dest);
+      qtm_export_player_deck (*typeset,QString::fromUtf8 (path.data (),N(path)));
+    }
+    else if (!failed && format == "pdf") {
       int old_stamp= last_modified (dest, false);
       export_editor->print_to_file (dest);
       int new_stamp= last_modified (dest, false);

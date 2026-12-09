@@ -1301,7 +1301,9 @@ install (FILES ATHENA/misc/images/text-x-athena-style.svg RENAME org.athena.styl
   DESTINATION share/icons/hicolor/scalable/mimetypes)
 install (FILES ATHENA/misc/images/application-x-athena-avd.svg RENAME org.athena.avd.svg
   DESTINATION share/icons/hicolor/scalable/mimetypes)
-install (FILES ATHENA/misc/mime/athena.xml DESTINATION share/mime/packages)
+install (FILES ATHENA/misc/images/application-x-athena-atp.svg RENAME org.athena.atp.svg
+  DESTINATION share/icons/hicolor/scalable/mimetypes)
+install (FILES ATHENA/misc/mime/athena.xml ATHENA/misc/mime/athena-player.xml DESTINATION share/mime/packages)
 foreach (size IN ITEMS 16 22 24 32 48 64 128 256 512)
   message (STATUS ${size})
   install (FILES ATHENA/misc/images/ATHENA-${size}.png RENAME ATHENA.png

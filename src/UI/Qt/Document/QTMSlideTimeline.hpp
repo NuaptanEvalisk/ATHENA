@@ -1,6 +1,6 @@
 // Deterministic event-frame scheduling, shared by forward/backward playback.
 #pragma once
-#include "UI/Qt/Document/QTMSlideScene.hpp"
+#include "UI/Qt/Document/QTMSlideSceneData.hpp"
 #include <QTransform>
 
 struct QTMSlideLayerState {

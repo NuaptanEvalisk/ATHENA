@@ -16,10 +16,12 @@ python3 tools/icons/generate.py /usr/share/fonts/texlive-beuron/BeuronCondensed-
 ```
 
 File icons use a purple A directly on white paper: a sheet for `.ath`, a brush for `.ats`,
-and stacked sheets for `.avd`. The bundled SVG files serve both desktop MIME
+stacked sheets for `.avd`, and a play badge for `.atp`. The raster generation
+step also uses Pillow to produce the Windows Player's multi-size ICO.
+The bundled SVG files serve both desktop MIME
 registration and the in-application explorers; no installed font is required.
 
 Desktop installation uses `org.athena.document`, `org.athena.style`, and
-`org.athena.avd` icon names. Avoid media-type-prefixed names in MIME declarations:
+`org.athena.avd` and `org.athena.atp` icon names. Avoid media-type-prefixed names in MIME declarations:
 KDE can resolve their generic fallback in the active theme before reaching the
 exact application icon in hicolor.

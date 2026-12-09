@@ -68,12 +68,22 @@ def main():
                    'd="M6 11h39v50H6z"/>\n'
                    '<path fill="#f0e9f4" stroke="#707078" stroke-width="2" '
                    'd="M9 7h39v54H9z"/>\n' + paper + badge)
+    slideshow = svg(paper + badge + '\n'
+                    '<circle cx="49" cy="49" r="12" fill="#137a78" stroke="#fff" stroke-width="2"/>\n'
+                    '<path fill="#fff" d="M46 43v12l9-6z"/>')
     for name, content in (("text-x-athena", document),
                           ("text-x-athena-style", style),
-                          ("application-x-athena-avd", compound)):
+                          ("application-x-athena-avd", compound),
+                          ("application-x-athena-atp", slideshow)):
         (IMAGES / f"{name}.svg").write_text(content)
 
     if args.raster:
+        from io import BytesIO
+        from PIL import Image
+        art = IMAGES / "application-x-athena-atp.svg"
+        png = subprocess.check_output(["rsvg-convert", "-w", "256", "-h", "256", str(art)])
+        Image.open(BytesIO(png)).save(art.with_suffix(".ico"), sizes=[
+            (n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
         for path in IMAGES.glob("ATHENA-*.png"):
             size = int(path.stem.split("-")[-1])
             subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size),

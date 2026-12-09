@@ -5,6 +5,17 @@
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
 #include "Editor/Engine/edit_typeset.hpp"
 #include "Editor/Commands/edit_interface.hpp"
+#include "Document/Model/slide_outline.hpp"
+#include "Rendering/Fonts/Freetype/tt_face.hpp"
+#include "Rendering/Fonts/shaped_text.hpp"
+#include FT_OUTLINE_H
+#include <QBuffer>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSaveFile>
+#include <QSvgGenerator>
+#include <QSvgRenderer>
 #include <QPaintEngine>
 #include <QPainter>
 #include <QPainterPath>
@@ -15,7 +26,7 @@
 #include <cmath>
 
 namespace {
-class slide_renderer final: public qt_renderer_rep {
+class slide_renderer: public qt_renderer_rep {
   QTMSlideScene& scene;
 public:
   slide_renderer (QPainter& painter, QSize size, QTMSlideScene& output):
@@ -26,6 +37,71 @@ public:
     decode (x1, y1, a, b); decode (x2, y2, c, d);
     scene.links.emplace_back (QRectF (QPointF (a,d), QPointF (c,b)),
                               QString::fromUtf8 (ref.data ()+1, N(ref)-1));
+  }
+};
+
+// Resolve the same physical glyphs as the shaper, including collection faces,
+// variable instances and MATH variants. Only outlines actually painted travel.
+class vector_slide_renderer final: public slide_renderer {
+public:
+  using slide_renderer::slide_renderer;
+  void draw (int c, font_glyphs font, SI x, SI y) override {
+    athena::text::physical_font_source src;
+    if (!font->physical_source (src)) return slide_renderer::draw (c, font, x, y);
+    const tt_face face= load_tt_face (src.file);
+    const glyph g= font->get (c);
+    if (is_nil (g)) return;
+    auto ft= face->ft_face;
+    if (!ft || !ft->units_per_EM || FT_Load_Glyph (ft, g->index, FT_LOAD_NO_SCALE | FT_LOAD_NO_BITMAP) ||
+        ft->glyph->format != FT_GLYPH_FORMAT_OUTLINE)
+      return slide_renderer::draw (c, font, x, y);
+    QPainterPath outline;
+    outline.setFillRule (Qt::WindingFill);
+    static const FT_Outline_Funcs ops {
+      [] (const FT_Vector* p, void* u) { static_cast<QPainterPath*> (u)->moveTo (p->x,p->y); return 0; },
+      [] (const FT_Vector* p, void* u) { static_cast<QPainterPath*> (u)->lineTo (p->x,p->y); return 0; },
+      [] (const FT_Vector* a, const FT_Vector* b, void* u) {
+        static_cast<QPainterPath*> (u)->quadTo (a->x,a->y,b->x,b->y); return 0; },
+      [] (const FT_Vector* a, const FT_Vector* b, const FT_Vector* c, void* u) {
+        static_cast<QPainterPath*> (u)->cubicTo (a->x,a->y,b->x,b->y,c->x,c->y); return 0; },
+      0, 0
+    };
+    if (FT_Outline_Decompose (&ft->glyph->outline, &ops, &outline))
+      throw std::runtime_error ("Cannot export glyph outline");
+    double px, py;
+    decode (x,y,px,py);
+    const double unit= double (src.point_size)*PIXEL/(72.0*ft->units_per_EM*pixel);
+    painter->save ();
+    painter->translate (px, py);
+    painter->scale (unit*src.horizontal_dpi, -unit*src.vertical_dpi);
+    painter->fillPath (outline, painter->pen ().brush ());
+    painter->restore ();
+  }
+  void draw_utf8 (const athena::text::shaped_text& run, std::string_view text, SI x, SI y) override {
+    if (!run.bitmaps.empty ()) return slide_renderer::draw_utf8 (run, text, x, y);
+    for (const auto& g: run.glyphs) draw (0x0c000000 + g.index, run.glyph_source, x+g.x, y+g.y);
+  }
+  void draw_scalable (scalable im, SI x, SI y, int alpha) override {
+    if (im->get_type () != scalable_image || im->get_effect () != tree (""))
+      return slide_renderer::draw_scalable (im,x,y,alpha);
+    const QString file= to_qstring (concretize (im->get_name ()));
+    rectangle r= im->get_logical_extents ();
+    double x1,y1,x2,y2;
+    decode (x-r->x1,y-r->y1,x1,y1);
+    decode (x-r->x1+(r->x2-r->x1),y-r->y1+(r->y2-r->y1),x2,y2);
+    const QRectF bounds (QPointF (x1,y2), QPointF (x2,y1));
+    painter->save ();
+    painter->setOpacity (painter->opacity ()*alpha/255.);
+    bool painted= false;
+    if (file.endsWith (".svg", Qt::CaseInsensitive)) {
+      QSvgRenderer svg (file);
+      if (svg.isValid ()) { svg.render (painter,bounds); painted= true; }
+    } else {
+      QImage original (file);
+      if (!original.isNull ()) { painter->drawImage (bounds,original); painted= true; }
+    }
+    painter->restore ();
+    if (!painted) slide_renderer::draw_scalable (im,x,y,alpha);
   }
 };
 struct record {
@@ -126,6 +202,7 @@ void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize availab
   const double scale= std::min (available.width ()/w, available.height ()/h);
   const QSize size (std::max (1, int (std::ceil (w*scale))), std::max (1, int (std::ceil (h*scale))));
   auto scene= std::make_shared<QTMSlideScene> ();
+  scene->size= size;
   const tree background= effective_document_background (typeset.get_init_value ("bg-color"));
   brush background_brush (background);
   int red, green, blue, alpha;
@@ -169,4 +246,84 @@ void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize availab
       full.end ();
       qt_post_to_main_thread ([scene, complete= std::move (complete)] { complete (scene); });
     }));
+}
+
+void qtm_export_player_deck (edit_typeset_rep& typeset, const QString& destination) {
+  const athena::slides::deck_structure deck (typeset.the_buffer ());
+  if (!deck.count) throw std::runtime_error ("ATP export requires a slideshow document");
+  typeset.prepare_slideshow_pages ();
+  const auto& animations= typeset.slideshow_motion_pages ();
+  QJsonArray pages, outline;
+  const tree entries= deck.outline ();
+  for (int i=0; i<N(entries); ++i)
+    outline.append (QJsonObject {{"label",to_qstring (entries[i][0]->label)},
+      {"level",as_int (entries[i][1])},{"page",as_int (entries[i][2])},
+      {"target",to_qstring (entries[i][4]->label)},{"section",entries[i][3]=="false"}});
+  for (int i=0; i<deck.count; ++i) {
+    const auto target= typeset.slideshow_page_box (i);
+    const box page= target.page;
+    if (is_nil (page)) throw std::runtime_error ("Missing slide layout during ATP export");
+    // The vector coordinate system depends on the page, never on a viewport.
+    const int unit= PIXEL;
+    const QSize size (int (std::ceil (double (page->x2-page->x1)/unit)),
+                      int (std::ceil (double (page->y2-page->y1)/unit)));
+    if (size.isEmpty ()) throw std::runtime_error ("Slide has no drawable area");
+    QTMSlideScene scene;
+    const auto& motion= animations.at (i);
+    layer_device device (size,motion);
+    QPainter painter;
+    vector_slide_renderer renderer (painter,size,scene);
+    renderer.begin (&device);
+    renderer.set_zoom_factor (std_shrinkf, false);
+    brush bg (effective_document_background (typeset.get_init_value ("bg-color")));
+    renderer.set_background (bg);
+    renderer.source_paint= [&] (const path& ip) { device.engine.source (ip); };
+    typeset.paint_thumbnail_page (&renderer,target);
+    renderer.end ();
+    QJsonArray layers, frames, objects, links;
+    for (const auto& rec: device.engine.take ()) {
+      QByteArray bytes;
+      QBuffer output (&bytes);
+      output.open (QIODevice::WriteOnly);
+      QSvgGenerator svg;
+      svg.setOutputDevice (&output);
+      svg.setSize (size);
+      svg.setViewBox (QRect (QPoint (),size));
+      svg.setResolution (rec.picture.logicalDpiX ());
+      QPainter vector (&svg);
+      vector.drawPicture (0,0,rec.picture);
+      vector.end ();
+      QJsonArray owners;
+      for (int n: rec.owners) owners.append (n);
+      const auto r= rec.picture.boundingRect ();
+      layers.append (QJsonObject {{"svg",QString::fromUtf8 (bytes)},{"owners",owners},
+        {"bounds",QJsonArray {r.x (),r.y (),r.width (),r.height ()}}});
+    }
+    for (const auto& f: motion.frames)
+      frames.append (QJsonObject {{"id",QString::fromStdString (f.id)},{"name",QString::fromStdString (f.name)},
+                                  {"trigger",QString::fromStdString (f.trigger)}});
+    for (const auto& o: motion.objects) {
+      QJsonArray effects;
+      for (const auto& e: o.effects)
+        effects.append (QJsonObject {{"frame",QString::fromStdString (e.frame)},{"category",QString::fromStdString (e.category)},
+          {"type",QString::fromStdString (e.type)},{"direction",QString::fromStdString (e.direction)},{"duration",e.duration}});
+      objects.append (effects);
+    }
+    for (const auto& [r, name]: scene.links)
+      links.append (QJsonObject {{"target",name},{"bounds",QJsonArray {r.x (),r.y (),r.width (),r.height ()}}});
+    const auto& tr= motion.change;
+    int red,green,blue,alpha;
+    get_rgb_color (bg->get_color (),red,green,blue,alpha);
+    pages.append (QJsonObject {{"width",size.width ()},{"height",size.height ()},
+      {"background",QColor (red,green,blue,alpha).name (QColor::HexArgb)},{"layers",layers},
+      {"frames",frames},{"objects",objects},{"links",links},{"transition",QJsonObject {
+        {"type",QString::fromStdString (tr.type)},{"direction",QString::fromStdString (tr.direction)},{"duration",tr.duration}}}});
+  }
+  const QByteArray json= QJsonDocument (QJsonObject {{"version",1},{"outline",outline},{"pages",pages}})
+    .toJson (QJsonDocument::Compact);
+  const QByteArray packed= qCompress (json,6);
+  QSaveFile out (destination);
+  if (!out.open (QIODevice::WriteOnly) || out.write ("ATP1",4)!=4 ||
+      out.write (packed)!=packed.size () || !out.commit ())
+    throw std::runtime_error (out.errorString ().toStdString ());
 }

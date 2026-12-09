@@ -19,6 +19,7 @@
     {"id": "markdown", "name": "Markdown", "suffixes": ["md"]},
     {"id": "webpage", "name": "Paste from Webpage"},
     {"id": "pdf", "name": "PDF", "suffixes": ["pdf"], "image": true},
+    {"id": "atp", "name": "ATHENA Player slideshow", "suffixes": ["atp"]},
     {"id": "svg", "name": "SVG", "suffixes": ["svg"], "image": true},
     {"id": "jpeg", "name": "JPEG", "suffixes": ["jpg", "jpeg"], "image": true},
     {"id": "tif", "name": "TIFF", "suffixes": ["tif", "tiff"], "image": true},

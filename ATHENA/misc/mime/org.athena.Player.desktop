@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ATHENA Player
+GenericName=Slideshow Player
+Exec=athena-player %f
+Icon=org.athena.atp
+MimeType=application/x-athena-atp;
+Categories=Office;Presentation;
+Terminal=false

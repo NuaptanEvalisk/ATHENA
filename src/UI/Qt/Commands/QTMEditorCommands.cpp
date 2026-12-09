@@ -1020,6 +1020,15 @@ QTMCommandRegistry::registerEditorCommands () {
     "manual homoglyph correct");
 
   registerBehavior (
+    "editor.export-player", QTMCommandScope::Editor,
+    [] (const QTMCommandContext& context) {
+      QString path= QFileDialog::getSaveFileName (context.shell.data (), QObject::tr ("Export slideshow"),
+        QString (), QObject::tr ("ATHENA Player slideshow (*.atp)"));
+      if (path.isEmpty ()) return true;
+      if (!path.endsWith (".atp", Qt::CaseInsensitive)) path+= ".atp";
+      return submit_inline_editor_action (context, QJsonObject {{"op","export-player"},{"path",path}});
+    }, [] (const QTMCommandContext& context) { return editor_provider_state (context); });
+  registerBehavior (
     "editor.export-pdf-embedded", QTMCommandScope::Editor,
     [] (const QTMCommandContext& context) {
       qt_actor_widget_rep* proxy= editor_proxy_for_context (context);

@@ -238,16 +238,7 @@ void start_profile_run () {
 void open_startup_documents () {
   if (!startup_vault.empty ()) {
     const url root (startup_vault.c_str ());
-    const string path= concretize (root);
-    AthenaVaultfileInfo info;
-    std::string error;
-    if (!athena_vaultfile_read (
-          athena::filesystem::from_utf8 (std::string (path.data (), N(path))), info, error)) {
-      cerr << "ATHENA: could not open Vault: " << error.c_str () << "\n";
-      std::exit (1);
-    }
-    const string failure= vault_load (root, string (info.name.c_str ()),
-      string (info.map_path.c_str ()), string (info.namespace_db_path.c_str ()));
+    const string failure= vault_open_existing_directory (root);
     if (failure != "") {
       cerr << "ATHENA: could not open Vault: " << failure << "\n";
       std::exit (1);
@@ -1252,7 +1243,8 @@ TeXmacs_main (int argc, char** argv) {
     // concrete BufferActor view, while this policy is responsible for creating
     // the initial vault/welcome buffer in a zero-buffer shell.
     if (needs_startup_buffer_policy) {
-      qt_post_to_main_thread (vault_startup_open_initial_buffer_native);
+      if (startup_vault.empty ())
+        qt_post_to_main_thread (vault_startup_open_initial_buffer_native);
       native_keyboard_start_warmup ();
     }
     qt_schedule_editor_idle (300, [] {

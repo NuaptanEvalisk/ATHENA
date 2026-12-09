@@ -52,6 +52,8 @@
 #include "native_interfaces.hpp"
 #include "App/Commands/native_dispatch.hpp"
 #include "UI/Qt/Document/QTMParagraphPropertiesPane.hpp"
+#include "UI/Qt/Document/QTMSlideScene.hpp"
+#include "Editor/Engine/edit_typeset.hpp"
 #include "UI/Qt/Document/QTMPagePropertiesPane.hpp"
 #include "UI/Qt/Editor/QTMReverseHierarchyGraph.hpp"
 
@@ -584,6 +586,8 @@ native_editor_action_validate (const QJsonObject& action, QString* error) {
   if (op == "document-install-style")
     return has_string (action, "path") ?
              true : fail_validation (error, "document-install-style requires path");
+  if (op == "export-player")
+    return has_string (action, "path") || fail_validation (error, "export-player requires path");
   if (op == "export-pdf-embedded")
     return has_string (action, "path") ?
              true : fail_validation (
@@ -979,6 +983,11 @@ native_editor_action_execute (editor ed, const QJsonObject& action) {
     url source= url_system (native_action_string (action.value ("path")));
     if (document_install_custom_style (source))
       document_set_main_style (document_custom_style_file_name (source));
+  }
+  else if (op == "export-player") {
+    auto* typeset= dynamic_cast<edit_typeset_rep*> (ed.operator-> ());
+    if (!typeset) throw std::runtime_error ("ATP export needs a typeset document");
+    qtm_export_player_deck (*typeset,action.value ("path").toString ());
   }
   else if (op == "export-pdf-embedded")
     document_export_pdf_with_source (

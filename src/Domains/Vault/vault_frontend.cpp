@@ -77,24 +77,20 @@ native_path (url value) {
   return fs::path (std::string (path.data (), N(path)));
 }
 
-void activate_preferences (url directory, AthenaVaultfileInfo info) {
+string activate_preferences (url directory, AthenaVaultfileInfo info) {
   if (info.preferences_path.empty ()) {
     info.preferences_path= "vprefs.json";
     std::string error;
-    if (!athena_vaultfile_write (native_path (directory), info, error)) {
-      show_message (string (error.c_str ()), "Vaultfile");
-      return;
-    }
+    if (!athena_vaultfile_write (native_path (directory), info, error))
+      return string (error.c_str ());
   }
   url file= directory * url_unix (string (info.preferences_path.c_str ()));
-  if (suffix (file) != "json") {
-    std_warning << "Vault preferences must use a .json path: "
-                << string (info.preferences_path.c_str ()) << LF;
-    return;
-  }
+  if (suffix (file) != "json")
+    return "Vault preferences must use a .json path: " * string (info.preferences_path.c_str ());
   if (!exists (file)) dump_user_preferences (file);
   vault_preferences_active= true;
   reload_preferences (file);
+  return "";
 }
 
 void report_root_namespace () {
@@ -107,26 +103,10 @@ void load_directory (url directory) {
     vault_create_dialog_native (directory);
     return;
   }
-  AthenaVaultfileInfo info;
-  std::string error;
-  if (!athena_vaultfile_read (native_path (directory), info, error)) {
-    show_message (string (error.c_str ()), "Vault");
-    return;
-  }
-  const bool take_preferences= preference_on ("vault take preferences with vault");
-  if (vault_preferences_active) save_user_preferences ();
-  string failure= vault_load (directory, string (info.name.c_str ()),
-    string (info.map_path.c_str ()), string (info.namespace_db_path.c_str ()));
+  string failure= vault_open_existing_directory (directory);
   if (failure != "") { show_message (failure, "Vault"); return; }
-  // Loading may canonicalize the database and preference locations.
-  if (!athena_vaultfile_read (native_path (directory), info, error)) {
-    show_message (string (error.c_str ()), "Vaultfile");
-    return;
-  }
-  deactivate_preferences ();
-  if (take_preferences) activate_preferences (directory, info);
   vault_add_recent (directory);
-  get_server ()->set_message ("Loaded vault: " * string (info.name.c_str ()), "Vault");
+  get_server ()->set_message ("Loaded vault: " * vault_get_name (), "Vault");
   report_root_namespace ();
 }
 
@@ -137,8 +117,10 @@ void sync_preferences_mode () {
     AthenaVaultfileInfo info;
     std::string error;
     url directory= vault_get_root ();
-    if (athena_vaultfile_read (native_path (directory), info, error))
-      activate_preferences (directory, info);
+    if (athena_vaultfile_read (native_path (directory), info, error)) {
+      string failure= activate_preferences (directory, info);
+      if (failure != "") show_message (failure, "Vaultfile");
+    }
     else show_message (string (error.c_str ()), "Vaultfile");
   }
 }
@@ -323,6 +305,22 @@ schedule_explorer_after_startup () {
 }
 
 } // namespace
+
+string vault_open_existing_directory (url directory) {
+  AthenaVaultfileInfo info;
+  std::string error;
+  const auto root= native_path (directory);
+  if (!athena_vaultfile_read (root, info, error)) return string (error.c_str ());
+  const bool take_preferences= preference_on ("vault take preferences with vault");
+  if (vault_preferences_active) save_user_preferences ();
+  string failure= vault_load (directory, string (info.name.c_str ()),
+    string (info.map_path.c_str ()), string (info.namespace_db_path.c_str ()));
+  if (failure != "") return failure;
+  // Loading can canonicalize the preference location.
+  if (!athena_vaultfile_read (root, info, error)) return string (error.c_str ());
+  deactivate_preferences ();
+  return take_preferences ? activate_preferences (directory, info) : string ("");
+}
 
 void vault_create_dialog_native (url directory) { on_gui_directory (directory, create_directory_dialog); }
 void vault_load_directory_native (url directory) { on_gui_directory (directory, load_directory); }
