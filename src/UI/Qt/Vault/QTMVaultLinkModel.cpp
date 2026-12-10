@@ -260,7 +260,7 @@ load_vault_link_files () {
   std::vector<WikilinkFileEntry> files;
   url root= vault_get_root ();
   QString currentRelPath= current_vault_relative_document ();
-  array<url> all= vault_get_all_files (true);
+  array<url> all= vault_get_all_files (vault_file_scope::link_targets);
   for (int i=0; i<N(all); i++) {
     string suf= suffix (all[i]);
     if (suf != "ath" && suf != "tm" &&

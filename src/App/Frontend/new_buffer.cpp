@@ -1089,7 +1089,7 @@ capture_buffer_document_storage (
   tm_buffer buf, url name, url source, const std::string& expected_sha256) {
   if (is_nil (buf)) return false;
   string extension= suffix (name);
-  if (extension != "ath" && extension != "tm") return false;
+  if (extension != "ath" && extension != "ats" && extension != "tm") return false;
   url resolved_source= resolve (source, "fr");
   url resolved_name= resolve (name, "fr");
   if (is_none (resolved_source) || is_none (resolved_name) ||

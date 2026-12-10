@@ -25,11 +25,6 @@ stem_for_file (url u) {
 }
 
 static bool
-is_ath_file (url u) {
-  return suffix (u) == "ath";
-}
-
-static bool
 append_unique_namespace_match (std::vector<athena_namespace_match>& out,
                                std::map<std::string,bool>& seen,
                                const athena_namespace_match& m) {
@@ -60,9 +55,8 @@ collect_direct_namespace_members (const athena_namespace_definition& ns,
   std::vector<template_token> toks;
   if (!parse_template (ns.templ, toks, error)) return false;
 
-  array<url> files= vault_get_all_files ();
+  array<url> files= vault_get_all_files (vault_file_scope::namespace_members);
   for (int i=0; i<N(files); i++) {
-    if (!is_ath_file (files[i])) continue;
     athena_namespace_match m;
     string err;
     if (match_stem (ns, stem_for_file (files[i]), m, err)) {
@@ -176,7 +170,9 @@ athena_namespace_members (const vault_context_handle& context, string uuid,
         it.disable_recursion_pending ();
         continue;
       }
-      if (!it->is_regular_file () || it->path ().extension () != ".ath") continue;
+      if (!it->is_regular_file ()) continue;
+      const auto ext= it->path ().extension ();
+      if (ext != ".ath" && ext != ".ats") continue;
       for (const auto& ns: definitions) {
         if (ns.kind == "abstract" || !included.count (tm_to_std (ns.name))) continue;
         athena_namespace_match match;

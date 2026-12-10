@@ -284,7 +284,7 @@ QTMVaultExplorer::loadIndex (const QModelIndex& index) {
   }
 
   QString suffix= info.suffix ().toLower ();
-  if (suffix == "ath" || suffix == "tm") {
+  if (suffix == "ath" || suffix == "tm" || suffix == "ats") {
     application_queue_open_document (url_system (from_qstring (path)));
   }
   else {

@@ -133,7 +133,8 @@ void load_document_permissions (url name, load_options options,
     return;
   }
   const bool present= exists (name);
-  if (options.interactive_open && !headless_mode && present && suffix (name) == "ath" &&
+  const string ext= suffix (name);
+  if (options.interactive_open && !headless_mode && present && (ext == "ath" || ext == "ats") &&
       (is_rooted (name, "default") || is_rooted (name, "file"))) {
     buffer_open_local_document (name, [name, filename, options, completed] (bool ok) {
       if (!ok) {

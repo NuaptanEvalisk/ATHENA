@@ -76,9 +76,9 @@ size_t  vault_rewrite_anchor_references (string path, string renames);
 string  vault_generate_uuid ();
 
 /* Vault scanning */
-// Indexers consume source documents; file browsers may also request AVD descriptors.
-// Hidden entries and symlinks are excluded in both cases.
-array<url> vault_get_all_files (bool include_compound= false);
+// Navigation can include styles without feeding them to document indexers.
+enum class vault_file_scope { documents, link_targets, quick_switcher, namespace_members };
+array<url> vault_get_all_files (vault_file_scope scope= vault_file_scope::documents);
 array<string>    vault_get_anchors (url u);
 int        vault_get_mtime (url u);
 

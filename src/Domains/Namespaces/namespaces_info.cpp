@@ -121,7 +121,7 @@ static tree
 members_tree (const namespace_records<athena_namespace_match>& members) {
   tree body (DOCUMENT);
   if (members.empty ()) {
-    body << line ("No matching .ath files.");
+    body << line ("No matching documents or styles.");
     return body;
   }
   for (const athena_namespace_match& m: members) {

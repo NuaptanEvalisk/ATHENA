@@ -318,12 +318,11 @@ QTMQuickSwitcher::showEvent (QShowEvent* event) {
 void
 QTMQuickSwitcher::loadFiles (const array<string>& recentFiles) {
   url root= vault_get_root ();
-  array<url> files= vault_get_all_files (true);
+  array<url> files= vault_get_all_files (vault_file_scope::quick_switcher);
   QHash<QString, int> entryByCanonicalPath;
 
   for (int i=0; i<N(files); i++) {
     url rel= delta (root * url (""), files[i]);
-    if (locase_all (suffix (rel)) != "ath" && locase_all (suffix (rel)) != "avd") continue;
     QString relPath= to_qstring (as_unix_string (rel));
     Entry e;
     e.relPath= relPath;
@@ -797,6 +796,7 @@ QTMQuickSwitcher::completeFromSelection () {
   QString completion= item->data (QuickCompletionRole).toString ();
   if (completion.isEmpty ()) return;
   if (completion.endsWith (".ath", Qt::CaseInsensitive) ||
+      completion.endsWith (".ats", Qt::CaseInsensitive) ||
       completion.endsWith (".avd", Qt::CaseInsensitive)) completion.chop (4);
   searchEdit->setText (completion);
   searchEdit->setCursorPosition (completion.length ());

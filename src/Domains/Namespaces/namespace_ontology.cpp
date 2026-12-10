@@ -516,7 +516,7 @@ scan_file_inventory (const fs::path& root, bool force,
         }
         if (type_error || !entry.is_regular_file (type_error)) continue;
         std::string extension= entry.path ().extension ().string ();
-        if (extension != ".ath") continue;
+        if (extension != ".ath" && extension != ".ats") continue;
         std::string path= relative_path (root, entry.path ());
         if (path.empty ()) continue;
         child_files[path]= {relative, entry.path ().stem ().string ()};
@@ -1521,11 +1521,16 @@ private:
 
     SqliteConnection connection;
     if (!connection.open (db_path, error)) return false;
-    if (!state.loaded && !load_persistent_state (connection.db, state, error))
-      return false;
+    bool upgrade_inventory= false;
+    if (!state.loaded) {
+      if (!load_persistent_state (connection.db, state, error)) return false;
+      std::string types;
+      if (!read_meta (connection.db, "namespace-inventory-types", types, error)) return false;
+      upgrade_inventory= types != "ath,ats";
+    }
 
     InventoryDelta delta;
-    if (!scan_file_inventory (root, force_files, state, delta, error))
+    if (!scan_file_inventory (root, force_files || upgrade_inventory, state, delta, error))
       return false;
 
     std::string fingerprint= matching_fingerprint (active_namespaces);
@@ -1544,6 +1549,9 @@ private:
     }
     if (delta.changed () &&
         !persist_inventory (connection.db, state, delta, error))
+      return false;
+    if (upgrade_inventory &&
+        !write_meta (connection.db, "namespace-inventory-types", "ath,ats", error))
       return false;
 
     std::string hierarchy_hash= hierarchy_fingerprint (active_namespaces);

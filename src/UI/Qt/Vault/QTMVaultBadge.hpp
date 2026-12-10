@@ -19,12 +19,13 @@ inline void vault_kind_badge (QListWidgetItem* item, QString kind) {
 
 inline void vault_file_badge (QListWidgetItem* item) {
   const QString ext= item->text ().section ('.', -1).toUpper ();
-  if (ext == "ATH" || ext == "AVD") item->setData (VaultBadgeRole, ext);
+  if (ext == "ATH" || ext == "AVD" || ext == "ATS") item->setData (VaultBadgeRole, ext);
 }
 
 inline QColor vault_badge_color (const QString& label) {
   if (label == "ATH") return QColor ("#007987");
   if (label == "AVD") return QColor ("#7936d5");
+  if (label == "ATS") return QColor ("#a04317");
   if (label == "Theorem") return QColor ("#254bc9");
   if (label == "Lemma") return QColor ("#7735c7");
   if (label == "Proposition") return QColor ("#006baf");
