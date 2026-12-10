@@ -65,10 +65,13 @@
 
     <section class="extras" aria-label="Presentation tools">
       <button class="secondary" type="button" id="black">⬛ Black screen</button>
-      <button class="secondary" type="button" id="laser">◎ Laser pointer</button>
+      <button class="secondary" type="button" id="laser" aria-pressed="false">◎ Touch laser</button>
+      <button class="secondary" type="button" id="gyro" aria-pressed="false">◎ Motion laser</button>
+      <button class="secondary" type="button" id="recenter" disabled>⊙ Recenter</button>
       <button class="secondary" type="button" id="timerPause">⏸ Pause timer</button>
       <button class="secondary" type="button" id="timerReset">↺ Reset timer</button>
     </section>
+    <div class="alert" id="motionNotice" role="status"></div>
 
     <section class="footer-actions">
       <button class="secondary" type="button" id="start">▶ Start from current page</button>

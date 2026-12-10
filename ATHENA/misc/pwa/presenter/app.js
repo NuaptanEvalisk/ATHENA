@@ -7,7 +7,8 @@ let approved = false;
 let lastRevision = '';
 let state = {active:false,page:0,count:0,finished:false,black:false,timerPaused:false,elapsedSeconds:0};
 let laserEnabled = false;
-let lastPointerSent = 0;
+let motion = null;
+let pendingPointer, pointerBusy = false, lastPointerSent = 0;
 function clearPicture(which) {
   const image = el(which+'Image');
   image.removeAttribute('src');
@@ -30,7 +31,7 @@ async function send(command, fields = {}) {
   if (!approved) return;
   try {
     const response = await fetch('/api/action', {
-      method:'POST', credentials:'same-origin', cache:'no-store',
+      method:'POST', credentials:'same-origin', cache:'no-store', keepalive:command==='pointer-hide',
       headers:{'Content-Type':'application/json','X-Athena-Presenter':'1'},
       body:JSON.stringify({command,...fields})
     });
@@ -41,6 +42,7 @@ async function send(command, fields = {}) {
     } else if (!response.ok && response.status !== 429) {
       note('ATHENA rejected the command.');
     } else note('');
+    return response.status;
   } catch (_) { statusText('Disconnected','error'); }
 }
 
@@ -107,6 +109,7 @@ async function loadPicture(which, revision, allowed) {
 
 function updateControls() {
   const active = approved && state.active;
+  if (!active && motion) stopMotion();
   buttons.forEach(id => {el(id).disabled = !approved || (!state.active && id !== 'start');});
   el('start').disabled = !approved || state.active;
   el('first').disabled = !active || state.page <= 1;
@@ -128,6 +131,11 @@ function updateControls() {
   el('black').textContent = state.black ? '□ Show slide' : '⬛ Black screen';
   el('black').classList.toggle('active',Boolean(state.black));
   el('laser').classList.toggle('active',laserEnabled);
+  el('laser').setAttribute('aria-pressed',String(laserEnabled));
+  el('gyro').disabled = !active || (motion && !motion.ready);
+  el('gyro').classList.toggle('active',Boolean(motion?.ready));
+  el('gyro').setAttribute('aria-pressed',String(Boolean(motion?.ready)));
+  el('recenter').disabled = !active || !motion?.ready;
   el('pointerSurface').classList.toggle('laser-mode',laserEnabled && active);
 }
 
@@ -194,28 +202,48 @@ el('jumpForm').addEventListener('submit', event => {
   }
 });
 el('laser').addEventListener('click', () => {
+  if (motion) stopMotion();
   laserEnabled = !laserEnabled;
-  if (!laserEnabled) {
-    el('laserCursor').hidden = true;
-    send('pointer-hide');
-  }
+  if (!laserEnabled) hideLaser();
   updateControls();
 });
 
-function pointLaser(event) {
-  if (!laserEnabled || !approved || !state.active) return;
-  const rect = el('pointerSurface').getBoundingClientRect();
-  let x = (event.clientX-rect.left)/rect.width;
-  let y = (event.clientY-rect.top)/rect.height;
-  x = Math.min(1,Math.max(0,x)); y = Math.min(1,Math.max(0,y));
+// Coalesce motion samples, but deliver the final position (or hide) in order.
+async function flushPointer() {
+  if (pointerBusy) return;
+  pointerBusy = true;
+  try {
+    while (pendingPointer !== undefined) {
+      if (pendingPointer !== null) {
+        const delay = lastPointerSent + 65 - performance.now();
+        if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+      }
+      const point = pendingPointer;
+      pendingPointer = undefined;
+      lastPointerSent = performance.now();
+      const status = point ? await send('pointer',point) : await send('pointer-hide');
+      if (status === 429 && point && pendingPointer === undefined && approved && state.active)
+        pendingPointer = point;
+    }
+  } finally { pointerBusy = false; }
+}
+function hideLaser() {
+  el('laserCursor').hidden = true;
+  pendingPointer = null;
+  flushPointer();
+}
+function showLaser(x,y) {
   const cursor = el('laserCursor');
   cursor.hidden = false;
   cursor.style.left = `${100*x}%`; cursor.style.top = `${100*y}%`;
-  const now = performance.now();
-  if (now-lastPointerSent>65) {
-    lastPointerSent=now;
-    send('pointer',{x,y});
-  }
+  pendingPointer = {x,y};
+  flushPointer();
+}
+const clamp = n => Math.min(1,Math.max(0,n));
+function pointLaser(event) {
+  if (!laserEnabled || !approved || !state.active) return;
+  const rect = el('pointerSurface').getBoundingClientRect();
+  showLaser(clamp((event.clientX-rect.left)/rect.width),clamp((event.clientY-rect.top)/rect.height));
 }
 el('pointerSurface').addEventListener('pointerdown', event => {
   if (laserEnabled) {
@@ -226,10 +254,83 @@ el('pointerSurface').addEventListener('pointerdown', event => {
 });
 el('pointerSurface').addEventListener('pointermove', pointLaser);
 el('pointerSurface').addEventListener('pointerup', () => {
-  if (laserEnabled) {el('laserCursor').hidden = true; send('pointer-hide');}
+  if (laserEnabled) hideLaser();
 });
 el('pointerSurface').addEventListener('pointercancel', () => {
-  if (laserEnabled) {el('laserCursor').hidden = true; send('pointer-hide');}
+  if (laserEnabled) hideLaser();
+});
+
+function stopMotion() {
+  if (!motion) return;
+  clearTimeout(motion.sensorTimeout);
+  window.removeEventListener('devicemotion',moveLaser);
+  if (motion.ready) hideLaser();
+  motion = null;
+}
+function recenter() {
+  motion.x = motion.y = 0.5;
+  motion.time = null;
+  showLaser(motion.x,motion.y);
+}
+function moveLaser(event) {
+  const rate = event.rotationRate;
+  if (!motion?.ready || !Number.isFinite(rate?.alpha) || !Number.isFinite(rate.beta)) return;
+  clearTimeout(motion.sensorTimeout);
+  const dt = (event.timeStamp-motion.time)/1000;
+  const first = motion.time === null;
+  motion.time = event.timeStamp;
+  if (first || dt <= 0 || dt > 0.2) return;
+  // WebKit and Chromium report device X/Y rates as alpha/beta. Rotate
+  // those into screen axes: pitch lifts the dot, roll steers it sideways.
+  const angle = (screen.orientation?.angle ?? window.orientation ?? 0)*Math.PI/180;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const pitch = rate.alpha*cos - rate.beta*sin;
+  const roll = rate.alpha*sin + rate.beta*cos;
+  const image = el('currentImage');
+  const aspect = image.naturalHeight ? image.naturalWidth/image.naturalHeight : 16/9;
+  const gain = dt/65; // About 65 degrees of rotation traverses the slide.
+  const x = clamp(motion.x + (Math.abs(roll) > 0.5 ? roll : 0)*gain);
+  const y = clamp(motion.y - (Math.abs(pitch) > 0.5 ? pitch : 0)*gain*aspect);
+  if (x !== motion.x || y !== motion.y) {
+    motion.x = x; motion.y = y;
+    showLaser(x,y);
+  }
+}
+el('gyro').addEventListener('click', async () => {
+  const notice = el('motionNotice');
+  notice.textContent = '';
+  if (motion) { stopMotion(); updateControls(); return; }
+  if (!window.isSecureContext || !window.DeviceMotionEvent) {
+    notice.textContent = !window.isSecureContext ? 'Motion laser requires HTTPS trusted by this phone.' :
+      'This browser does not support motion input.';
+    return;
+  }
+  const session = motion = {ready:false};
+  updateControls();
+  try {
+    if (typeof DeviceMotionEvent.requestPermission === 'function' &&
+        await DeviceMotionEvent.requestPermission() !== 'granted') throw new Error();
+  } catch (_) {
+    if (motion === session) {
+      stopMotion(); updateControls();
+      notice.textContent = 'Motion access was not granted. Touch laser is still available.';
+    }
+    return;
+  }
+  if (motion !== session) return;
+  laserEnabled = false;
+  motion.ready = true;
+  recenter();
+  window.addEventListener('devicemotion',moveLaser);
+  motion.sensorTimeout = setTimeout(() => {
+    stopMotion(); updateControls();
+    notice.textContent = 'No gyroscope readings received. Touch laser is still available.';
+  },2500);
+  updateControls();
+});
+el('recenter').addEventListener('click',recenter);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && motion) { stopMotion(); updateControls(); }
 });
 
 document.addEventListener('keydown', event => {
