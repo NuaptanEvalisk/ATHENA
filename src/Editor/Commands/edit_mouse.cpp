@@ -22,6 +22,7 @@
 #include "tm_timer.hpp"
 #include "link.hpp"
 #include "Editor/Commands/link_markup.hpp"
+#include "Domains/Vault/vault_image_insertion.hpp"
 #include "analyze.hpp"
 #include "message.hpp"
 #include "tree_select.hpp"
@@ -1251,6 +1252,11 @@ call_drop_event (string kind, SI x, SI y, SI ticket, time_t t, url base) {
   extern hashmap<int, tree> payloads;
   tree doc = payloads [ticket];
   payloads->reset (ticket);
+  string error;
+  if (!materialize_asset_attachments (base, doc, error)) {
+    get_current_editor ()->set_message (error, "Drop attachment");
+    return;
+  }
   get_current_editor ()->insert_tree (relativize (doc, base));
 #else
   (void) kind; (void) x; (void) y; (void) ticket; (void) t;

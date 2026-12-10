@@ -26,4 +26,7 @@ bool vault_image_insertion_prepare_remote (url document, url source,
                                            string& document_ref,
                                            string& error);
 
+// Resolve file transfer items only at insertion time, against the receiving document.
+bool materialize_asset_attachments (url document, tree& content, string& error);
+
 #endif // VAULT_IMAGE_INSERTION_HPP

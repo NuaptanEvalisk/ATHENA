@@ -1247,6 +1247,7 @@
             { "command": "editor.insert.link.slink" },
             { "command": "editor.insert.link.hlink" },
             { "command": "editor.insert.link.cardlink" },
+            { "command": "editor.insert.link.asset-file" },
             { "command": "editor.insert.link.action" },
             { "separator": true },
             {

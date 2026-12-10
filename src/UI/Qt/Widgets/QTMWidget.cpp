@@ -16,6 +16,7 @@
 #include "UI/Qt/Toolkit/qt_gui.hpp"
 #include "App/Window/tm_window.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
+#include "UI/Qt/Toolkit/qt_asset_offer.hpp"
 #include "UI/Qt/Toolkit/qt_simple_widget.hpp"
 #include "UI/Qt/Toolkit/qt_actor_widget.hpp"
 #include "converter.hpp"
@@ -2598,11 +2599,7 @@ QTMWidget::dragEnterEvent (QDragEnterEvent *event)
   if (is_nil (tmwid)) return;
   const QMimeData *md = event->mimeData();
 
-  if (md->hasText() ||
-      md->hasUrls() ||
-      md->hasImage() ||
-      md->hasFormat("application/pdf") ||
-      md->hasFormat("application/postscript"))
+  if (!md->formats ().isEmpty ())
       event->acceptProposedAction();
 }
 
@@ -2626,14 +2623,19 @@ QTMWidget::dropEvent (QDropEvent *event) {
 
   if (DEBUG_QT) debug_qt << "DropEvent formats :" << from_qstring(md->formats().join(",")) << LF;
 
-  if (md->hasUrls ()) {
-    QList<QUrl> l= md->urls ();
+  tree asset;
+  const auto urls= md->urls ();
+  if (urls.size () == 1 && !urls.front ().isLocalFile () &&
+      qt_asset_bytes (*md, asset)) doc << asset;
+  else if (!urls.isEmpty ()) {
+    const auto& l= urls;
     for (int i=0; i<l.size (); i++) {
 
       string url = from_qstring(l[i].toString ());
       if (DEBUG_QT) debug_qt << "DropEvent URL [" << i << "] : " << url << LF;
 
-      if (l[i].isLocalFile()) {
+      if (qt_asset_url (l[i], asset)) doc << asset;
+      else if (l[i].isLocalFile()) {
         string name;
 #ifdef OS_MACOS
         name= from_qstring (fromNSUrl (l[i]));
@@ -2645,11 +2647,7 @@ QTMWidget::dropEvent (QDropEvent *event) {
         if (N(name) >=2 && is_alpha (name[0]) && name[1] == ':')
           name= "/" * locase_all (name (0, 1)) * name (2, N(name));
 #endif
-        string extension = suffix (name);
-        if ((extension == "eps") || (extension == "ps")   ||
-            (extension == "svg") ||
-            (extension == "pdf") || (extension == "png")  ||
-            (extension == "jpg") || (extension == "jpeg")) {
+        if (qt_picture_file (l[i].path ())) {
           string w, h;
           qt_pretty_image_size (url_system (orig_name), w, h);
           string ref, error;
@@ -2676,6 +2674,8 @@ QTMWidget::dropEvent (QDropEvent *event) {
         //(e.g. the "message:" schema identify local email messages)
       }
     }
+  } else if (qt_asset_bytes (*md, asset)) {
+    doc << asset;
   } else if (md->hasImage ()) {
     QBuffer qbuf (&buf);
     QImage image= qvariant_cast<QImage> (md->imageData());
@@ -2692,26 +2692,6 @@ QTMWidget::dropEvent (QDropEvent *event) {
     tree t= prepared && ref != "" ?
       tree (IMAGE, ref, w, h, "", "") :
       tree (IMAGE, tree (RAW_DATA, raw, "png"), w, h, "", "");
-    doc << t;
-  } else if (md->hasFormat("application/postscript")) {
-    buf= md->data("application/postscript");
-    string raw (buf.constData (), buf.size ());
-    string ref, error;
-    bool prepared= vault_image_insertion_prepare_data (
-      get_current_buffer_safe (), raw, "ps", ref, error);
-    tree t= prepared && ref != "" ?
-      tree (IMAGE, ref, "", "", "", "") :
-      tree (IMAGE, tree (RAW_DATA, raw, "ps"), "", "", "", "");
-    doc << t;
-  } else if (md->hasFormat("application/pdf")) {
-    buf= md->data("application/pdf");
-    string raw (buf.constData (), buf.size ());
-    string ref, error;
-    bool prepared= vault_image_insertion_prepare_data (
-      get_current_buffer_safe (), raw, "pdf", ref, error);
-    tree t= prepared && ref != "" ?
-      tree (IMAGE, ref, "", "", "", "") :
-      tree (IMAGE, tree (RAW_DATA, raw, "pdf"), "", "", "", "");
     doc << t;
   } else if (md->hasText ()) {
     buf= md->text ().toUtf8 ();

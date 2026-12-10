@@ -13,6 +13,7 @@
 
 #include "Rendering/Art/image_background.hpp"
 #include "Domains/Vault/vault.hpp"
+#include "file.hpp"
 #include "web_files.hpp"
 
 #include <algorithm>
@@ -21,6 +22,7 @@
 #include <fstream>
 #include <regex>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -194,6 +196,59 @@ ensure_assets_dir (const fs::path& doc_path, fs::path& assets_dir,
 }
 
 } // namespace
+
+bool
+materialize_asset_attachments (url document, tree& content, string& error) {
+  std::vector<fs::path> created;
+  auto resolve= [&] (tree& item) {
+    bool bytes= is_tuple (item, "asset-bytes", 2);
+    bool local= is_tuple (item, "asset-file", 1);
+    if (!bytes && !local && !is_tuple (item, "asset-url", 2)) return true;
+    if (is_scratch (document) || !(is_rooted (document, "default") ||
+                                   is_rooted (document, "file"))) {
+      error= "Save the document locally before attaching a file";
+      return false;
+    }
+    fs::path dir;
+    if (!ensure_assets_dir (url_path (document), dir, error)) return false;
+    auto original= local ? fs::path (to_std (item[1]->label)) : fs::path ();
+    auto ext= lower_extension (local ? original.extension ().string () : to_std (item[2]->label));
+    string name= "figure-" * vault_generate_uuid () * (ext.empty () ? string ("") : "." * to_tm (ext));
+    fs::path target= dir / to_std (name);
+    if (bytes) {
+      std::ofstream out (target, std::ios::binary);
+      if (!out) { error= "Cannot create attachment " * name; return false; }
+      created.push_back (target);
+      string data= item[1]->label;
+      out.write (as_charp (data), N(data));
+      out.close ();
+      if (!out) { error= "Cannot write attachment " * name; return false; }
+    }
+    else {
+      url source= local ? url_system (item[1]->label) :
+        get_from_web (url (item[1]->label));
+      if (is_none (source)) { error= "Cannot download attachment"; return false; }
+      std::error_code ec;
+      if (!fs::copy_file (url_path (source), target, ec)) {
+        error= "Cannot copy attachment: " * to_tm (ec.message ());
+        return false;
+      }
+      created.push_back (target);
+    }
+    item= compound ("cardlink", to_tm (original.filename ().string ()), "assets/" * name);
+    return true;
+  };
+  bool ok= true;
+  if (is_func (content, CONCAT)) {
+    for (int i=0; i<N(content) && ok; ++i) ok= resolve (content[i]);
+  }
+  else ok= resolve (content);
+  if (!ok) for (const auto& path: created) {
+    std::error_code ignored;
+    fs::remove (path, ignored);
+  }
+  return ok;
+}
 
 bool
 vault_image_insertion_prepare_file (url document, url source,

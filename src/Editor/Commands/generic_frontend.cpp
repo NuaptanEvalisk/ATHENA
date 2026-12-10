@@ -29,6 +29,7 @@
 #include "QTMNativeDialogs.hpp"
 #include "qt_utilities.hpp"
 #include "vault.hpp"
+#include "Domains/Vault/vault_image_insertion.hpp"
 #include <QApplication>
 #include <QFileDialog>
 #include <QInputDialog>
@@ -50,6 +51,13 @@ void chosen (editor_rep& ed, const std::string& kind, const std::string& file,
   url target= url_system (text (file));
   if (kind == "style")
     generic_install_style (target);
+  else if (kind == "asset-file") {
+    tree item= tuple ("asset-file", text (file));
+    string error;
+    if (materialize_asset_attachments (ed.get_name (), item, error))
+      ed.insert_tree (item);
+    else ed.set_message (error, "Insert asset file");
+  }
   else if (kind == "thumbnails") {
     QDir directory (QString::fromUtf8 (file.data (), file.size ()));
     auto files= directory.entryList (
@@ -88,6 +96,7 @@ void generic_insert_dialog (string kind) {
             : QFileDialog::getOpenFileName (
                   QApplication::activeWindow (),
                   operation == "style" ? "Install custom style"
+                    : operation == "asset-file" ? "Insert asset file"
                                          : "Load image",
                   {}, operation == "style" ? "ATHENA styles (*.ats *.ts)" : QString ());
     if (selected.isEmpty ())

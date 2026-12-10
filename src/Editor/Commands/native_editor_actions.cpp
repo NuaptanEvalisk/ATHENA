@@ -208,6 +208,7 @@ valid_business_id (const QString& id) {
     "insert-referenced-materials",
     "open-latex-formula-dialog",
     "insert-link-image-dialog",
+    "insert-asset-file-dialog",
     "insert-inline-image-dialog",
     "insert-thumbnails-dialog",
     "make-graphics",
@@ -354,6 +355,8 @@ execute_business_id (editor ed, const QString& id) {
     math_open_latex_dialog ();
   else if (id == "insert-link-image-dialog")
     generic_insert_link_image_dialog ();
+  else if (id == "insert-asset-file-dialog")
+    generic_insert_dialog ("asset-file");
   else if (id == "insert-inline-image-dialog")
     generic_insert_inline_image_dialog ();
   else if (id == "insert-thumbnails-dialog")

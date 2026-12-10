@@ -21,6 +21,7 @@
 #include "utf8_edit.hpp"
 #include "Xml/clipboard_xml.hpp"
 #include "Domains/Vault/vault.hpp"
+#include "Domains/Vault/vault_image_insertion.hpp"
 #include "Document/Model/document_node_copy.hpp"
 #include "App/Runtime/buffer_actor.hpp"
 #include "App/Runtime/execution_context.hpp"
@@ -1109,6 +1110,17 @@ edit_select_rep::selection_paste (string key) {
   const auto context= editor_rep::cursor_context_at (tp);
   if (!context) throw std::runtime_error ("Paste destination is awaiting layout");
   const string mode= as_string (context->effective_value (MODE));
+  if (is_tuple (t, "extern-assets", 1)) {
+    tree content= t[1];
+    string error;
+    if (!materialize_asset_attachments (buf->name, content, error)) {
+      set_message (error, "Paste attachment");
+      return;
+    }
+    validate_import (content);
+    insert_tree (content);
+    return;
+  }
   if (is_tuple (t, "extern-utf8", 1)) {
     bool wrap= mode != "prog" &&
       get_preference ("verbatim->texmacs:wrap", "off") == "on";

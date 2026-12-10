@@ -33,6 +33,7 @@
 #include "UI/Qt/Toolkit/qt_gui.hpp"
 #include "UI/Qt/Toolkit/qt_ui_element.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
+#include "UI/Qt/Toolkit/qt_asset_offer.hpp"
 #include "UI/Qt/Rendering/qt_renderer.hpp" // for the_qt_renderer
 #include "UI/Qt/Toolkit/qt_simple_widget.hpp"
 #include "UI/Qt/Toolkit/qt_window_widget.hpp"
@@ -389,6 +390,10 @@ qt_gui_rep::get_selection (string key, tree& t, string& s, string format) {
         std_warning << "Cannot paste ATHENA selection: " << error.what () << LF;
         return false;
       }
+    }
+    else if (tree assets; qt_clipboard_assets (*md, assets)) {
+      t= tuple ("extern-assets", assets);
+      return true;
     }
     else if (md->hasImage ()) {
       if (md->hasUrls ()) {
