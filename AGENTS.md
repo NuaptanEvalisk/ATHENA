@@ -120,6 +120,10 @@ boundaries, do not patch from intuition. Debug from evidence.
 
 ## Strict Commit Message Protocol
 
+- A bare `git commit` request covers all pending workspace changes, not just
+  the latest task. Review staged, unstaged and untracked changes, group them
+  by purpose, and commit each group separately. Honor any explicit limits
+  the user gives for a particular request.
 - Before creating or amending any commit, read the full recent commit messages
   with bodies, not only one-line subjects, and follow the established project
   style.
