@@ -388,8 +388,8 @@ QTMCommandRegistry::registerApplicationCommands () {
     });
   registerBehavior (
     "application.command-palette", QTMCommandScope::Application,
-    [] (const QTMCommandContext&) {
-      command_palette_show ();
+    [] (const QTMCommandContext& context) {
+      show_command_palette_for (context);
       return true;
     });
   registerBehavior (

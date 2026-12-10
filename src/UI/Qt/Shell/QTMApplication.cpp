@@ -70,7 +70,8 @@ static QTMCommandContext
 nativeShortcutContext (QObject* receiver) {
   QTMCommandRegistry& registry= QTMCommandRegistry::instance ();
   QTMMainTabWindow* shell= QTMMainTabWindow::topTabWindow ();
-  return registry.captureContext (shell, qobject_cast<QWidget*> (receiver));
+  QWidget* input= qobject_cast<QWidget*> (receiver);
+  return registry.captureContext (shell, input, input ? input->window () : QApplication::activeWindow ());
 }
 
 static bool

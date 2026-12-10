@@ -313,12 +313,12 @@ QTMCommandRegistry::commandForShortcut (const QKeySequence& shortcut) const {
 
 QTMCommandContext
 QTMCommandRegistry::captureContext (QTMMainTabWindow* shell,
-                                    QWidget* inputWidget) const {
+                                    QWidget* inputWidget, QWidget* window) const {
   QTMCommandContext context;
   context.shell= shell;
   if (shell != nullptr) {
-    context.workPane= shell->activeWorkPaneWidget ();
-    context.lastDocument= qtm_last_active_document_identity (shell);
+    context.workPane= shell->activeWorkPaneWidget (window);
+    context.lastDocument= qtm_document_identity (shell->lastActiveDocumentWidget (window));
   }
   context.inputWidget= inputWidget != nullptr ? inputWidget:
                        QApplication::focusWidget ();

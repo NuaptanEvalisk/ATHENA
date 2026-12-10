@@ -158,7 +158,8 @@ public:
     const QKeySequence& shortcut) const;
 
   QTMCommandContext captureContext (QTMMainTabWindow* shell,
-                                    QWidget* inputWidget= nullptr) const;
+                                    QWidget* inputWidget= nullptr,
+                                    QWidget* window= nullptr) const;
   QTMCommandState state (const QString& id,
                          const QTMCommandContext& context) const;
   bool execute (const QString& id, const QTMCommandContext& context) const;

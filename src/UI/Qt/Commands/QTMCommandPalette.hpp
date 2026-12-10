@@ -12,5 +12,7 @@
 #define QTMCOMMANDPALETTE_HPP
 
 void command_palette_show ();
+struct QTMCommandContext;
+void show_command_palette_for (const QTMCommandContext& context);
 
 #endif // QTMCOMMANDPALETTE_HPP

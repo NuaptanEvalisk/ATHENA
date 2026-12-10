@@ -70,11 +70,11 @@ void
 QTMCommandRegistry::registerViewMenuCommands () {
   const auto slideshow_state= [] (const QTMCommandContext& context) {
     QTMCommandState state;
-    qt_actor_widget_rep* proxy= editor_proxy_for_context (context);
-    if (!proxy || !context.lastDocument.has_view ()) return state;
-    const auto editor= proxy->editor_command_state ();
-    const auto document= proxy->document_menu_state ();
-    if (!editor.valid () || !document.ready) return state;
+    if (!context.lastDocument.has_view ()) return state;
+    const auto* endpoint= find_actor_ui_endpoint (context.lastDocument.view);
+    if (!endpoint) return state;
+    const auto document= endpoint->document_menu_state ();
+    if (!document.ready) return state;
     const QString mode= qs (document.page_rendering);
     if (mode != QStringLiteral ("beamer") &&
         mode != QStringLiteral ("slideshow") &&

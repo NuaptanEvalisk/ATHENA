@@ -69,10 +69,7 @@ QTMApplicationMenuPresenter::capture_presented_context () {
   QTMCommandRegistry& registry= QTMCommandRegistry::instance ();
   presented_context_= registry.captureContext (
     shell_, last_input_widget_ != nullptr ? last_input_widget_.data ():
-                                           QApplication::focusWidget ());
-  presented_context_.workPane= shell_->activeWorkPaneWidget (host_->window ());
-  presented_context_.lastDocument= qtm_document_identity (
-    shell_->lastActiveDocumentWidget (host_->window ()));
+                                           QApplication::focusWidget (), host_->window ());
   if (!belongs_to (presented_context_.inputWidget, presented_context_.workPane))
     presented_context_.inputWidget= presented_context_.workPane;
 }

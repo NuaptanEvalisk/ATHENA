@@ -218,16 +218,18 @@ show_qt_command_palette (QWidget* host,
 
 void
 command_palette_show () {
-  QTMCommandRegistry& registry= QTMCommandRegistry::instance ();
-  if (!registry.initialize ()) return;
-
   QTMMainTabWindow* shell= QTMMainTabWindow::topTabWindow ();
   if (shell == nullptr) return;
-  QTMCommandContext context=
-    registry.captureContext (shell, QApplication::focusWidget ());
   QWidget* host= QApplication::activeWindow ();
   if (host == nullptr) host= shell;
+  show_command_palette_for (QTMCommandRegistry::instance ().captureContext (
+    shell, QApplication::focusWidget (), host));
+}
 
+void
+show_command_palette_for (const QTMCommandContext& context) {
+  if (!context.shell || !QTMCommandRegistry::instance ().initialize ()) return;
+  QWidget* host= context.workPane ? context.workPane->window () : context.shell.data ();
 #ifdef USE_KF6
   KCommandBar* palette= new KCommandBar (host);
   palette->setAttribute (Qt::WA_DeleteOnClose);
