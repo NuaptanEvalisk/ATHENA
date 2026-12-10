@@ -202,6 +202,8 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_features (ATHENA-Watchdog PRIVATE cxx_std_20)
   set_target_properties (ATHENA-Watchdog PROPERTIES AUTOMOC OFF)
   add_dependencies (${ATHENA_binary_name} athena-plugin-sandbox)
+  include("${ATHENA_SOURCE_DIR}/player/tls/helper.cmake")
+  add_dependencies(${ATHENA_binary_name} presenter_tls_helper)
   if (TARGET athena-rag-npu-worker)
     add_dependencies (${ATHENA_binary_name} athena-rag-npu-worker)
   endif ()
@@ -292,6 +294,8 @@ if (NOT WIN32 AND NOT ATHENA_PLATFORM_IPADOS)
   set (ATHENA_LOCAL_RUNTIME_DIR "${ATHENA_SOURCE_DIR}/ATHENA")
   if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set (ATHENA_LOCAL_WATCHDOG_COPY
+      COMMAND "${Python3_EXECUTABLE}" "${ATHENA_SOURCE_DIR}/tools/install-local-executable.py"
+              "${presenter_tls_exe}" "${ATHENA_LOCAL_RUNTIME_DIR}/bin/athena-presenter-tls"
       COMMAND ${CMAKE_COMMAND} -E copy_if_different
               $<TARGET_FILE:ATHENA-Watchdog>
               "${ATHENA_LOCAL_RUNTIME_DIR}/bin/ATHENA-Watchdog")
@@ -379,6 +383,7 @@ else (APPLE)
   install (TARGETS ${ATHENA_binary_name} DESTINATION ${tmbin}/bin)
   if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     install (TARGETS ATHENA-Watchdog DESTINATION ${tmbin}/bin)
+    install (PROGRAMS "${presenter_tls_exe}" DESTINATION ${tmbin}/bin)
     if (TARGET athena-rag-npu-worker)
       install (TARGETS athena-rag-npu-worker DESTINATION ${tmbin}/bin)
     endif ()

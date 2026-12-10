@@ -25,6 +25,8 @@ def main():
         for name, path in re.findall(r"(libQt6\S+) => (\S+)", deps):
             files["lib/" + name] = Path(path).resolve()
     repo = Path(__file__).resolve().parents[1]
+    files["bin/athena-presenter-tls"] = args.executable.with_name("athena-presenter-tls")
+    files["licenses/Go.txt"] = repo / "player/tls/GO-LICENSE.txt"
     misc = repo / "ATHENA/misc"
     files.update({
         "share/applications/org.athena.Player.desktop": misc / "mime/org.athena.Player.desktop",

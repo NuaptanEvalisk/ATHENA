@@ -4,8 +4,24 @@ Export a slide document via **File > Export > ATHENA Player slideshow (.atp)**.
 The Player opens ATP, not editable ATH files. No vault or installed ATHENA
 is needed. Choose a file and a display mode, then Play. Use the arrow keys
 to step, B for black, Escape to close. Right-click for sections and the
-phone presenter. The HTTP listener starts only on request and requires local
-approval. Use it on a trusted LAN; this standalone listener does not supply TLS.
+phone presenter. The HTTPS listener starts only on request and requires local
+approval.
+
+The phone's **Motion laser** uses its gyroscope and requires a secure browser
+context. **Recenter** places the existing laser dot at the center of the slide.
+The Player and editor generate a shared local CA for the OS user on first use.
+Transfer the public `ATHENA-Presenter-CA.cer` shown in the controller dialog
+to the iPhone, install it, then enable full trust in Settings > General >
+About > Certificate Trust Settings. Do this once, not once per network.
+The server certificate covers the computer's interface addresses and is
+reissued under the same CA when needed. After DHCP changes the address, use
+the new controller URL. The editor also accepts a manually supplied PEM pair.
+
+To use an existing reverse proxy instead, set
+`ATHENA_PRESENTER_HTTPS_ORIGIN=https://slides.example.org` before launching
+the Player and point the trusted HTTPS reverse proxy for that origin at
+`http://127.0.0.1:48726`, preserving the public Host header. In this mode the
+Player listens only on loopback; the phone must trust the proxy's certificate.
 
 Export from the open vault to retain its presentation colors. For command-line
 export, select the vault explicitly:
@@ -37,6 +53,9 @@ For the HTTP transport, the editor uses libmicrohttpd. To avoid shipping its
 GNUTLS stack on Windows, the Player uses upstream cpp-httplib v0.70.0
 (MIT, single header, see vendor/cpp-httplib/LICENSE). It serves the editor's
 original PWA assets and controller protocol, not a second phone client.
+The build uses Go to compile the local certificate helper (standard library
+only, BSD license); its standalone Player mode also provides the TLS listener.
+The packaged Player does not require a Go installation.
 ATHENA Player is GPL-3.0-or-later. Distributed Qt libraries retain their
 upstream licensing; MinGW runtime libraries retain their runtime exceptions.
 

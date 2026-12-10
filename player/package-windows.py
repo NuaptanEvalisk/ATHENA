@@ -31,6 +31,7 @@ def main():
     qt = args.qt
     repo = Path(__file__).resolve().parents[1]
     files = {args.exe.name: args.exe, "platforms/qwindows.dll": qt / "plugins/platforms/qwindows.dll"}
+    files["athena-presenter-tls.exe"] = args.exe.with_name("athena-presenter-tls.exe")
     if args.runtime:
         runtime = args.runtime
     else:
@@ -68,6 +69,7 @@ def main():
     for name in ("LICENSE", "COPYING", "player/vendor/cpp-httplib/LICENSE", "player/README.md"):
         files["licenses/" + ("httplib.txt" if "httplib" in name else Path(name).name)] = repo / name
     files["licenses/Qt-LGPL.txt"] = repo / "player/vendor/Qt-LGPL.txt"
+    files["licenses/Go.txt"] = repo / "player/tls/GO-LICENSE.txt"
     files["register-player.cmd"] = repo / "player/register-player.cmd"
     for sbom in (qt / "sbom").glob("*.spdx.json"):
         files["licenses/" + sbom.name] = sbom

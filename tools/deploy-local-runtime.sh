@@ -118,6 +118,9 @@ if [ -f "$build_dir/src/athena-codex-bridge" ]; then
     "$runtime_dir/bin/athena-codex-bridge" 755
 fi
 
+if [ -f "$build_dir/src/athena-presenter-tls" ]; then
+  atomic_install "$build_dir/src/athena-presenter-tls" "$runtime_dir/bin/athena-presenter-tls" 755
+fi
 if [ -f "$build_dir/src/athena-rag-npu-worker" ]; then
   atomic_install "$build_dir/src/athena-rag-npu-worker" \
     "$runtime_dir/bin/athena-rag-npu-worker" 755

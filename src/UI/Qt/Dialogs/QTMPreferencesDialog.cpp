@@ -1301,9 +1301,9 @@ QTMPreferencesDialog::buildKeyboardPage () {
   QLabel* presenterSecurity= new QLabel (
     "The server is off by default and listens only on 127.0.0.1 until you "
     "change the address (0.0.0.0 accepts LAN connections). Device approval "
-    "is on by default. Plain HTTP works as a browser controller but cannot "
-    "be installed as a PWA over a LAN; a device-trusted HTTPS certificate "
-    "and matching private key are needed for installable LAN PWA support. "
+    "is on by default. Leave the PEM fields blank for automatic HTTPS. "
+    "Install the Presenter CA shown above once on the phone. Changing LAN "
+    "addresses does not change the CA. "
     "All approvals are cleared when the server is restarted.", remote);
   presenterSecurity->setWordWrap (true);
   remote->layout ()->addWidget (presenterSecurity);

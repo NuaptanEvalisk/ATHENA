@@ -8,6 +8,7 @@
 #include "UI/Qt/Shell/QTMMainTabWindow.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
 #include "boot.hpp"
+#include "../../../../player/tls/helper.hpp"
 
 #include <QApplication>
 #include <QBuffer>
@@ -85,6 +86,7 @@ class PresenterPwaServer final {
     enum class decision { pending, allowed, denied } state= decision::pending;
     QString address, agent, reported_name;
     std::chrono::steady_clock::time_point last_command {};
+    std::chrono::steady_clock::time_point last_pointer {};
   };
 
   mutable std::mutex mutex_;
@@ -102,6 +104,7 @@ class PresenterPwaServer final {
   quint16 port_= 0;
   QString result_= QStringLiteral ("Disabled");
   QStringList addresses_;
+  QStringList interface_hosts_;
   QSet<QString> accepted_hosts_;
   QByteArray cert_, private_key_;
   sockaddr_storage socket_address_ {};
@@ -171,7 +174,7 @@ class PresenterPwaServer final {
     const char* raw_host= header (connection, "Host");
     if (!raw_host) return false;
     const QUrl host (QStringLiteral ("http://") + QString::fromLatin1 (raw_host));
-    if (!host.isValid () || host.port (-1) != port_ ||
+    if (!host.isValid () || host.port (443) != port_ ||
         host.host ().isEmpty () || !host.userInfo ().isEmpty () ||
         (!host.path ().isEmpty () && host.path () != QStringLiteral ("/")))
       return false;
@@ -410,12 +413,14 @@ class PresenterPwaServer final {
           return json (connection, MHD_HTTP_UNAUTHORIZED,
                        {{"error", "Access revoked"}});
         const auto now= std::chrono::steady_clock::now ();
+        auto& previous= command == "pointer" || command == "pointer-hide"
+          ? found->last_pointer : found->last_command;
         if (command != QStringLiteral ("pointer-hide") &&
-            found->last_command != std::chrono::steady_clock::time_point {} &&
-            now - found->last_command < std::chrono::milliseconds (25))
+            previous != std::chrono::steady_clock::time_point {} &&
+            now - previous < std::chrono::milliseconds (25))
           return json (connection, MHD_HTTP_TOO_MANY_REQUESTS,
                        {{"error", "Commands sent too quickly"}});
-        found->last_command= now;
+        previous= now;
       }
       QTimer::singleShot (0, qApp, [command, action] {
         qtm_slideshow_presenter_action (command, action);
@@ -427,6 +432,22 @@ class PresenterPwaServer final {
   }
 
 public:
+  QStringList interfaceHosts () const {
+    const QHostAddress address (bind_address_);
+    QStringList hosts;
+    if (address == QHostAddress::AnyIPv4 || address == QHostAddress::Any ||
+        address == QHostAddress::AnyIPv6) {
+      for (const auto& local: QNetworkInterface::allAddresses ())
+        if (local.protocol () == address.protocol ()) hosts.append (local.toString ());
+    }
+    else hosts.append (address.toString ());
+    hosts.removeDuplicates ();
+    hosts.sort ();
+    return hosts;
+  }
+  void refreshNetwork () {
+    if (active_ && interfaceHosts () != interface_hosts_) configure ();
+  }
   ~PresenterPwaServer () { stop (); }
 
   void stop () {
@@ -466,8 +487,20 @@ public:
                  QStringLiteral ("/misc/pwa/presenter/");
     const QString cert_path= preference ("presenter pwa tls certificate", "");
     const QString key_path= preference ("presenter pwa tls key", "");
-    tls_= !cert_path.isEmpty () || !key_path.isEmpty ();
-    if (tls_) {
+    tls_= true;
+    const bool automatic= cert_path.isEmpty () && key_path.isEmpty ();
+    if (automatic) {
+      QProcess helper;
+      startPresenterTls (helper, "identity");
+      if (!helper.waitForFinished () || helper.exitCode () != 0) {
+        result_= "Cannot prepare presenter certificate: " +
+          (helper.exitCode () ? QString::fromUtf8 (helper.readAllStandardError ()) : helper.errorString ());
+        return;
+      }
+      const auto id= QJsonDocument::fromJson (helper.readAllStandardOutput ()).object ();
+      cert_= id["Cert"].toString ().toLatin1 ();
+      private_key_= id["Key"].toString ().toLatin1 ();
+    } else {
       QFile certificate (cert_path), secret (key_path);
       if (cert_path.isEmpty () || key_path.isEmpty () ||
           !certificate.open (QIODevice::ReadOnly) ||
@@ -477,10 +510,10 @@ public:
       }
       cert_= certificate.readAll ();
       private_key_= secret.readAll ();
-      if (MHD_is_feature_supported (MHD_FEATURE_TLS) != MHD_YES) {
+    }
+    if (MHD_is_feature_supported (MHD_FEATURE_TLS) != MHD_YES) {
         result_= QStringLiteral ("libmicrohttpd was built without HTTPS support");
         return;
-      }
     }
     std::memset (&socket_address_, 0, sizeof (socket_address_));
     socklen_t address_length;
@@ -502,9 +535,16 @@ public:
       v4->sin_addr.s_addr= htonl (address.toIPv4Address ());
       address_length= sizeof (*v4);
     }
-    if (tls_) flags|= MHD_USE_TLS;
-
-    if (tls_) daemon_= MHD_start_daemon (
+    flags|= MHD_USE_TLS;
+    interface_hosts_= interfaceHosts ();
+    for (const auto& host: interface_hosts_) {
+      accepted_hosts_.insert (host);
+      QUrl endpoint;
+      endpoint.setScheme ("https"); endpoint.setHost (host); endpoint.setPort (port_); endpoint.setPath ("/");
+      addresses_.append (endpoint.toString ());
+      if (QHostAddress (host).isLoopback ()) accepted_hosts_.insert ("localhost");
+    }
+    daemon_= MHD_start_daemon (
       flags, port_, nullptr, nullptr, &access, this,
       MHD_OPTION_SOCK_ADDR_LEN, address_length, &socket_address_,
       MHD_OPTION_CONNECTION_TIMEOUT, unsigned (15),
@@ -513,45 +553,13 @@ public:
       MHD_OPTION_HTTPS_MEM_CERT, cert_.constData (),
       MHD_OPTION_HTTPS_MEM_KEY, private_key_.constData (),
       MHD_OPTION_END);
-    else daemon_= MHD_start_daemon (
-      flags, port_, nullptr, nullptr, &access, this,
-      MHD_OPTION_SOCK_ADDR_LEN, address_length, &socket_address_,
-      MHD_OPTION_CONNECTION_TIMEOUT, unsigned (15),
-      MHD_OPTION_CONNECTION_LIMIT, unsigned (64),
-      MHD_OPTION_NOTIFY_COMPLETED, &finished, this,
-      MHD_OPTION_END);
     if (!daemon_) {
       result_= QStringLiteral ("Could not listen on %1:%2").arg (bind_address_)
         .arg (port_);
       return;
     }
-    const QString scheme= tls_ ? QStringLiteral ("https://") :
-                                 QStringLiteral ("http://");
-    const bool wildcard= address == QHostAddress::Any ||
-                         address == QHostAddress::AnyIPv6;
-    QStringList hosts;
-    if (wildcard) {
-      for (const QHostAddress& candidate: QNetworkInterface::allAddresses ())
-        if (!candidate.isNull () &&
-            candidate.protocol () == address.protocol () &&
-            !candidate.isLoopback ()) hosts.append (candidate.toString ());
-      hosts.append (address.protocol () == QAbstractSocket::IPv6Protocol ?
-                    QStringLiteral ("::1") : QStringLiteral ("127.0.0.1"));
-    }
-    else hosts.append (address.toString ());
-    hosts.removeDuplicates ();
-    for (const QString& host: hosts) {
-      accepted_hosts_.insert (host);
-      const QString display= host.contains (':') ?
-        QStringLiteral ("[%1]").arg (host) : host;
-      addresses_.append (scheme + display + QStringLiteral (":%1/").arg (port_));
-    }
-    if (hosts.contains (QStringLiteral ("127.0.0.1")) ||
-        hosts.contains (QStringLiteral ("::1")))
-      accepted_hosts_.insert (QStringLiteral ("localhost"));
     result_= QStringLiteral ("Listening: ") + addresses_.join (", ") +
-      (tls_ ? QString {} :
-        QStringLiteral (" (HTTP: trusted HTTPS required for LAN PWA installation)"));
+      (automatic ? "\nPresenter CA: " + presenterRootCertificate () : QString {});
     active_= true;
   }
 
@@ -589,6 +597,9 @@ PresenterPwaServer& server () {
 
 void qtm_presenter_pwa_initialize () {
   server ().configure ();
+  auto* network= new QTimer (qApp);
+  QObject::connect (network, &QTimer::timeout, qApp, [] { server ().refreshNetwork (); });
+  network->start (5000);
   QObject::connect (qApp, &QCoreApplication::aboutToQuit, qApp, [] {
     server ().stop ();
   });
