@@ -236,6 +236,27 @@ void native_kbd_space () {
   if (native_allow_math_space_after (previous)) ed->insert_tree (tree (" "));
 }
 
+void math_jump_out (editor ed) {
+  const path caret= ed->the_path ();
+  path p= path_up (caret);
+  if (last_item (caret) != 1 || !is_compound (ed->the_subtree (p)) ||
+      ed->selection_active_any () || !is_nil (ed->manual_focus_get ())) {
+    generic_structured_exit_right ();
+    return;
+  }
+  // A caret at a symbol's border is already outside that symbol. Start
+  // with its enclosing node, just as for a caret in an ordinary text atom.
+  const path root= ed->the_buffer_path ();
+  while (root < p) {
+    p= path_up (p);
+    const tree parent= ed->the_subtree (p);
+    if (generic_complex_context (parent)) {
+      ed->go_to_end (p);
+      return;
+    }
+  }
+}
+
 void execute_action (const QJsonObject& action,
     const std::shared_ptr<const evaluation_environment_checkpoint>& context) {
   editor ed= get_current_editor ();
@@ -288,7 +309,7 @@ void execute_action (const QJsonObject& action,
   }
   else if (op == "math-make-above") ed->math_make_above ();
   else if (op == "math-make-below") ed->math_make_below ();
-  else if (op == "math-jump-out") generic_structured_exit_right ();
+  else if (op == "math-jump-out") math_jump_out (ed);
   else if (op == "math-kbd-select-enlarge") ed->math_kbd_select_enlarge ();
   else if (op == "math-evaluation-bar") ed->math_evaluation_bar ();
   else if (op == "kbd-space") native_kbd_space ();
