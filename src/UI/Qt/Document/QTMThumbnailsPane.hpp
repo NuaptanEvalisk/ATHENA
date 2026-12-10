@@ -46,7 +46,7 @@ private:
   void reconcileRows (const QVector<thumbnail_page_bounds>& next, bool slides);
 
   struct cached_thumbnail {
-    QImage image;
+    QSize pixels;
     std::uint64_t style_signature= 0;
     std::uint64_t content_signature= 0;
     std::uint64_t manifest_signature= 0;
@@ -70,6 +70,7 @@ private:
   bool available= false;
   bool writable= false;
   int requestedPage= -1;
+  int rasterWidth= 0;
   QElapsedTimer requestAge;
   QElapsedTimer layoutSettled;
 };

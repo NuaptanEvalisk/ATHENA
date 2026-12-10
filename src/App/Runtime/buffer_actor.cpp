@@ -2015,11 +2015,10 @@ buffer_actor::dispatch (actor_command_record& command) {
     const double pageWidth= double (page->x2-page->x1);
     const double pageHeight= double (page->y2-page->y1);
     if (pageWidth <= 0 || pageHeight <= 0) break;
-    constexpr int maxWidth= 190, maxHeight= 270;
-    const double scale= std::min (double (maxWidth)/pageWidth,
-                                  double (maxHeight)/pageHeight);
-    const int width= std::max (1, int (std::ceil (pageWidth * scale)));
-    const int height= std::max (1, int (std::ceil (pageHeight * scale)));
+    const int width= static_cast<int> (command.argument[3]);
+    const int height= static_cast<int> (command.argument[4]);
+    if (width <= 0 || height <= 0) break;
+    const double scale= std::min (width/pageWidth, height/pageHeight);
     const tree background= effective_document_background (
       typeset->get_init_value ("bg-color"));
     brush backgroundBrush (background);

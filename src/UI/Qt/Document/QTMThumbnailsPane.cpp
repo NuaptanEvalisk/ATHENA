@@ -25,6 +25,7 @@
 #include <QMimeData>
 #include <QPainter>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QToolButton>
 #include <QScrollBar>
 #include <QStyledItemDelegate>
@@ -40,48 +41,60 @@ QTMThumbnailsPane* pane_widget= nullptr;
 ads::CDockWidget* pane_dock= nullptr;
 constexpr const char* slide_clipboard_mime= "application/x-athena-slide-page+xml";
 
-QSize thumbnail_preview_size (const thumbnail_page_bounds& page) {
-  const double width= double (page.x2) - double (page.x1);
-  const double height= double (page.y2) - double (page.y1);
-  if (width <= 0 || height <= 0) return QSize (190, 270);
-  const double scale= std::min (190.0/width, 270.0/height);
-  return QSize (std::max (1, int (std::ceil (width*scale))),
-                std::max (1, int (std::ceil (height*scale))));
+constexpr int previewInset= 6;
+constexpr int previewPixmapRole= Qt::UserRole + 1;
+
+int preview_width (const QListWidget* list) {
+  return std::max (1, list->viewport ()->width () - 2*(list->spacing () + previewInset));
 }
 
-// A wide Beamer screen must not reserve portrait-page height beneath its
-// raster. Derive the row height from the image aspect ratio, not a fixed 270px.
-class thumbnail_item_delegate final: public QStyledItemDelegate {
+// Bound backing textures independently of their on-screen size.
+constexpr int maxRasterEdge= 2048;
+QSize raster_size (const thumbnail_page_bounds& page, int width) {
+  const QSizeF extent (page.x2 - page.x1, page.y2 - page.y1);
+  return extent.scaled (width, maxRasterEdge, Qt::KeepAspectRatio).toSize ().expandedTo (QSize (1, 1));
+}
+
+class thumbnail_list final: public QListWidget {
 public:
-  using QStyledItemDelegate::QStyledItemDelegate;
+  using QListWidget::QListWidget;
+protected:
+  void resizeEvent (QResizeEvent* event) override {
+    QListWidget::resizeEvent (event);
+    if (event->size ().width () != event->oldSize ().width ()) scheduleDelayedItemsLayout ();
+  }
+};
+
+class thumbnail_item_delegate final: public QStyledItemDelegate {
+  QListWidget* list;
+  QSize previewSize (const QModelIndex& index) const {
+    const int width= preview_width (list);
+    return QSize (width, std::max (1, qRound (width * index.data (Qt::UserRole).toDouble ())));
+  }
+public:
+  explicit thumbnail_item_delegate (QListWidget* view): QStyledItemDelegate (view), list (view) {}
 
   QSize sizeHint (const QStyleOptionViewItem& option,
                   const QModelIndex& index) const override {
-    const QSize preview= index.data (Qt::UserRole).toSize ();
-    return QSize (210, (preview.isValid () ? preview.height () : 270) +
-                       option.fontMetrics.height () + 12);
+    return previewSize (index) + QSize (2*previewInset, option.fontMetrics.height () + 12);
   }
 
   void paint (QPainter* painter, const QStyleOptionViewItem& option,
               const QModelIndex& index) const override {
     painter->save ();
     painter->setClipRect (option.rect);
-    const QSize size= index.data (Qt::UserRole).toSize ();
-    const QSize iconSize= size.isValid () ? size : QSize (190, 270);
-    const int iconHeight= iconSize.height ();
-    const QRect imageArea= option.rect.adjusted (6, 4, -6, 0);
-    const QIcon icon= qvariant_cast<QIcon> (index.data (Qt::DecorationRole));
-    if (!icon.isNull ()) {
-      const QPixmap preview= icon.pixmap (iconSize);
-      const QSize logical= preview.deviceIndependentSize ().toSize ();
-      painter->drawPixmap (
-        QPoint (imageArea.center ().x () - logical.width ()/2,
-                imageArea.top ()), preview);
+    const QSize size= previewSize (index);
+    const QRect imageArea (QPoint (option.rect.x () + (option.rect.width () - size.width ())/2,
+                                   option.rect.y () + 4), size);
+    const QPixmap preview= index.data (previewPixmapRole).value<QPixmap> ();
+    if (!preview.isNull ()) {
+      painter->setRenderHint (QPainter::SmoothPixmapTransform);
+      painter->drawPixmap (imageArea, preview, preview.rect ());
     }
 
     const QString caption= index.data (Qt::DisplayRole).toString ();
     const QFontMetrics metrics (option.font);
-    const int textTop= imageArea.top () + iconHeight + 2;
+    const int textTop= imageArea.bottom () + 3;
     const QRect textRect (
       option.rect.left () + 6, textTop, option.rect.width () - 12,
       metrics.height () + 4);
@@ -130,7 +143,7 @@ qt_actor_widget_rep* canvas_proxy (QTMMainTabWindow* shell) {
 } // namespace
 
 QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
-    list (new QListWidget (this)), message (new QLabel (this)),
+    list (new thumbnail_list (this)), message (new QLabel (this)),
     newSlide (new QToolButton (this)),
     timer (new QTimer (this)) {
   setObjectName ("athenaThumbnailsContent");
@@ -145,6 +158,7 @@ QTMThumbnailsPane::QTMThumbnailsPane (QWidget* parent): QWidget (parent),
   list->setViewMode (QListView::ListMode);
   list->setFlow (QListView::TopToBottom);
   list->setWrapping (false);
+  list->setHorizontalScrollBarPolicy (Qt::ScrollBarAlwaysOff);
   list->setMovement (QListView::Static);
   list->setUniformItemSizes (false);
   list->setItemDelegate (new thumbnail_item_delegate (list));
@@ -306,6 +320,9 @@ QTMThumbnailsPane::thumbnailIsCurrent (int index) const {
   const auto found= cache.constFind (index);
   if (found == cache.cend () || index < 0 || index >= pages.size ())
     return false;
+  const QSize needed= raster_size (pages[index], rasterWidth);
+  if (found->pixels.width () < needed.width () || found->pixels.height () < needed.height ())
+    return false;
   if (!slideshow) return found->manifest_signature == signature;
   return found->style_signature == styleSignature &&
          found->content_signature == pages[index].content_signature;
@@ -390,11 +407,11 @@ QTMThumbnailsPane::acceptManifest (athena_view_id target, owned_actor_blob blob)
   // until RenderService delivers its replacement, without a blank intermediate
   // frame. Freshness is tracked separately from the cached image above.
   for (int i=0; i<pages.size (); ++i) {
-    const QSize preferred= thumbnail_preview_size (pages[i]);
+    const auto& page= pages[i];
+    const double aspect= page.x2 > page.x1 ? double (page.y2-page.y1)/(page.x2-page.x1) : 1.0;
     QListWidgetItem* item= list->item (i);
     if (!slides) item->setText (tr ("Page %1").arg (i+1));
-    if (item->data (Qt::UserRole).toSize () != preferred && !cache.contains (i))
-      item->setData (Qt::UserRole, preferred);
+    item->setData (Qt::UserRole, aspect);
   }
   if (available) {
     message->setVisible (pages.isEmpty ());
@@ -452,6 +469,11 @@ QTMThumbnailsPane::highlightViewportPage (
 void
 QTMThumbnailsPane::updateVisibleThumbnails () {
   if (!available || pages.isEmpty () || !list->isVisible ()) return;
+  const int width= std::clamp (qRound (preview_width (list) * list->devicePixelRatioF ()), 1, maxRasterEdge);
+  if (width != rasterWidth) {
+    rasterWidth= width;
+    layoutSettled.start ();
+  }
   const int top= -320;
   const int bottom= list->viewport ()->height () + 320;
   // Locate nearby rows without walking every thumbnail on each timer tick.
@@ -466,32 +488,23 @@ QTMThumbnailsPane::updateVisibleThumbnails () {
   for (int i=lo; i<pages.size (); ++i) {
     auto* item= list->item (i);
     if (list->visualItemRect (item).top () > bottom) break;
-    auto image= cache.constFind (i);
-    if (image != cache.cend () && item->icon ().isNull ())
-      item->setIcon (QPixmap::fromImage (image->image));
-    if (next < 0 && !thumbnailIsCurrent (i) && i != requestedPage &&
-             pages[i].x2 > pages[i].x1 && pages[i].y2 > pages[i].y1)
+    if (pages[i].x2 > pages[i].x1 && pages[i].y2 > pages[i].y1 &&
+        !thumbnailIsCurrent (i) && i != requestedPage) {
       next= i;
-  }
-  if (next < 0) {
-    // Visible rows take priority, but offscreen pages with outdated rasters
-    // also need replacement. Their old images stay on screen until then.
-    for (int i=0; i<pages.size (); ++i)
-      if (!thumbnailIsCurrent (i) && i != requestedPage &&
-          pages[i].x2 > pages[i].x1 && pages[i].y2 > pages[i].y1) {
-        next= i;
-        break;
-      }
+      break;
+    }
   }
   // Source edits can produce consecutive new layouts while the user types.
   // Do not enqueue page recording behind interactive edits until the current
   // layout has remained stable; rasterization itself stays on RenderService.
   if (requestedPage < 0 && next >= 0 && raster &&
       (!layoutSettled.isValid () || layoutSettled.elapsed () >= 500)) {
+    const QSize pixels= raster_size (pages[next], rasterWidth);
     if (buffer_actor::try_submit_to (
           actor, actor_command_kind::request_thumbnail_raster, view,
           ATHENA_NO_BLOB, ATHENA_NO_BLOB, EXECUTION_CAPABILITY_BUFFER,
-          static_cast<std::uint64_t> (next), signature, raster->id ())) {
+          static_cast<std::uint64_t> (next), signature, raster->id (),
+          pixels.width (), pixels.height ())) {
       requestedPage= next;
       requestAge.start ();
     }
@@ -555,22 +568,19 @@ QTMThumbnailsPane::refresh () {
   }
   else highlightViewportPage (proxy->viewport_state (), identity.zoom_factor);
 
-  // Completed tiny raster frames are published by the shared RenderService.
-  // The UI only copies an already-rasterized ~190px image; it never paints a page.
+  // The UI scales the last complete frame while the replacement is prepared.
   if (raster) {
     auto frame= raster->acquireLatestFrame ();
     if (frame && frame.bufferGeneration () == signature) {
       const int index= int (frame.frameGeneration ())-1;
       if (index >= 0 && index < pages.size ()) {
-        const QImage image= frame.image ().copy ();
+        const QPixmap preview= QPixmap::fromImage (frame.image ().copy ());
         cache.insert (index, cached_thumbnail {
-          image, styleSignature, pages[index].content_signature, signature});
+          preview.size (), styleSignature, pages[index].content_signature, signature});
         QListWidgetItem* item= list->item (index);
         // Replace the previous image directly, after the complete raster has
         // arrived. Never show an empty icon between source edits and frames.
-        if (item) item->setIcon (QPixmap::fromImage (image));
-        if (item && item->data (Qt::UserRole).toSize () != image.size ())
-          item->setData (Qt::UserRole, image.size ());
+        if (item) item->setData (previewPixmapRole, preview);
       }
       if (index == requestedPage) requestedPage= -1;
     }
