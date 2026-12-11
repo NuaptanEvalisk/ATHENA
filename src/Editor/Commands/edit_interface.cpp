@@ -398,8 +398,10 @@ void
 edit_interface_rep::cursor_visible () {
   if (table_resize_active) return;
   if (athena::enunciation::title_input_active (*this)) return;
-  path sp= find_innermost_scroll (eb, tp);
   cursor cu= get_cursor ();
+  // A box edge returned by a failed source lookup is not a scroll target.
+  if (!cu->valid) return;
+  path sp= find_innermost_scroll (eb, tp);
   if (selection_active_any ()) {
     path p1, p2;
     if (selection_try_get (p1, p2)) {
