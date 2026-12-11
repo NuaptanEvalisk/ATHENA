@@ -28,12 +28,14 @@ struct predicate {
   std::vector<predicate> operands;
 
   bool matches (const value& properties) const;
+  bool operator== (const predicate&) const = default;
 };
 
 struct traversal_limits {
   std::optional<std::uint64_t> max_depth;
   std::optional<std::uint64_t> max_matches;
   std::optional<std::uint64_t> max_duration_ms;
+  bool operator== (const traversal_limits&) const = default;
 };
 
 struct selector {
@@ -45,6 +47,7 @@ struct selector {
   // Document-domain positions: child indices for [n], or matching-result
   // indices when appended to a selector. Never implicit numeric path names.
   std::vector<std::uint64_t> positions;
+  bool operator== (const selector&) const = default;
 };
 
 using selection = std::vector<selector>;

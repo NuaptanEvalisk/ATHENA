@@ -459,11 +459,16 @@ static void transport_test () {
 
 int main (int argc, char** argv) {
   try {
-    if (argc == 2 && std::string (argv[1]) == "--repl-test-server") {
+    if ((argc == 2 || argc == 3) && std::string (argv[1]) == "--repl-test-server") {
       auto resolver = std::make_shared<fork_resolver> ();
       resolver->start_delay = 250ms;
       authorization_ui ui;
-      ui.connect = [] (std::string, std::string, std::string, auto reply) { reply (trust_mode::full_access); };
+      connection_grant grant (trust_mode::full_access);
+      if (argc == 3) {
+        grant.entries.policy = entry_policy::mode::allow;
+        grant.entries.add (argv[2]);
+      }
+      ui.connect = [grant] (std::string, std::string, std::string, auto reply) { reply (grant); };
       ui.confirm = [] (std::string, value, auto reply) { reply (true); };
       local_server server (std::make_shared<const resolver_registry> (resolver_registry {resolver}), std::move (ui), 2);
       std::cout << server.discovery_file ().string () << std::endl;

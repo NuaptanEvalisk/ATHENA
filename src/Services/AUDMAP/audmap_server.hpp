@@ -18,6 +18,7 @@ struct connection_grant {
   // Null retains the normal registry. A replacement is private to this session.
   std::shared_ptr<const resolver_registry> registry;
   std::map<std::string, capability_mask> capabilities;
+  entry_policy entries;
   connection_grant (trust_mode mode): trust (mode) {}
 };
 

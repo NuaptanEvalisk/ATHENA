@@ -63,5 +63,6 @@ public:
   pending_request cancel (id ticket);
   pending_request finish (id ticket);
   void close ();
+  const value& permissions () const;
 };
 }

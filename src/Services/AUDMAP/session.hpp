@@ -10,6 +10,7 @@
 #pragma once
 #include "Services/AUDMAP/protocol.hpp"
 #include "resolution.hpp"
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -20,6 +21,25 @@ struct capability_mask {
   bool resolve = true;
   std::set<std::string> commands;
   bool confirmation_required = true;
+};
+
+struct entry_policy {
+  enum class mode { unrestricted, allow, deny };
+  mode policy = mode::unrestricted;
+  std::vector<std::string> expressions;
+  std::vector<selection> prefixes;
+  void add (std::string expression) {
+    if (!expression.empty () && expression.back () == '/') expression.pop_back ();
+    prefixes.push_back (parse_selection (expression));
+    expressions.push_back (std::move (expression));
+  }
+  bool permits (const selection& s) const {
+    if (policy == mode::unrestricted) return true;
+    for (const auto& p: prefixes)
+      if (p.size () <= s.size () && std::equal (p.begin (), p.end (), s.begin ()))
+        return policy == mode::allow;
+    return policy == mode::deny;
+  }
 };
 
 // Called with a frozen semantic request; completion may run on the GUI thread.
@@ -33,7 +53,7 @@ public:
   protocol_session (resolution_workers& resolutions, resolution_workers& operations,
     std::shared_ptr<const resolver_registry> registry, trust_mode trust,
     authorization authorize, std::function<void (value)> send,
-    std::map<std::string, capability_mask> capabilities = {});
+    std::map<std::string, capability_mask> capabilities = {}, entry_policy entries = {});
   ~protocol_session ();
   protocol_session (const protocol_session&) = delete;
   protocol_session& operator= (const protocol_session&) = delete;

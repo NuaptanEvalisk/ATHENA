@@ -48,6 +48,7 @@ struct protocol_session::impl: std::enable_shared_from_this<impl> {
   authorization authorize;
   std::function<void (value)> send;
   const std::map<std::string, capability_mask> capabilities;
+  const entry_policy entries;
   std::map<std::uint64_t, ticket> tickets;
   std::set<std::uint64_t> used_tickets;
   std::mutex events_mutex;
@@ -57,9 +58,9 @@ struct protocol_session::impl: std::enable_shared_from_this<impl> {
   impl (resolution_workers& r, resolution_workers& o,
         std::shared_ptr<const resolver_registry> registry, trust_mode trust,
         authorization authorize, std::function<void (value)> send,
-        std::map<std::string, capability_mask> masks): resolutions (r), operations (o),
+        std::map<std::string, capability_mask> masks, entry_policy entries): resolutions (r), operations (o),
     registry (std::move (registry)), trust (trust), authorize (std::move (authorize)),
-    send (std::move (send)), capabilities (std::move (masks)) {}
+    send (std::move (send)), capabilities (std::move (masks)), entries (std::move (entries)) {}
 
   void event (std::function<void (impl&)> action) {
     std::lock_guard<std::mutex> lock (events_mutex);
@@ -183,6 +184,7 @@ struct protocol_session::impl: std::enable_shared_from_this<impl> {
         if (tickets.size () >= 128 || used_tickets.size () >= 65536)
           throw std::invalid_argument ("Connection ticket capacity exceeded");
         auto selectors = std::make_shared<const selection> (parse_selection (msg[2]));
+        if (!entries.permits (*selectors)) throw std::invalid_argument ("AUDM selection denied by entry policy");
         used_tickets.insert (tid);
         tickets[tid].request = msg;
         reply (message (opcode::ack, {tid}));
@@ -297,11 +299,11 @@ struct protocol_session::impl: std::enable_shared_from_this<impl> {
 protocol_session::protocol_session (resolution_workers& resolutions, resolution_workers& operations,
     std::shared_ptr<const resolver_registry> registry, trust_mode trust,
     authorization authorize, std::function<void (value)> send,
-    std::map<std::string, capability_mask> masks) {
+    std::map<std::string, capability_mask> masks, entry_policy entries) {
   if (!registry || !send || (trust != trust_mode::full_access && !authorize))
     throw std::invalid_argument ("Invalid session configuration");
   implementation = std::make_shared<impl> (resolutions, operations, std::move (registry),
-    trust, std::move (authorize), std::move (send), std::move (masks));
+    trust, std::move (authorize), std::move (send), std::move (masks), std::move (entries));
 }
 protocol_session::~protocol_session () { disconnect (); }
 void protocol_session::receive (const value& msg) {

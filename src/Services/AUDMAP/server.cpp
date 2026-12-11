@@ -51,6 +51,7 @@ struct local_server::impl {
     std::string ui_id;
     clock::time_point touched;
     std::unique_ptr<protocol_session> session;
+    value welcome = welcome_versions ();
   };
   const std::shared_ptr<const resolver_registry> registry;
   const authorization_ui ui;
@@ -137,8 +138,18 @@ struct local_server::impl {
           s.resolutions, s.operations, grant->registry ? grant->registry : s.registry, grant->trust,
           [confirmation, ui_id] (value request, std::function<void (bool)> reply) {
             confirmation (ui_id, std::move (request), std::move (reply));
-          }, [&s, peer] (value reply) { s.send (peer, reply); }, grant->capabilities);
-        s.send (peer, control (transport_opcode::welcome, welcome_versions ()));
+          }, [&s, peer] (value reply) { s.send (peer, reply); }, grant->capabilities, grant->entries);
+        value masks = value::object ();
+        for (const auto& [type, mask]: grant->capabilities)
+          masks[type] = {{"resolve", mask.resolve}, {"enforced", mask.enforced},
+                         {"commands", mask.commands}, {"confirmation_required", mask.confirmation_required}};
+        it->second.welcome["permissions"] = {
+          {"entry_mode", grant->entries.policy == entry_policy::mode::allow ? "allow" :
+                         grant->entries.policy == entry_policy::mode::deny ? "deny" : "unrestricted"},
+          {"prefixes", grant->entries.expressions}, {"capabilities", masks},
+          {"trust", grant->trust == trust_mode::full_access ? "full_access" :
+                    grant->trust == trust_mode::confirm_operations ? "confirm_operations" : "confirm_requests"}};
+        s.send (peer, control (transport_opcode::welcome, it->second.welcome));
       });
     });
   }
@@ -176,7 +187,7 @@ struct local_server::impl {
         else {
           it->second.touched = clock::now ();
           send (peer, control (it->second.session ? transport_opcode::welcome : transport_opcode::pending,
-                               it->second.session ? welcome_versions () : value (nullptr)));
+                               it->second.session ? it->second.welcome : value (nullptr)));
         }
         return;
       }

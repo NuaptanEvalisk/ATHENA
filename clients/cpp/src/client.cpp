@@ -38,6 +38,7 @@ struct client::impl {
   std::set<std::pair<id, id>> admitted;
   std::thread worker;
   std::promise<void> authorized;
+  value permissions;
 
   explicit impl (options config) {
     worker = std::thread ([this, config = std::move (config)] { run (config); });
@@ -108,7 +109,10 @@ struct client::impl {
         zmq::poll (&item, 1, 50ms);
         connection.tick ();
         if (auto f = connection.receive ()) {
-          if (f->at (0) == 101) connected = true;
+          if (f->at (0) == 101) {
+            permissions = f->at (1).value ("permissions", value (nullptr));
+            connected = true;
+          }
           else if (f->at (0) == 105) throw protocol_error (*f);
         }
         if (!connected && std::chrono::steady_clock::now () >= deadline) throw std::runtime_error ("AUDMAP authorization timed out");
@@ -186,6 +190,7 @@ struct client::impl {
 client::client (options config): implementation (std::make_unique<impl> (std::move (config))) {
   implementation->authorized.get_future ().get ();
 }
+const value& client::permissions () const { return implementation->permissions; }
 client::~client () = default;
 void client::close () { implementation->close (); }
 pending_request client::resolve (std::string selector, bool leaves, id limit) {
