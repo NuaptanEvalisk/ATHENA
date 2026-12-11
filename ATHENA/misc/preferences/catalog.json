@@ -344,8 +344,8 @@
             "label": "Accept all scripts"
           }
         ],
-        "category_order": 9,
-        "tab_order": 2,
+        "category_order": 10,
+        "tab_order": 1,
         "section_order": 0
       }
     },
@@ -468,8 +468,8 @@
         "order": 0,
         "label": "Open Error messages automatically on errors",
         "control": "toggle",
-        "category_order": 9,
-        "tab_order": 3,
+        "category_order": 10,
+        "tab_order": 2,
         "section_order": 1
       }
     },
@@ -485,8 +485,8 @@
         "order": 1,
         "label": "Open Error messages automatically on warnings",
         "control": "toggle",
-        "category_order": 9,
-        "tab_order": 3,
+        "category_order": 10,
+        "tab_order": 2,
         "section_order": 1
       }
     },
@@ -717,8 +717,8 @@
         "order": 0,
         "label": "Show rendering FPS and editing latency HUD",
         "control": "toggle",
-        "category_order": 9,
-        "tab_order": 3,
+        "category_order": 10,
+        "tab_order": 2,
         "section_order": 2
       }
     },
@@ -1945,15 +1945,15 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Security",
+        "category": "Connectivity",
+        "tab": "Delegation",
         "section": "ATHENA Delegation",
         "order": 70,
         "label": "Delegation server",
         "control": "native",
         "provider": "delegation-server-list",
         "category_order": 9,
-        "tab_order": 2,
+        "tab_order": 1,
         "section_order": 1
       }
     },
@@ -4129,7 +4129,7 @@
         "label": "Codex home",
         "control": "native",
         "provider": "directory-path",
-        "category_order": 9,
+        "category_order": 10,
         "tab_order": 0,
         "section_order": 0
       }
@@ -4176,15 +4176,15 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Connectivity",
+        "tab": "Google Tasks",
         "section": "Google Tasks",
         "order": 70,
         "label": "Cloud todo task list",
         "control": "native",
         "provider": "remote-task-list",
         "category_order": 9,
-        "tab_order": 1,
+        "tab_order": 0,
         "section_order": 0
       }
     },
@@ -4194,16 +4194,16 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Knowledge",
+        "tab": "RAG",
         "section": "Continuous RAG",
         "order": 70,
         "label": "Embedding model path",
         "control": "native",
         "provider": "file-path",
-        "category_order": 9,
-        "tab_order": 1,
-        "section_order": 1
+        "category_order": 6,
+        "tab_order": 6,
+        "section_order": 0
       }
     },
     {
@@ -4212,8 +4212,8 @@
       "scope": "active",
       "default": "auto",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Knowledge",
+        "tab": "RAG",
         "section": "Continuous RAG",
         "order": 2,
         "label": "Embedding device",
@@ -4228,9 +4228,9 @@
             "label": "CPU only"
           }
         ],
-        "category_order": 9,
-        "tab_order": 1,
-        "section_order": 1
+        "category_order": 6,
+        "tab_order": 6,
+        "section_order": 0
       }
     },
     {
@@ -4239,15 +4239,15 @@
       "scope": "active",
       "default": "off",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Knowledge",
+        "tab": "RAG",
         "section": "Continuous RAG",
         "order": 3,
         "label": "Continuous vault indexing with Intel NPU",
         "control": "toggle",
-        "category_order": 9,
-        "tab_order": 1,
-        "section_order": 1
+        "category_order": 6,
+        "tab_order": 6,
+        "section_order": 0
       }
     },
     {
@@ -4256,8 +4256,8 @@
       "scope": "active",
       "default": "ac-only",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Knowledge",
+        "tab": "RAG",
         "section": "Continuous RAG",
         "order": 4,
         "label": "Continuous NPU power policy",
@@ -4277,9 +4277,9 @@
           }
         ],
         "help": "System power saver pauses automatic NPU work for all policies.",
-        "category_order": 9,
-        "tab_order": 1,
-        "section_order": 1
+        "category_order": 6,
+        "tab_order": 6,
+        "section_order": 0
       }
     },
     {
@@ -4288,16 +4288,16 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Knowledge",
+        "tab": "RAG",
         "section": "Continuous RAG",
         "order": 70,
         "label": "NPU BGE-M3 OpenVINO model",
         "control": "native",
         "provider": "file-path",
-        "category_order": 9,
-        "tab_order": 1,
-        "section_order": 1
+        "category_order": 6,
+        "tab_order": 6,
+        "section_order": 0
       }
     },
     {
@@ -4306,16 +4306,16 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Knowledge",
+        "tab": "RAG",
         "section": "Continuous RAG",
         "order": 70,
         "label": "NPU tokenizer GGUF",
         "control": "native",
         "provider": "file-path",
-        "category_order": 9,
-        "tab_order": 1,
-        "section_order": 1
+        "category_order": 6,
+        "tab_order": 6,
+        "section_order": 0
       }
     },
     {
@@ -4324,15 +4324,15 @@
       "scope": "active",
       "default": "off",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
-        "section": "Continuous RAG",
+        "category": "Connectivity",
+        "tab": "Delegation",
+        "section": "Delegated tasks",
         "order": 1,
         "label": "Enable RAG Delegation",
         "control": "toggle",
         "category_order": 9,
         "tab_order": 1,
-        "section_order": 1
+        "section_order": 0
       }
     },
     {
@@ -4341,15 +4341,15 @@
       "scope": "active",
       "default": "off",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
-        "section": "Artifact Generation",
+        "category": "Connectivity",
+        "tab": "Delegation",
+        "section": "Delegated tasks",
         "order": 0,
         "label": "Enable Artifact Definition Span Delegation",
         "control": "toggle",
         "category_order": 9,
         "tab_order": 1,
-        "section_order": 2
+        "section_order": 0
       }
     },
     {
@@ -5078,14 +5078,14 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Connectivity",
+        "tab": "Google Tasks",
         "section": "Google Tasks",
         "order": 0,
         "label": "OAuth desktop client ID",
         "control": "text",
         "category_order": 9,
-        "tab_order": 1,
+        "tab_order": 0,
         "section_order": 0
       }
     },
@@ -5095,14 +5095,14 @@
       "scope": "active",
       "default": "",
       "ui": {
-        "category": "Other",
-        "tab": "Connectivity",
+        "category": "Connectivity",
+        "tab": "Google Tasks",
         "section": "Google Tasks",
         "order": 1,
         "label": "OAuth desktop client secret",
         "control": "password",
         "category_order": 9,
-        "tab_order": 1,
+        "tab_order": 0,
         "section_order": 0
       }
     },

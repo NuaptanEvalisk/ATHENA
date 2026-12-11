@@ -429,6 +429,8 @@ category_icon (const QString& name) {
     return libreoffice_icon ("navigator");
   if (name == "Materials")
     return libreoffice_icon ("bibliographycomponent");
+  if (name == "Connectivity")
+    return QIcon::fromTheme ("preferences-system-network", libreoffice_icon ("connect"));
   if (name == "Plugins")
     return QIcon::fromTheme ("preferences-plugin", libreoffice_icon ("configuredialog"));
   if (name == "Other")
@@ -940,6 +942,7 @@ QTMPreferencesDialog::QTMPreferencesDialog (QWidget* parent)
 #if ATHENA_ENABLE_PLUGINS
   addCategory ("Plugins", tabbed ({{"Installed", qtm_plugin_preferences (qtm_plugin_manager ())}}));
 #endif
+  addCategory ("Connectivity", buildConnectivityPage ());
   addCategory ("Other", buildOtherPage ());
   rebuildSearchIndex ();
 
@@ -2451,7 +2454,8 @@ QTMPreferencesDialog::buildVaultCategories () {
                                {"Namespaces", namespaces},
                                {"Wikilinks and Transclusion", wikilinks},
                                {"Artifacts", artifacts},
-                               {"Anchors and Images", anchors}});
+                               {"Anchors and Images", anchors},
+                               {"RAG", buildRagPage ()}});
   QWidget* materialLibrary= tabbed ({{"Import and Citations", materials},
                                      {"File Lookup", fileLookup},
                                      {"Identifier Lookup", idLookup}});
@@ -2574,8 +2578,19 @@ QTMPreferencesDialog::buildOtherPage () {
   QFormLayout* s= add_section (security, "Security");
   add_combo (s, "security");
 
-  QFormLayout* rd= add_section (security, "ATHENA Delegation");
-  QListWidget* ragServers= new QListWidget (security);
+  finish_page (security);
+  return tabbed ({{"AI", ai}, {"Security", security}, {"Debugging", debugging}});
+}
+
+static QWidget*
+delegation_page () {
+  QWidget* page= make_page ();
+  QFormLayout* tasks= add_section (page, "Delegated tasks");
+  add_toggle (tasks, "rag delegation enabled");
+  add_toggle (tasks, "artifact definition span delegation enabled");
+
+  QFormLayout* rd= add_section (page, "ATHENA Delegation");
+  QListWidget* ragServers= new QListWidget (page);
   mark_preference_control (ragServers, "delegation server");
   ragServers->setMinimumHeight (120);
   auto reloadRagServers= [ragServers] () {
@@ -2601,7 +2616,7 @@ QTMPreferencesDialog::buildOtherPage () {
       set_pref ("delegation server",
                 current->data (Qt::UserRole).toString ());
   });
-  QWidget* ragServerButtons= new QWidget (security);
+  QWidget* ragServerButtons= new QWidget (page);
   QHBoxLayout* ragServerButtonLayout= new QHBoxLayout (ragServerButtons);
   ragServerButtonLayout->setContentsMargins (0, 0, 0, 0);
   QPushButton* addRagServer= new QPushButton ("Add server", ragServerButtons);
@@ -2622,18 +2637,10 @@ QTMPreferencesDialog::buildOtherPage () {
     ". Server enrollment creates a pending client key; the server "
     "administrator still has to accept it.");
   ragDelegationNote->setWordWrap (true);
-  security->layout ()->addWidget (ragDelegationNote);
-  QGroupBox* ragDelegationBox= qobject_cast<QGroupBox*> (rd->parentWidget ());
-  auto refreshRagDelegationEnabled= [ragDelegationBox] () {
-    if (ragDelegationBox)
-      ragDelegationBox->setEnabled (
-        pref_on ("rag delegation enabled") ||
-        pref_on ("artifact definition span delegation enabled"));
-  };
-  refreshRagDelegationEnabled ();
+  page->layout ()->addWidget (ragDelegationNote);
   QObject::connect (addRagServer, &QPushButton::clicked,
-                    [security, reloadRagServers] () {
-    QDialog dialog (security);
+                    [page, reloadRagServers] () {
+    QDialog dialog (page);
     dialog.setWindowTitle ("Add ATHENA Delegation Server");
     QFormLayout form (&dialog);
     QLineEdit address;
@@ -2660,17 +2667,17 @@ QTMPreferencesDialog::buildOtherPage () {
     QString error;
     if (!qtm_delegation_fetch_identity (url.toString (), server,
                                             &error)) {
-      QMessageBox::warning (security, "ATHENA Delegation", error);
+      QMessageBox::warning (page, "ATHENA Delegation", error);
       return;
     }
     QMessageBox::StandardButton trust= QMessageBox::question (
-      security, "Trust ATHENA Delegation Server",
+      page, "Trust ATHENA Delegation Server",
       "ATHENA Delegation Server fingerprint:\n\n" + server.fingerprint +
       "\n\nTrust and pin this server key?");
     if (trust != QMessageBox::Yes) return;
     QString status;
     if (!qtm_delegation_enroll (server, &status, &error)) {
-      QMessageBox::warning (security, "ATHENA Delegation", error);
+      QMessageBox::warning (page, "ATHENA Delegation", error);
       return;
     }
     QVector<QTMDelegationServer> servers= qtm_delegation_servers ();
@@ -2682,16 +2689,16 @@ QTMPreferencesDialog::buildOtherPage () {
       }
     if (!replaced) servers << server;
     if (!qtm_delegation_save_servers (servers, &error)) {
-      QMessageBox::warning (security, "ATHENA Delegation", error);
+      QMessageBox::warning (page, "ATHENA Delegation", error);
       return;
     }
     reloadRagServers ();
     QMessageBox::information (
-      security, "ATHENA Delegation",
+      page, "ATHENA Delegation",
       "Enrollment submitted. Server authentication status: " + status + ".");
   });
   QObject::connect (deleteRagServer, &QPushButton::clicked,
-                    [ragServers, reloadRagServers, security] () {
+                    [ragServers, reloadRagServers, page] () {
     QListWidgetItem* item= ragServers->currentItem ();
     if (item == nullptr) return;
     QString url= item->data (Qt::UserRole).toString ();
@@ -2702,7 +2709,7 @@ QTMPreferencesDialog::buildOtherPage () {
       servers.end ());
     QString error;
     if (!qtm_delegation_save_servers (servers, &error)) {
-      QMessageBox::warning (security, "ATHENA Delegation", error);
+      QMessageBox::warning (page, "ATHENA Delegation", error);
       return;
     }
     reloadRagServers ();
@@ -2720,25 +2727,25 @@ QTMPreferencesDialog::buildOtherPage () {
     return false;
   };
   QObject::connect (checkRagAuth, &QPushButton::clicked,
-                    [security, selectedRagServer] () {
+                    [page, selectedRagServer] () {
     QTMDelegationServer server;
     if (!selectedRagServer (server)) return;
     QString status, error;
     if (!qtm_delegation_check_auth (server, &status, &error)) {
-      QMessageBox::warning (security, "ATHENA Delegation", error);
+      QMessageBox::warning (page, "ATHENA Delegation", error);
       return;
     }
     QMessageBox::information (
-      security, "ATHENA Delegation",
+      page, "ATHENA Delegation",
       "Server authentication status: " + status + ".");
   });
   QObject::connect (runRagDelegation, &QPushButton::clicked,
-                    [security, selectedRagServer] () {
+                    [page, selectedRagServer] () {
     QTMDelegationServer server;
     if (!selectedRagServer (server)) return;
     QString root= current_vault_root_qstring ();
     if (root.isEmpty ()) {
-      QMessageBox::warning (security, "RAG Delegation",
+      QMessageBox::warning (page, "RAG Delegation",
                             "No active vault is loaded.");
       return;
     }
@@ -2753,23 +2760,27 @@ QTMPreferencesDialog::buildOtherPage () {
     if (!qtm_delegation_run_embedding (
           server, root, dbPath, embeddingModel,
           pref ("rag embedding device", "auto"), &summary, &error)) {
-      QMessageBox::warning (security, "RAG Delegation", error);
+      QMessageBox::warning (page, "RAG Delegation", error);
       return;
     }
-    QMessageBox::information (security, "RAG Delegation", summary);
+    QMessageBox::information (page, "RAG Delegation", summary);
   });
-  finish_page (security);
+  finish_page (page);
+  return page;
+}
 
-  QWidget* connectivity= make_page ();
-  QFormLayout* google= add_section (connectivity, "Google Tasks");
+static QWidget*
+google_tasks_page () {
+  QWidget* page= make_page ();
+  QFormLayout* google= add_section (page, "Google Tasks");
   QLineEdit* clientId= add_line_edit (google, "google oauth client id");
   QLineEdit* clientSecret= add_line_edit (google, "google oauth client secret");
-  QComboBox* cloudTodoList= new QComboBox (connectivity);
+  QComboBox* cloudTodoList= new QComboBox (page);
   mark_preference_control (cloudTodoList,
                            "google tasks cloud todo list id");
   cloudTodoList->addItem ("Default task list", "");
   google->addRow (label ("Cloud todo task list:"), cloudTodoList);
-  QLabel* googleStatus= new QLabel (connectivity);
+  QLabel* googleStatus= new QLabel (page);
   googleStatus->setWordWrap (true);
   auto refreshCloudTodoLists= [cloudTodoList] () {
     QString selected= to_qstring_pref (
@@ -2817,7 +2828,7 @@ QTMPreferencesDialog::buildOtherPage () {
       googleStatus->setText ("Google Tasks is not connected.");
     refreshCloudTodoLists ();
   };
-  QWidget* googleButtons= new QWidget (connectivity);
+  QWidget* googleButtons= new QWidget (page);
   QHBoxLayout* googleButtonLayout= new QHBoxLayout (googleButtons);
   googleButtonLayout->setContentsMargins (0, 0, 0, 0);
   QPushButton* connectGoogle= new QPushButton ("Connect to Google", googleButtons);
@@ -2855,19 +2866,25 @@ QTMPreferencesDialog::buildOtherPage () {
   else googleStatus->setText ("Google Tasks status is not queried while "
                               "collecting preference metadata.");
 
-  QFormLayout* rag= add_section (connectivity, "Continuous RAG");
-  QCheckBox* delegationEnabled= add_toggle (rag, "rag delegation enabled");
-  QObject::connect (delegationEnabled, &QCheckBox::toggled,
-                    [refreshRagDelegationEnabled] () {
-    refreshRagDelegationEnabled ();
+  finish_page (page);
+  return page;
+}
+
+QWidget*
+QTMPreferencesDialog::buildConnectivityPage () {
+  return tabbed ({{"Google Tasks", google_tasks_page ()},
+                  {"Delegation", delegation_page ()}
+#if ATHENA_ENABLE_AUDMAP_LISTENER
+                  , {"Local MCP", qtm_mcp_preferences (false)}
+                  , {"OpenAI Tunnel", qtm_mcp_preferences (true)}
+#endif
   });
-  QFormLayout* artifactDelegation= add_section (
-    connectivity, "Artifact Generation");
-  QCheckBox* artifactDelegationEnabled= add_toggle (artifactDelegation, "artifact definition span delegation enabled");
-  QObject::connect (artifactDelegationEnabled, &QCheckBox::toggled,
-                    [refreshRagDelegationEnabled] () {
-    refreshRagDelegationEnabled ();
-  });
+}
+
+QWidget*
+QTMPreferencesDialog::buildRagPage () {
+  QWidget* page= make_page ();
+  QFormLayout* rag= add_section (page, "Continuous RAG");
   QPushButton* chooseEmbedding= nullptr;
   QLineEdit* embeddingModel= add_path_chooser_row (
     rag, "Embedding model path:", pref ("rag embedding model", ""),
@@ -2879,9 +2896,9 @@ QTMPreferencesDialog::buildOtherPage () {
     set_pref ("rag embedding model", embeddingModel->text ().trimmed ());
   });
   QObject::connect (chooseEmbedding, &QPushButton::clicked,
-                    [connectivity, embeddingModel] () {
+                    [page, embeddingModel] () {
     QString selected= QFileDialog::getOpenFileName (
-      connectivity, "Choose embedding GGUF model",
+      page, "Choose embedding GGUF model",
       embeddingModel->text ().trimmed (),
       "GGUF models (*.gguf);;All files (*)");
     if (selected.isEmpty ()) return;
@@ -2901,9 +2918,9 @@ QTMPreferencesDialog::buildOtherPage () {
     set_pref ("rag npu openvino model", npuModel->text ().trimmed ());
   });
   QObject::connect (chooseNpuModel, &QPushButton::clicked,
-                    [connectivity, npuModel] () {
+                    [page, npuModel] () {
     QString selected= QFileDialog::getOpenFileName (
-      connectivity, "Choose BGE-M3 OpenVINO encoder model",
+      page, "Choose BGE-M3 OpenVINO encoder model",
       npuModel->text ().trimmed (),
       "OpenVINO / ONNX models (*.xml *.onnx);;All files (*)");
     if (selected.isEmpty ()) return;
@@ -2921,9 +2938,9 @@ QTMPreferencesDialog::buildOtherPage () {
     set_pref ("rag npu tokenizer gguf", npuTokenizer->text ().trimmed ());
   });
   QObject::connect (chooseNpuTokenizer, &QPushButton::clicked,
-                    [connectivity, npuTokenizer] () {
+                    [page, npuTokenizer] () {
     QString selected= QFileDialog::getOpenFileName (
-      connectivity, "Choose BGE-M3 tokenizer GGUF",
+      page, "Choose BGE-M3 tokenizer GGUF",
       npuTokenizer->text ().trimmed (),
       "GGUF models (*.gguf);;All files (*)");
     if (selected.isEmpty ()) return;
@@ -2945,10 +2962,9 @@ QTMPreferencesDialog::buildOtherPage () {
     refreshRealtimeNpuControls ();
   });
   refreshRealtimeNpuControls ();
-  finish_page (connectivity);
+  finish_page (page);
 
-  return tabbed ({{"AI", ai}, {"Connectivity", connectivity},
-                  {"Security", security}, {"Debugging", debugging}});
+  return page;
 }
 
 void

@@ -346,7 +346,7 @@ ATHENA can generate a static website from a vault.
 
 ATHENA can connect local documents to Google Tasks.
 
-- Configure OAuth and token storage from Preferences -> Other -> Connectivity.
+- Configure OAuth and token storage from Preferences -> Connectivity -> Google Tasks.
 - View, create, and complete tasks in the Google Tasks ADS pane.
 - Refresh tasks in the background and report connection/task updates through
   Qt toast notifications.

@@ -252,7 +252,7 @@ QTMGoogleTasksPane::setStatus (const QString& status) {
 void
 QTMGoogleTasksPane::updateConnectionStatus () {
   if (GoogleOAuth::instance ().clientId ().trimmed ().isEmpty ())
-    setStatus ("Set a Google OAuth desktop client ID in Preferences -> Other -> Connectivity.");
+    setStatus ("Set a Google OAuth desktop client ID in Preferences -> Connectivity -> Google Tasks.");
   else if (GoogleOAuth::instance ().hasRefreshToken ())
     setStatus ("Connected to Google Tasks.");
   else

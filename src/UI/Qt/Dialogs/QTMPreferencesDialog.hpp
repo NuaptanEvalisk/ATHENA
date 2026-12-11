@@ -41,6 +41,8 @@ private:
   QWidget* buildConversionPage ();
   std::vector<std::pair<QString, QWidget*> > buildVaultCategories ();
   QWidget* buildOtherPage ();
+  QWidget* buildConnectivityPage ();
+  QWidget* buildRagPage ();
 
   QListWidget*   categoryList;
   QComboBox* saveMode;
