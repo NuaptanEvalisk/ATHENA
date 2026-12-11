@@ -28,7 +28,6 @@ class QLineEdit;
 class QPushButton;
 class QTabWidget;
 class QTimer;
-class QToolButton;
 class QVBoxLayout;
 
 class QTMPagePropertiesPane : public QWidget {
@@ -97,7 +96,7 @@ private:
   QTimer* timer;
 
   QComboBox* presentationModeCombo;
-  QToolButton* styleButton;
+  QPushButton* styleButton;
   std::vector<actor_focus_choice_snapshot> styleChoices;
   QComboBox* citationCombo;
   QPushButton* backgroundButton;

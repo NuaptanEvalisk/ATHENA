@@ -44,7 +44,6 @@
 #include <QJsonObject>
 #include <QLineEdit>
 #include <QMenu>
-#include <QToolButton>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
@@ -158,8 +157,8 @@ QTMPagePropertiesPane::buildPresentationTab () {
         view_init_page_rendering (tm_string (mode));
       });
     });
-  styleButton= new QToolButton (this);
-  styleButton->setPopupMode (QToolButton::InstantPopup);
+  styleButton= new QPushButton (this);
+  styleButton->setStyleSheet ("QPushButton { text-align: left; }");
   styleButton->setSizePolicy (QSizePolicy::Expanding, QSizePolicy::Fixed);
   auto* styleMenu= new QMenu (styleButton);
   styleButton->setMenu (styleMenu);
