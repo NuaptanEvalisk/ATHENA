@@ -53,6 +53,8 @@
 
 namespace {
 
+const QColor playbackBackdrop (14, 16, 20);
+
 class QTMSlideshowWindow;
 QList<QPointer<QTMSlideshowWindow>> presenter_windows;
 
@@ -510,7 +512,7 @@ class QTMSlideshowWindow final: public QWidget {
 protected:
   void paintEvent (QPaintEvent*) override {
     QPainter painter (this);
-    painter.fillRect (rect (), QColor (14, 16, 20));
+    painter.fillRect (rect (), playbackBackdrop);
     if (canvas_) {
       canvas_->setVisible (pageLoaded_ && !finished_ && !blackout_);
       canvas_->setView (zoom_, pan_, finished_ || blackout_);
@@ -769,6 +771,7 @@ public:
     // Keep native dialog palettes intact instead of theming the whole subtree.
     resize (1280, 720);
     canvas_= new QTMSlideCanvas (this);
+    canvas_->setClearColor (playbackBackdrop);
     if (canvas_->status () == QQuickWidget::Error)
       throw std::runtime_error ("Could not load slideshow compositor");
     canvas_->setGeometry (rect ());

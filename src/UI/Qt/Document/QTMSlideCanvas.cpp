@@ -32,7 +32,6 @@ public:
 QTMSlideCanvas::QTMSlideCanvas (QWidget* parent): QQuickWidget (parent), images (new Images) {
   setAttribute (Qt::WA_TransparentForMouseEvents);
   setFocusPolicy (Qt::NoFocus);
-  setClearColor (Qt::transparent);
   setResizeMode (QQuickWidget::SizeRootObjectToView);
   engine ()->addImageProvider ("slides", images);
   setSource (QUrl::fromLocalFile (to_qstring (concretize (url ("$ATHENA_PATH/misc/slideshow/Playback.qml")))));
