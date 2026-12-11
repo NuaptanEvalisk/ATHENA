@@ -214,6 +214,9 @@ if (ATHENA_ENABLE_TSAN)
 else ()
   athena_link_allocator (${ATHENA_binary_name})
 endif ()
+if (TARGET athena-mcp)
+  add_dependencies (${ATHENA_binary_name} athena-mcp)
+endif ()
 target_compile_definitions(${ATHENA_binary_name} PRIVATE
   MI_OVERRIDE=1
   $<$<BOOL:${ATHENA_ENABLE_TSAN}>:ATHENA_TSAN_BUILD=1>
@@ -292,6 +295,12 @@ if (NOT WIN32 AND NOT ATHENA_PLATFORM_IPADOS)
   get_filename_component (ATHENA_RESVG_RUNTIME_DIR
                           "${RESVG_LIBRARY}" DIRECTORY)
   set (ATHENA_LOCAL_RUNTIME_DIR "${ATHENA_SOURCE_DIR}/ATHENA")
+  if (TARGET athena-mcp)
+    set(ATHENA_LOCAL_MCP_COPY COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      $<TARGET_FILE:athena-mcp> "${ATHENA_LOCAL_RUNTIME_DIR}/bin/athena-mcp"
+      COMMAND ${CMAKE_COMMAND} --install "${CMAKE_CURRENT_BINARY_DIR}/Interop/Engine/mcp"
+              --component OpenAITunnel --prefix "${ATHENA_LOCAL_RUNTIME_DIR}")
+  endif ()
   if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set (ATHENA_LOCAL_WATCHDOG_COPY
       COMMAND "${Python3_EXECUTABLE}" "${ATHENA_SOURCE_DIR}/tools/install-local-executable.py"
@@ -347,6 +356,7 @@ if (NOT WIN32 AND NOT ATHENA_PLATFORM_IPADOS)
             $<TARGET_FILE:athena-audmap-repl>
             "${ATHENA_LOCAL_RUNTIME_DIR}/bin/athena-audmap-repl"
     ${ATHENA_LOCAL_PLUGIN_SANDBOX_COPY}
+    ${ATHENA_LOCAL_MCP_COPY}
     ${ATHENA_LOCAL_RAG_NPU_WORKER_COPY}
     COMMENT "Deploying the complete ATHENA runtime tree"
     VERBATIM)

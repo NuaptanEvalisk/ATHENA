@@ -1,0 +1,3 @@
+#pragma once
+constexpr char audmap_bridge_guide[]= R"AUDMAP_GUIDE(@AUDMAP_BRIDGE_GUIDE@)AUDMAP_GUIDE";
+constexpr char audmap_manual[]= R"AUDMAP_MANUAL(@AUDMAP_MANUAL@)AUDMAP_MANUAL";

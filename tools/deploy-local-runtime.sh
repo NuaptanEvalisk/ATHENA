@@ -121,6 +121,10 @@ fi
 if [ -f "$build_dir/src/athena-presenter-tls" ]; then
   atomic_install "$build_dir/src/athena-presenter-tls" "$runtime_dir/bin/athena-presenter-tls" 755
 fi
+if [ -f "$build_dir/src/Interop/Engine/mcp/athena-mcp" ]; then
+  atomic_install "$build_dir/src/Interop/Engine/mcp/athena-mcp" "$runtime_dir/bin/athena-mcp" 755
+  cmake --install "$build_dir/src/Interop/Engine/mcp" --component OpenAITunnel --prefix "$runtime_dir"
+fi
 if [ -f "$build_dir/src/athena-rag-npu-worker" ]; then
   atomic_install "$build_dir/src/athena-rag-npu-worker" \
     "$runtime_dir/bin/athena-rag-npu-worker" 755

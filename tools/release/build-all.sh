@@ -175,6 +175,8 @@ assemble_linux_runtime () {
   run python3 "$script_dir/runtime_policy.py" copy \
     "$repo_root/ATHENA" "$runtime" --keep-source-libraries
   run mkdir -p "$runtime/bin" "$runtime/lib"
+  run cmake --install "$local_build_dir/src/Interop/Engine/mcp" --component AthenaMcp --prefix "$runtime"
+  run cmake --install "$local_build_dir/src/Interop/Engine/mcp" --component OpenAITunnel --prefix "$runtime"
   run rm -f "$runtime/lib"/libqt5advanceddocking*.so*
   run rm -f "$runtime/lib"/libqt6advanceddocking*.so*
   run install -m 755 "$local_build_dir/src/ATHENA.bin" \

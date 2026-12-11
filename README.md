@@ -68,6 +68,10 @@ required, use an explicitly supported export format and verify the result.
 
 The native document format remains XML v3.
 
+For agent access, [ATHENA MCP](clients/mcp/README.md) is an optional standalone
+AUDMAP client. Configure local Streamable HTTP or an OpenAI Secure MCP Tunnel
+under **Preferences > Connectivity**; the retired editor HTTP endpoint is not required.
+
 ## New in 0.12
 
 ATHENA 0.12 builds on the XML v3 document model introduced in 0.11. Its

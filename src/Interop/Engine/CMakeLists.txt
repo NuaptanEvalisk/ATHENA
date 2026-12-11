@@ -37,6 +37,7 @@ target_include_directories(athena_audmap PUBLIC
 target_link_libraries(athena_audmap PUBLIC athena_interop athena_audmap_wire)
 if(ATHENA_ENABLE_AUDMAP_LISTENER)
   target_link_libraries(athena_audmap PRIVATE cppzmq)
+  add_subdirectory(${ATHENA_SOURCE_DIR}/clients/mcp ${CMAKE_CURRENT_BINARY_DIR}/mcp)
 endif()
 
 if(ATHENA_ENABLE_CLI OR ATHENA_ENABLE_AUDMAP_REPL)

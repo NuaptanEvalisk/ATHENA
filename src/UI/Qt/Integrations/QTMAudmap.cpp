@@ -8,6 +8,7 @@
 * in the root directory or <http://www.gnu.org/licenses/gpl-3.0.html>.
 ******************************************************************************/
 #include "UI/Qt/Integrations/QTMAudmap.hpp"
+#include "UI/Qt/Integrations/QTMMcpProfile.hpp"
 #include "athena_platform.hpp"
 #include "../../../Services/AUDMAP/audmap_server.hpp"
 #include "../../../Services/AUDMAP/identity.hpp"
@@ -81,6 +82,7 @@ struct QTMAudmap::impl: QObject {
   authorization_store permissions {authorization_path ()}; // GUI-thread owned
   std::map<std::string, std::vector<QPointer<QDialog>>> dialogs;
   std::unique_ptr<local_server> server;
+  std::unique_ptr<QTMMcpProfile> bridges[2];
   std::unique_ptr<QTMPluginManager> plugins;
   std::deque<std::pair<std::string, std::function<void ()>>> pending;
   QPointer<QDialog> active;
@@ -104,6 +106,12 @@ struct QTMAudmap::impl: QObject {
       queue_dialog (id, [this, id, key, name, reply] {
         clients[id] = {name, key};
         std::optional<connection_grant> plugin_grant;
+        for (const auto& bridge: bridges)
+          if (bridge && bridge->authorize (key, plugin_grant)) {
+            reply (std::move (plugin_grant));
+            QTimer::singleShot (0, this, [this] { next (); });
+            return;
+          }
         std::string plugin_name;
         if (plugins && plugins->authorize (key, plugin_grant, &plugin_name)) {
           clients[id].name = std::move (plugin_name);
@@ -286,6 +294,10 @@ struct QTMAudmap::impl: QObject {
     const auto count = std::max (1u, std::min (8u, std::thread::hardware_concurrency ()));
     auto registry = native_resolvers ();
     server = std::make_unique<local_server> (registry, std::move (ui), count);
+    for (int i=0;i<2;++i) bridges[i]=std::make_unique<QTMMcpProfile>(i!=0,
+      QString::fromStdString((authorization_path().parent_path()/"mcp.ini").string()),
+      QString::fromStdString(server->discovery_file().string()),
+      [this](std::string key){server->disconnect_peer(key);});
 #if ATHENA_ENABLE_PLUGINS
     try {
       auto home = qEnvironmentVariable ("ATHENA_HOME_PATH");
@@ -329,6 +341,7 @@ struct QTMAudmap::impl: QObject {
     shutting_down = true;
     QTMCommandRegistry::instance ().synchronizePluginCommands (nullptr);
     plugins.reset ();
+    for(auto& bridge:bridges) bridge.reset();
     server.reset ();
     pending.clear ();
     for (auto& entry: dialogs) for (const auto& dialog: entry.second) if (dialog) delete dialog;
@@ -341,6 +354,7 @@ QString QTMAudmap::discoveryFile () const {
   return QString::fromStdString (implementation->server->discovery_file ().string ());
 }
 QTMPluginManager* QTMAudmap::plugins () const { return implementation->plugins.get (); }
+QWidget* QTMAudmap::mcpPreferences (bool tunnel) const {return implementation->bridges[tunnel]->pane();}
 
 namespace {
 std::unique_ptr<QTMAudmap> desktop_interop;
@@ -366,4 +380,7 @@ QString qt_audmap_discovery_file () {
 QTMPluginManager* qtm_plugin_manager () {
   Q_ASSERT (QThread::currentThread () == qApp->thread ());
   return desktop_interop ? desktop_interop->plugins () : nullptr;
+}
+QWidget* qtm_mcp_preferences (bool tunnel) {
+  return desktop_interop ? desktop_interop->mcpPreferences(tunnel) : new QLabel("AUDMAP listener unavailable");
 }

@@ -273,6 +273,8 @@ copy_runtime_tree () {
   mkdir -p "$out_dir/bin" "$out_dir/lib"
 
   install -Dm755 "$build_dir/src/ATHENA.bin" "$out_dir/bin/ATHENA.bin"
+  cmake --install "$build_dir/src/Interop/Engine/mcp" --component AthenaMcp --prefix "$out_dir"
+  cmake --install "$build_dir/src/Interop/Engine/mcp" --component OpenAITunnel --prefix "$out_dir"
   install -Dm755 "$build_dir/src/athena-codex-bridge" \
     "$out_dir/bin/athena-codex-bridge"
   install -Dm755 \

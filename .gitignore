@@ -39,6 +39,7 @@ misc/benchmark/gbench
 TeXmacs/progs/ice-9
 /release/
 ATHENA/lib/
+ATHENA/share/licenses/openai-tunnel/
 
 # Local agent state and model weights.
 /.codex/

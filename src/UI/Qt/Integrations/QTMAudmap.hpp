@@ -11,6 +11,8 @@
 #include <memory>
 #include <QString>
 class QTMPluginManager;
+class QWidget;
+QWidget* qtm_mcp_preferences (bool tunnel);
 
 class QTMAudmap {
   struct impl;
@@ -20,6 +22,7 @@ public:
   ~QTMAudmap ();
   QString discoveryFile () const;
   QTMPluginManager* plugins () const;
+  QWidget* mcpPreferences (bool tunnel) const;
 };
 
 void qt_audmap_start ();
