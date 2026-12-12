@@ -549,6 +549,8 @@ concater_rep::typeset_v3_block (tree t, path ip) {
     marker (descend (ip, 1));
     print (space (0));
     control (spring, decorate_right (ip));
+    // Match the display environments' trailing no-indent* for the continuation.
+    control (tuple ("env_par", PAR_NO_FIRST, "true"), decorate_right (ip));
   };
   const bool row_numbers= grid && native_math_grid_uses_row_numbering (t[0]);
   if (row_numbers) {
