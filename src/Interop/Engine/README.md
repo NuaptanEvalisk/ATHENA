@@ -342,7 +342,8 @@ or `html` string **instead of** `tree`. Resolve once, then choose a command:
   formula or slide.
 
 These are native converter views, not editable source or rendered playback
-frames. Images and transclusions are represented by markers rather than
+frames. `get_latex` returns the visible TeX (including TikZ-CD diagrams)
+without ATHENA's embedded round-trip records. Images and transclusions are represented by markers rather than
 exporting assets or reading other documents. Not every native construct has
 a conversion. Use `get` for exact structure, IDs, properties, or unsupported
 markup. Command allowlists must grant the desired operations by name.

@@ -29,4 +29,6 @@ conversion_payload conversion_execute (conversion_payload input, string from,
 url conversion_source_url ();
 url conversion_target_url ();
 editor_rep* conversion_rendering_editor ();
-string conversion_latex_document (tree input, const conversion_options& options, url source, url target);
+enum class latex_purpose { file, reading };
+string conversion_latex_document (tree input, const conversion_options& options, url source, url target,
+                                  latex_purpose purpose= latex_purpose::file);

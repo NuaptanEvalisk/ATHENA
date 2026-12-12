@@ -714,7 +714,8 @@ std::string converted_content (const value& snapshot, bool document, bool html) 
   auto options= conversion_options_snapshot ();
   options["texmacs->latex:encoding"]= "utf-8";
   options["texmacs->latex:portable"]= "off";
-  return native_text (conversion_latex_document (input, options, url_none (), url_none ()));
+  return native_text (conversion_latex_document (
+    input, options, url_none (), url_none (), latex_purpose::reading));
 }
 
 class document_resource final: public resource {

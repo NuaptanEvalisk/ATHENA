@@ -277,6 +277,7 @@ bool uses_xlatin (scheme_tree t, bool ascii) {
 
 class LatexSerializer {
   LatexOutput out;
+  const bool reading;
   bool ascii= false;
   bool unicode= true;
 
@@ -438,13 +439,13 @@ class LatexSerializer {
       body= detach_macros (body);
       scheme_tree misc= concat_document (doc_preamble, body);
       array<string> pre= preamble_data (misc, style, lan, init, colors, colormaps);
-      header ();
-      if (have_metadata) {
+      if (!reading) header ();
+      if (!reading && have_metadata) {
         encoded_metadata ("document_style", metadata[1]);
         encoded_metadata ("document_initial", metadata[2]);
       }
       out.verbatim ("\\documentclass" * pre[0] * "{" * style_name * "}\n");
-      out.verbatim ("\\long\\def\\INLINE_COMMENT#1{}\n");
+      if (!reading) out.verbatim ("\\long\\def\\INLINE_COMMENT#1{}\n");
       string main_lang= N(lan) > 0 ? atom_text (lan[N(lan)-1]) : string ("english");
       if (main_lang == "korean") out.verbatim ("\\usepackage{hangul}\n");
       else if (main_lang == "chinese" || main_lang == "chineset" || main_lang == "japanese") {
@@ -486,7 +487,7 @@ class LatexSerializer {
       out.lf (); output_tex ("\\begin{document}"); out.lf ();
       output_tex (post_begin); out.lf ();
     }
-    else header ();
+    else if (!reading) header ();
     serialize (body);
     if (!has_end) {
       out.lf (); output_tex (pre_end); out.lf ();
@@ -496,7 +497,7 @@ class LatexSerializer {
   }
 
 public:
-  LatexSerializer () {
+  explicit LatexSerializer (bool reading= false): reading (reading) {
     ascii= latex_export_use_ascii ();
     unicode= latex_export_use_unicode ();
   }
@@ -518,7 +519,8 @@ public:
     else if (h == "!file") file (x);
     else if (h == "!preamble") { if (N(x)>1) out.verbatim (atom_text (x[1])); }
     else if (h == "!athena-data") { if (N(x)>1) out.verbatim ("% " * atom_text (x[1]) * "\n"); }
-    else if (h == "!athena-data-inline") {
+    else if (h == "!athena-data-inline" || h == "!athena-roundtrip") {
+      if (reading && h == "!athena-roundtrip") return;
       out.flush ();
       if (N(x)>1 && stree_list (x[1]))
         for (int i=0; i<N(x[1]); ++i)
@@ -613,6 +615,13 @@ public:
 string
 serialize_latex (scheme_tree t) {
   LatexSerializer serializer;
+  serializer.serialize (t);
+  return serializer.result ();
+}
+
+string
+serialize_latex_reading (scheme_tree t) {
+  LatexSerializer serializer (true);
   serializer.serialize (t);
   return serializer.result ();
 }

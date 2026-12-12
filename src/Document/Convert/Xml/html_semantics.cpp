@@ -70,7 +70,8 @@ void append_nodes (scheme_tree& target, scheme_tree nodes) {
 
 void check_math_output (scheme_tree t, string path) {
   if (t == tree ("#f") || head (t, "nonconverted") ||
-      head (t, "!athena-data-inline") || head (t, "athena-preserved-object"))
+      head (t, "!athena-data-inline") || head (t, "!athena-roundtrip") ||
+      head (t, "athena-preserved-object"))
     throw std::runtime_error (std::string ("Unsupported HTML mathematics at ") +
       path.c_str () + ": LaTeX preservation/nonconverted output is not HTML mathematics");
   if (is_compound (t))

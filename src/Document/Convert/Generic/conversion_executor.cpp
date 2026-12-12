@@ -6,6 +6,7 @@
 #include "Document/Convert/Generic/conversion_registry.hpp"
 #include "Document/Convert/Generic/conversion_options.hpp"
 #include "Document/Convert/Generic/image_conversion.hpp"
+#include "Document/Convert/Tex/convert_tex.hpp"
 #include "convert.hpp"
 #include "Document/Convert/Xml/html_import.hpp"
 #include "Document/Convert/Xml/html_export.hpp"
@@ -84,9 +85,13 @@ void check_latex_properties (const tree& source) {
 void check_latex (tree value) {
   if (value == tree ("#f")) throw std::runtime_error ("XML v3 LaTeX export failed: no output");
   if (!is_tuple (value)) return;
-  if (N(value) && (value[0] == "nonconverted" || value[0] == "!athena-data-inline" ||
-                   value[0] == "athena-preserved-object"))
-    throw std::runtime_error ("Unsupported XML v3 LaTeX export: preservation or nonconverted placeholder");
+  if (N(value) && value[0] == "nonconverted") {
+    string symbol= N(value) > 1 ? as_string (value[1]) : string ("unknown");
+    throw std::runtime_error ("LaTeX export has no conversion for symbol: " +
+                              std::string (symbol.data (), N(symbol)));
+  }
+  if (N(value) && (value[0] == "!athena-data-inline" || value[0] == "athena-preserved-object"))
+    throw std::runtime_error ("LaTeX export encountered a preserved object without a TeX representation");
   for (int i=0; i<N(value); ++i) check_latex (value[i]);
 }
 }
@@ -130,11 +135,13 @@ bool conversion_file_available (url source, url target) {
                                      {to.data (), std::size_t (N(to))}));
 }
 
-string conversion_latex_document (tree input, const conversion_options& options, url source, url target) {
+string conversion_latex_document (tree input, const conversion_options& options, url source, url target,
+                                  latex_purpose purpose) {
   check_latex_properties (input);
   tree prepared= latex_export_prepare_v3_source (input);
   tree output= latex_export_convert_top (prepared, options, source, target, &input);
-  if (v3_math (prepared)) check_latex (output);
+  if (purpose == latex_purpose::reading || v3_math (prepared)) check_latex (output);
+  if (purpose == latex_purpose::reading) return serialize_latex_reading (output);
   return serialize_latex (output);
 }
 

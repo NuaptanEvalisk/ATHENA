@@ -261,8 +261,8 @@ athena_data_object (scheme_tree st) {
 }
 
 scheme_tree
-athena_data_inline (scheme_tree records) {
-  scheme_tree r= stree_apply ("!athena-data-inline");
+athena_data_inline (scheme_tree records, bool supplemental= false) {
+  scheme_tree r= stree_apply (supplemental ? "!athena-roundtrip" : "!athena-data-inline");
   r << records;
   return r;
 }
@@ -354,7 +354,11 @@ athena_data_wrap_with_records (scheme_tree st, scheme_tree records,
   end_records << stree_string (athena_data_record ("skip_end", end_id));
 
   scheme_tree r= stree_apply ("!concat");
-  r << athena_data_inline (begin_records) << fallback << athena_data_inline (end_records);
+  // Only records around an actual TeX representation are optional. Standalone
+  // preservation placeholders must still fail structured export validation.
+  const bool supplemental= !latex_empty (fallback);
+  r << athena_data_inline (begin_records, supplemental) << fallback
+    << athena_data_inline (end_records, supplemental);
   return r;
 }
 
