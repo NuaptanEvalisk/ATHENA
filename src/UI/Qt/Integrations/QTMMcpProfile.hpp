@@ -2,6 +2,7 @@
 #pragma once
 #include "Services/AUDMAP/audmap_server.hpp"
 #include "Services/AUDMAP/identity.hpp"
+#include "UI/Qt/Integrations/QTMMcpPermissions.hpp"
 #include <QApplication>
 #include <QClipboard>
 #include <QComboBox>
@@ -52,22 +53,22 @@ class QTMMcpProfile final: public QObject {
     for (const auto& line: prefixes.split('\n',Qt::SkipEmptyParts))
       if (!line.trimmed().isEmpty()) g.entries.add(line.trimmed().toStdString());
     g.capabilities["*"]={true,false,{}};
-    for (const auto& line: commands.split('\n',Qt::SkipEmptyParts)) {
-      const auto words=line.simplified().split(' ',Qt::SkipEmptyParts);
-      if (words.isEmpty()) continue;
-      if (words.front()=="*") throw std::invalid_argument("Specify a resource type, not *");
+    const auto grants=QTMMcpPermissions::parse(commands);
+    for (auto it=grants.cbegin();it!=grants.cend();++it) {
+      if (it.key()=="*") throw std::invalid_argument("Specify a resource type, not *");
       athena::interop::capability_mask mask;
       mask.enforced=true;
-      for (const auto& word: words.mid(1)) {
+      for (const auto& word: it.value()) {
         if (word=="*") mask.enforced=false;
         else mask.commands.insert(word.toStdString());
       }
-      g.capabilities[words.front().toStdString()]=std::move(mask);
+      g.capabilities[it.key().toStdString()]=std::move(mask);
     }
     return g;
   }
   QString defaultCommands () const {
-    return "root inspect get\nbuffer inspect get context\ndocument inspect get\nnode inspect get";
+    return "root inspect get\nbuffer inspect get context\n"
+           "document inspect get get_latex get_html\nnode inspect get get_latex get_html";
   }
   void start () {
     try {
@@ -167,13 +168,12 @@ public:
     form=section("AUDMAP access on this ATHENA instance");
     auto* mode=new QComboBox;mode->addItems({"Allow listed","Deny listed","Unrestricted"});
     mode->setCurrentText(settings.value("entryMode","Allow listed").toString());form->addRow("AUDM entry policy:",mode);
-    auto multi=[&](QString label,QString name,QString def){
-      auto* w=new QPlainTextEdit(settings.value(name,def).toString());w->setMaximumHeight(110);form->addRow(label,w);return w;
-    };
-    auto* heads=multi("Entry prefixes (one per line):","prefixes","@/buffers/@/");
-    auto* commands=multi("Resource type and allowed commands:","commands",defaultCommands());
+    auto* heads=new QPlainTextEdit(settings.value("prefixes","@/buffers/@/").toString());
+    heads->setMaximumHeight(110);form->addRow("Entry prefixes (one per line):",heads);
     auto* trust=new QComboBox;trust->addItems({"No additional confirmation","Confirm operations","Confirm requests and operations"});
     trust->setCurrentIndex(settings.value("confirmation",1).toInt());form->addRow("Confirmation:",trust);
+    auto* commands=new QTMMcpPermissions(settings.value("commands",defaultCommands()).toString());
+    section("Resource permissions")->addRow(commands);
     form=section("Bridge");
     auto* automatic=new QCheckBox("Start with ATHENA");automatic->setChecked(settings.value("autostart",false).toBool());form->addRow(automatic);
     auto* buttons=new QHBoxLayout;
@@ -185,11 +185,12 @@ public:
     if(!tunnel)connect(copy,&QPushButton::clicked,page,[this]{if(active) QApplication::clipboard()->setText(bearer);});
     connect(halt,&QPushButton::clicked,page,[this,automatic]{stop();automatic->setChecked(false);settings.setValue("autostart",false);});
     connect(apply,&QPushButton::clicked,page,[=,this]{
-      try {policy(mode->currentText(),heads->toPlainText(),commands->toPlainText(),trust->currentIndex());}
+      const auto grants=commands->encoded();
+      try {policy(mode->currentText(),heads->toPlainText(),grants,trust->currentIndex());}
       catch(const std::exception& e){status=QString::fromUtf8(e.what());return;}
       settings.setValue("target",target->text().trimmed());settings.setValue("port",port->value());
       settings.setValue("entryMode",mode->currentText());settings.setValue("prefixes",heads->toPlainText());
-      settings.setValue("commands",commands->toPlainText());settings.setValue("confirmation",trust->currentIndex());
+      settings.setValue("commands",grants);settings.setValue("confirmation",trust->currentIndex());
       settings.setValue("autostart",automatic->isChecked());
       if(tunnel){settings.setValue("tunnelId",id->text().trimmed());settings.setValue("runtimeKey",key->text().trimmed());}
       start();
