@@ -45,6 +45,39 @@ unsupported structure, or behave differently in ATHENA.
 Treat `.ath` as the native ATHENA format. If interchange with another system is
 required, use an explicitly supported export format and verify the result.
 
+## New in 0.14
+
+- **Present away from your desk.** Keep editing the original `.ath` deck and
+  export an `.atp` for [ATHENA Player](player/README.md) on Linux or Windows.
+  Vector artwork, glyph outlines, images and animation events travel with the
+  deck. The presentation computer needs neither the editor nor your vault.
+- **Navigate a talk.** Organize slides with section markers and a linked
+  Outline. Each section opens over a frosted preview of its first slide.
+  Advance to reveal it, or jump between sections from the player. The phone
+  presenter adds a motion-controlled laser and a recenter button.
+- **Print handouts.** PDF export includes section covers and successive
+  animation frames. **Export as PDF (with options)** fits multiple pages on
+  a sheet, with margins, numbering, headers and footers. Plain color mode
+  removes link colors and enunciation shading without disabling the links.
+- **Work with sources.** Materials can identify annotated PDFs by matching
+  earlier file revisions against opt-in catalogs. Insert citations and a
+  bibliography from the Insert menu. Drop a PDF into a note to keep a
+  linked attachment in `assets/`, or drag an export out to another application.
+- **Read and edit mathematics.** Apply an evaluation bar to a selection,
+  connect solutions with ProofTrack, and use **Ask AI** to review a reply
+  before inserting it. Long articles benefit from more responsive editing,
+  search and replacement, and commutative diagram editing.
+- **Connect an agent.** [ATHENA MCP](clients/mcp/README.md) is a standalone
+  AUDMAP client. In **Preferences > Connectivity**, configure local Streamable
+  HTTP or an OpenAI Secure MCP Tunnel and grant access by selector prefix,
+  resource and command. Read a document or subtree as a native tree, LaTeX
+  or HTML.
+
+**Upgrading:** Native documents still use XML v3. Legacy inclusion has been
+removed; use transclusion for live reuse. Replace old short wikilink placeholders
+in custom templates with named fields such as `%NAME%` and `%NUMBER%`.
+Building from source now requires C++20.
+
 ## New in 0.13
 
 - **Native slides.** Edit and reorder slide pages using thumbnails, then present
@@ -67,10 +100,6 @@ required, use an explicitly supported export format and verify the result.
   ships mimalloc 3.7.0.
 
 The native document format remains XML v3.
-
-For agent access, [ATHENA MCP](clients/mcp/README.md) is an optional standalone
-AUDMAP client. Configure local Streamable HTTP or an OpenAI Secure MCP Tunnel
-under **Preferences > Connectivity**; the retired editor HTTP endpoint is not required.
 
 ## New in 0.12
 
@@ -180,6 +209,10 @@ CMake dependencies, including FreeType, HarfBuzz, ICU and LMDB. Commands are
 generated from XML and execute directly in C++; no Scheme interpreter or Guile
 runtime is built or linked. A C++20-capable compiler and standard library are
 required. Intel oneAPI `icx`/`icpx` is the primary Linux toolchain.
+Install Rust and Cargo for the Materials engine, Go for the presenter TLS
+helper, and the libsecret development files for the Linux MCP bridge.
+The [standalone Player](player/README.md#build) has its own Qt 6 and C++20
+build with Linux and Windows x64 packaging instructions.
 Optional NPU RAG requires a working OpenVINO/Intel NPU environment and
 separate compatible models; weights are not included in source releases.
 
@@ -204,15 +237,15 @@ Linux/iPadOS application build paths.
 
 ## Documentation
 
-After starting ATHENA, use the documentation under the Help menu. The manual is
-still under construction. Additional project information is available at
-[athena.evalisk.org](https://athena.evalisk.org/).
-
-The project website and this README describe 0.13.
+Open the illustrated **User Manual** from the Help menu. It is itself an
+[ATHENA vault](ATHENA/documentation/Introduction%20to%20ATHENA/). Start with
+Intro 02 to write your first mathematical note, Intro 13 for PDF handouts,
+Intro 15 for presentations or Intro 19 for automation. See also the
+[project website](https://athena.evalisk.org/).
 
 ## Status
 
-ATHENA 0.13 is under active development. Interfaces, document structures, and
+ATHENA 0.14 is under active development. Interfaces, document structures, and
 workflows may still change as the project develops.
 
 ## Licensing

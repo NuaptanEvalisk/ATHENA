@@ -45,6 +45,24 @@ style system. Commands and callbacks execute natively; external automation uses
 AUDMAP. The project also inherits decades of work by Joris van der Hoeven and
 the GNU TeXmacs contributors.
 
+## Changes in 0.14
+
+- Edit slides in an `.ath` document, add sections and a linked Outline, then
+  export an `.atp` for the standalone Linux or Windows Player. Both players
+  support section covers, animations and the phone presenter's motion laser.
+- Use **File > Export > Export as PDF (with options)** for handouts, sheet
+  headers and footers, plain colors or an embedded editable document.
+  Each presentation step becomes a PDF page before handout layout.
+- Materials can match earlier revisions of annotated PDFs. The Insert menu
+  offers citations, bibliographies and file attachments. **File > Share by
+  Drag and Drop** sends a document or export to another application.
+- Configure the optional AUDMAP-based MCP bridge in **Preferences >
+  Connectivity**. Grant commands separately for each resource type, including
+  native tree, LaTeX and HTML reads.
+- Open the illustrated manual from Help. The editable source format remains
+  XML v3. Use transclusion instead of legacy inclusion and named placeholders
+  such as `%TYPE% %NAME%` in wikilink templates.
+
 ## Changes in 0.13
 
 Slide pages now have native thumbnails, style-defined layouts and shared
