@@ -886,8 +886,8 @@
       "default": "off",
       "ui": {
         "category": "Convert",
-        "tab": "Pdf",
-        "section": "ATHENA → Pdf/Postscript",
+        "tab": "PDF",
+        "section": "ATHENA → PDF",
         "order": 1,
         "label": "Generate DataArt cover image when exporting",
         "control": "toggle",
@@ -5107,16 +5107,37 @@
       }
     },
     {
+      "key": "texmacs->pdf:white background",
+      "type": "choice",
+      "scope": "active",
+      "default": "white",
+      "ui": {
+        "category": "Convert",
+        "tab": "PDF",
+        "section": "ATHENA → PDF",
+        "order": 2,
+        "label": "White page background",
+        "control": "choice",
+        "choices": [
+          { "value": "white", "label": "Pure white" },
+          { "value": "editor", "label": "Follow editor background override" }
+        ],
+        "category_order": 4,
+        "tab_order": 3,
+        "section_order": 0
+      }
+    },
+    {
       "key": "texmacs->pdf:version",
       "type": "choice",
       "scope": "active",
       "default": "default",
       "ui": {
         "category": "Convert",
-        "tab": "Pdf",
-        "section": "ATHENA → Pdf/Postscript",
+        "tab": "PDF",
+        "section": "ATHENA → PDF",
         "order": 50,
-        "label": "Pdf version number",
+        "label": "PDF version number",
         "control": "choice",
         "choices": [
           {

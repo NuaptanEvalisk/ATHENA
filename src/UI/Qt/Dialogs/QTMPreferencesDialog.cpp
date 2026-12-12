@@ -1613,11 +1613,10 @@ QTMPreferencesDialog::buildConversionPage () {
   finish_page (verbatim);
 
   QWidget* pdf= make_page ();
-  QFormLayout* pdfForm= add_section (pdf, "ATHENA → Pdf/Postscript");
+  QFormLayout* pdfForm= add_section (pdf, "ATHENA → PDF");
   add_toggle (pdfForm, "texmacs->pdf:data-art cover");
-  {
-    add_combo (pdfForm, "texmacs->pdf:version");
-  }
+  add_combo (pdfForm, "texmacs->pdf:white background");
+  add_combo (pdfForm, "texmacs->pdf:version");
   finish_page (pdf);
 
   QWidget* image= make_page ();
@@ -1629,7 +1628,7 @@ QTMPreferencesDialog::buildConversionPage () {
   if (file_converter_exists ("x.pdf", "x.png")) formats.push_back ({"png", "Png"});
   if (file_converter_exists ("x.pdf", "x.tif")) formats.push_back ({"tif", "Tiff"});
   if (file_converter_exists ("x.pdf", "x.jpg")) formats.push_back ({"jpg", "Jpeg"});
-  if (file_converter_exists ("x.pdf", "x.pdf")) formats.push_back ({"pdf", "Pdf"});
+  if (file_converter_exists ("x.pdf", "x.pdf")) formats.push_back ({"pdf", "PDF"});
   if (formats.empty ()) formats.push_back ({"png", "Png"});
   add_dynamic_combo (im1, "texmacs->image:format", formats);
   QFormLayout* im2= add_section (image, "Image → ATHENA");
@@ -1637,7 +1636,7 @@ QTMPreferencesDialog::buildConversionPage () {
   finish_page (image);
 
   return tabbed ({{"Html", html}, {"LaTeX", latex},
-                  {"Verbatim", verbatim}, {"Pdf", pdf}, {"Image", image}});
+                  {"Verbatim", verbatim}, {"PDF", pdf}, {"Image", image}});
 }
 
 std::vector<std::pair<QString, QWidget*> >

@@ -271,7 +271,10 @@ pager_rep::make_background (bool empty_flag) {
   tree bgc= style [PAGE_THIS_BG_COLOR];
   style (PAGE_THIS_BG_COLOR) = "";
   if (bgc == "") return brush (false);
-  return brush (bgc);
+  brush background (bgc);
+  if (env->provides ("print-white-background") && background == brush (tree ("white")))
+    return brush (env->read ("print-white-background"));
+  return background;
 }
 
 void

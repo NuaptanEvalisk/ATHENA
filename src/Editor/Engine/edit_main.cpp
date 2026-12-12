@@ -10,6 +10,7 @@
 ******************************************************************************/
 
 #include "Editor/Engine/edit_main.hpp"
+#include "boot.hpp"
 #include "Domains/References/node_reference_export.hpp"
 #include "file.hpp"
 #include "sys_utils.hpp"
@@ -367,6 +368,10 @@ edit_main_rep::layout_print_document (bool& conform, int first_page) {
   if (!conform) {
     env->write (PAGE_MEDIUM, medium == "slideshow" ? "slideshow" : "paper");
     env->write (PAGE_PRINTED, "true");
+  }
+  if (get_preference ("texmacs->pdf:white background", "white") == "editor") {
+    env->write (BG_COLOR, effective_document_background (env->read (BG_COLOR)));
+    env->write ("print-white-background", effective_document_background ("white"));
   }
 
   // Typeset pages for printing
