@@ -624,7 +624,7 @@
     },
     {
       "id": "editor.export-pdf",
-      "label": "Export as Pdf",
+      "label": "Export as PDF",
       "category": "File",
       "icon": "application-pdf",
       "help": "Export the active document through the print pipeline as PDF"

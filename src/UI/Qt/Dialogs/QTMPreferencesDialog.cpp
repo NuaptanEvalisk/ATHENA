@@ -1600,12 +1600,12 @@ QTMPreferencesDialog::buildConversionPage () {
   finish_page (latex);
 
   QWidget* verbatim= make_page ();
-  QFormLayout* v1= add_section (verbatim, "ATHENA → Verbatim");
+  QFormLayout* v1= add_section (verbatim, "ATHENA → Plain Text");
   add_toggle (v1, "texmacs->verbatim:wrap");
   if (get_preference ("texmacs->verbatim:encoding") == "cork")
     set_preference ("texmacs->verbatim:encoding", "utf-8");
   add_combo (v1, "texmacs->verbatim:encoding");
-  QFormLayout* v2= add_section (verbatim, "Verbatim → ATHENA");
+  QFormLayout* v2= add_section (verbatim, "Plain Text → ATHENA");
   add_toggle (v2, "verbatim->texmacs:wrap");
   if (get_preference ("verbatim->texmacs:encoding") == "cork")
     set_preference ("verbatim->texmacs:encoding", "utf-8");
@@ -1636,7 +1636,7 @@ QTMPreferencesDialog::buildConversionPage () {
   finish_page (image);
 
   return tabbed ({{"Html", html}, {"LaTeX", latex},
-                  {"Verbatim", verbatim}, {"PDF", pdf}, {"Image", image}});
+                  {"Plain Text", verbatim}, {"PDF", pdf}, {"Image", image}});
 }
 
 std::vector<std::pair<QString, QWidget*> >

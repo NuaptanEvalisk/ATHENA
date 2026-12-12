@@ -23,6 +23,7 @@ struct Format {
   string name;
   array<string> suffixes;
   bool hidden;
+  bool file_export_menu;
   bool image;
   std::string recognizer;
   array<string> signatures;
@@ -47,6 +48,7 @@ struct Registry {
       auto id= entry.at ("id").get<std::string> ();
       auto name= entry.at ("name").get<std::string> ();
       Format format {string (name.c_str ()), {}, entry.value ("hidden", false),
+                     entry.value ("file_export_menu", true),
                      entry.value ("image", false), entry.value ("recognizer", ""), {},
                      entry.value ("must_recognize", false),
                      entry.value ("ignore_case", false), entry.value ("skip_whitespace", false)};
@@ -128,6 +130,12 @@ bool conversion_format_hidden (string id) {
   const auto& formats= registry ().formats;
   auto it= formats.find (std::string (id.data (), N(id)));
   return it == formats.end () || it->second.hidden;
+}
+
+bool conversion_format_in_file_export_menu (string id) {
+  const auto& formats= registry ().formats;
+  auto it= formats.find (std::string (id.data (), N(id)));
+  return it != formats.end () && it->second.file_export_menu;
 }
 
 bool conversion_format_image (string id) {

@@ -72,8 +72,8 @@ provider_format_suffix (const QString& format) {
 inline QString
 provider_file_filter (const QString& format, const QString& suffix) {
   if (suffix.isEmpty ()) return QObject::tr ("All files (*)");
-  QString display= format;
-  if (!display.isEmpty ()) display[0]= display[0].toUpper ();
+  const auto name= conversion_format_display_name (from_qstring (format));
+  const QString display= name ? to_qstring (*name) : format;
   return QObject::tr ("%1 files (*.%2);;All files (*)").arg (display, suffix);
 }
 

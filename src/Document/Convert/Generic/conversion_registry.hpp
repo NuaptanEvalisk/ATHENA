@@ -9,6 +9,7 @@ std::optional<string> conversion_format_display_name (string id);
 tree conversion_format_name (string id);
 tree conversion_format_suffixes (string id);
 bool conversion_format_hidden (string id);
+bool conversion_format_in_file_export_menu (string id);
 bool conversion_format_image (string id);
 tree conversion_image_formats ();
 array<string> conversion_format_ids ();

@@ -4742,8 +4742,8 @@
       "default": "off",
       "ui": {
         "category": "Convert",
-        "tab": "Verbatim",
-        "section": "ATHENA → Verbatim",
+        "tab": "Plain Text",
+        "section": "ATHENA → Plain Text",
         "order": 0,
         "label": "Use line wrapping for lines longer than 80 characters",
         "control": "toggle",
@@ -4756,11 +4756,11 @@
       "key": "texmacs->verbatim:encoding",
       "type": "choice",
       "scope": "active",
-      "default": "auto",
+      "default": "utf-8",
       "ui": {
         "category": "Convert",
-        "tab": "Verbatim",
-        "section": "ATHENA → Verbatim",
+        "tab": "Plain Text",
+        "section": "ATHENA → Plain Text",
         "order": 1,
         "label": "Character encoding",
         "control": "choice",
@@ -4779,7 +4779,7 @@
           },
           {
             "value": "utf-8",
-            "label": "Utf-8"
+            "label": "UTF-8"
           }
         ],
         "category_order": 4,
@@ -4794,8 +4794,8 @@
       "default": "on",
       "ui": {
         "category": "Convert",
-        "tab": "Verbatim",
-        "section": "Verbatim → ATHENA",
+        "tab": "Plain Text",
+        "section": "Plain Text → ATHENA",
         "order": 0,
         "label": "Merge lines into paragraphs unless separated by blank lines",
         "control": "toggle",
@@ -4811,8 +4811,8 @@
       "default": "auto",
       "ui": {
         "category": "Convert",
-        "tab": "Verbatim",
-        "section": "Verbatim → ATHENA",
+        "tab": "Plain Text",
+        "section": "Plain Text → ATHENA",
         "order": 1,
         "label": "Character encoding",
         "control": "choice",
@@ -4831,7 +4831,7 @@
           },
           {
             "value": "utf-8",
-            "label": "Utf-8"
+            "label": "UTF-8"
           }
         ],
         "category_order": 4,

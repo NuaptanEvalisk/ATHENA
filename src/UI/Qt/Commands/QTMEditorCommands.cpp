@@ -692,6 +692,7 @@ QTMCommandRegistry::registerEditorCommands () {
       tree formats= conversion_menu_formats ("texmacs-file", "-file", false, false);
       for (int i=0; i<N(formats); ++i) {
         string id= scm_unquote (formats[i]->label);
+        if (!conversion_format_in_file_export_menu (id)) continue;
         string name= scm_unquote (conversion_format_name (id)->label);
         QTMCommandDynamicItem item= enabled_dynamic_item (
           to_qstring (id), QObject::tr ("Export as %1").arg (to_qstring (name)));

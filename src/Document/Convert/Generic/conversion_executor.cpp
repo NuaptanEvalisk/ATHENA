@@ -221,7 +221,7 @@ static conversion_payload execute_step (const conversion_payload& input,
       : verbatim_to_tree (std::get<string> (input), wrap, encoding);
   }
   if (action == "write-verbatim-document" || action == "write-verbatim-snippet") {
-    string encoding= option ("texmacs->verbatim:encoding", "auto");
+    string encoding= option ("texmacs->verbatim:encoding", "utf-8");
     if (encoding == "cork") encoding= "utf-8";
     bool wrap= option ("texmacs->verbatim:wrap", "off") == "on";
     if (action == "write-verbatim-snippet" && rendering_editor != nullptr) {
