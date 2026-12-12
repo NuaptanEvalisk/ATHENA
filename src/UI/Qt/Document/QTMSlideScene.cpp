@@ -1,6 +1,7 @@
 // Retain paint order and transparent animated objects without screenshot crops.
 // GPL-3.0-or-later.
 #include "UI/Qt/Document/QTMSlideScene.hpp"
+#include "UI/Qt/Document/QTMSlideTimeline.hpp"
 #include "UI/Qt/Rendering/qt_renderer.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
 #include "Editor/Engine/edit_typeset.hpp"
@@ -191,11 +192,66 @@ protected:
     }
   }
 };
+
+QColor slide_brush_qcolor (brush b) {
+  int r,g,blue,a;
+  get_rgb_color (b->get_color (),r,g,blue,a);
+  return QColor (r,g,blue,a);
+}
+
+// Covers are ordinary, single-frame scenes in both players. Only the defocused
+// backdrop is rasterized; the style typesets the foreground, including math.
+record division_cover (edit_typeset_rep& typeset, const edit_typeset_rep::playback_step& step,
+                       const QSize size, double scale, QColor background,
+                       const athena::slides::motion::page& motion, const std::vector<record>& records) {
+  auto base= std::make_shared<QTMSlideScene> ();
+  base->motion= motion;
+  for (const auto& rec: records) base->layers.push_back ({{},{},rec.owners});
+  const auto initial= QTMSlideTimeline (base).state (0);
+  const QSize sample= size.scaled (512,512,Qt::KeepAspectRatio).expandedTo ({1,1});
+  QImage image (sample,QImage::Format_ARGB32_Premultiplied);
+  image.fill (background);
+  QPainter back (&image);
+  back.scale (double (sample.width ())/size.width (),double (sample.height ())/size.height ());
+  for (size_t i=0; i<records.size (); ++i)
+    if (initial[i].opacity > 0) back.drawPicture (0,0,records[i].picture);
+  back.end ();
+  const QSize coarse= sample.scaled (56,56,Qt::KeepAspectRatio).expandedTo ({1,1});
+  image= image.scaled (coarse,Qt::IgnoreAspectRatio,Qt::SmoothTransformation)
+              .scaled (sample,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+
+  box title= step.title;
+  const double fit= std::min ({scale, 0.84*size.width ()/std::max<SI> (1,title->w ()),
+                               0.70*size.height ()/std::max<SI> (1,title->h ())});
+  const QSize title_size (std::max (1,int (std::ceil (fit*title->w ()))),
+                          std::max (1,int (std::ceil (fit*title->h ()))));
+  QTMSlideScene foreground;
+  layer_device device (title_size,foreground.motion);
+  QPainter text;
+  vector_slide_renderer renderer (text,title_size,foreground);
+  renderer.begin (&device);
+  renderer.set_zoom_factor (fit*std_shrinkf*PIXEL,false);
+  typeset.paint_thumbnail_page (&renderer,{title});
+  renderer.end ();
+  record result;
+  QPainter out (&result.picture);
+  const QRect bounds (QPoint (),size);
+  out.setRenderHint (QPainter::SmoothPixmapTransform);
+  out.drawImage (bounds,image);
+  QColor tint= slide_brush_qcolor (brush (step.tint));
+  tint.setAlphaF (0.60);
+  out.fillRect (bounds,tint);
+  const QPoint origin ((size.width ()-title_size.width ())/2,(size.height ()-title_size.height ())/2);
+  for (const auto& rec: device.engine.take ()) out.drawPicture (origin,rec.picture);
+  out.end ();
+  return result;
+}
 }
 
 void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize available,
   std::function<void (std::shared_ptr<const QTMSlideScene>)> complete) {
-  const auto target= typeset.slideshow_page_box (index);
+  const auto step= typeset.slideshow_step (index);
+  const auto target= typeset.slideshow_page_box (step.slide);
   const box page= target.page;
   if (is_nil (page)) throw std::runtime_error ("Slideshow page has no layout");
   const double w= page->x2-page->x1, h= page->y2-page->y1;
@@ -209,7 +265,7 @@ void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize availab
   get_rgb_color (background_brush->get_color (), red, green, blue, alpha);
   const QColor background_color (red, green, blue, alpha);
   const auto& pages= typeset.slideshow_motion_pages ();
-  if (index < int (pages.size ())) scene->motion= pages[index];
+  if (step.slide < int (pages.size ())) scene->motion= pages[step.slide];
   layer_device device (size, scene->motion);
   QPainter painter;
   slide_renderer renderer (painter, size, *scene);
@@ -220,6 +276,11 @@ void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize availab
   typeset.paint_thumbnail_page (&renderer, target);
   renderer.end ();
   auto records= device.engine.take ();
+  if (!is_nil (step.title)) {
+    records= {division_cover (typeset,step,size,scale,background_color,scene->motion,records)};
+    scene->motion= {};
+    scene->links.clear ();
+  }
   QThreadPool::globalInstance ()->start (QRunnable::create (
     [scene, records= std::move (records), size, background_color, complete= std::move (complete)] () mutable {
       scene->full= QImage (size, QImage::Format_ARGB32_Premultiplied);
@@ -254,13 +315,14 @@ void qtm_export_player_deck (edit_typeset_rep& typeset, const QString& destinati
   typeset.prepare_slideshow_pages ();
   const auto& animations= typeset.slideshow_motion_pages ();
   QJsonArray pages, outline;
-  const tree entries= deck.outline ();
+  const tree entries= deck.outline (true);
   for (int i=0; i<N(entries); ++i)
     outline.append (QJsonObject {{"label",to_qstring (entries[i][0]->label)},
       {"level",as_int (entries[i][1])},{"page",as_int (entries[i][2])},
       {"target",to_qstring (entries[i][4]->label)},{"section",entries[i][3]=="false"}});
-  for (int i=0; i<deck.count; ++i) {
-    const auto target= typeset.slideshow_page_box (i);
+  for (int i=0,n=deck.playback_count (); i<n; ++i) {
+    const auto step= typeset.slideshow_step (i);
+    const auto target= typeset.slideshow_page_box (step.slide);
     const box page= target.page;
     if (is_nil (page)) throw std::runtime_error ("Missing slide layout during ATP export");
     // The vector coordinate system depends on the page, never on a viewport.
@@ -269,7 +331,7 @@ void qtm_export_player_deck (edit_typeset_rep& typeset, const QString& destinati
                       int (std::ceil (double (page->y2-page->y1)/unit)));
     if (size.isEmpty ()) throw std::runtime_error ("Slide has no drawable area");
     QTMSlideScene scene;
-    const auto& motion= animations.at (i);
+    auto motion= animations.at (step.slide);
     layer_device device (size,motion);
     QPainter painter;
     vector_slide_renderer renderer (painter,size,scene);
@@ -281,7 +343,13 @@ void qtm_export_player_deck (edit_typeset_rep& typeset, const QString& destinati
     typeset.paint_thumbnail_page (&renderer,target);
     renderer.end ();
     QJsonArray layers, frames, objects, links;
-    for (const auto& rec: device.engine.take ()) {
+    auto records= device.engine.take ();
+    if (!is_nil (step.title)) {
+      records= {division_cover (typeset,step,size,1.0/unit,slide_brush_qcolor (bg),motion,records)};
+      motion= {};
+      scene.links.clear ();
+    }
+    for (const auto& rec: records) {
       QByteArray bytes;
       QBuffer output (&bytes);
       output.open (QIODevice::WriteOnly);

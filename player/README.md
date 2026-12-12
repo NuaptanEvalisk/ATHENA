@@ -7,6 +7,17 @@ to step, B for black, Escape to close. Right-click for sections and the
 phone presenter. The HTTPS listener starts only on request and requires local
 approval.
 
+A section, subsection or subsubsection marker introduces the following slide
+with a frosted cover. Advance to reveal the slide, or step back to revisit
+the cover. Consecutive markers each get a stop; trailing markers with no
+slide to introduce do not. The outline, section menu and presenter navigate
+these stops without changing the folios printed on the slides.
+
+Styles can define the one-argument macros `slide-cover-section`,
+`slide-cover-subsection` and `slide-cover-subsubsection` for their title
+typography, and `slide-cover-tint` for the glass color. Covers are baked into
+ATP at export; re-export older decks to include them.
+
 The phone's **Motion laser** uses its gyroscope and requires a secure browser
 context. **Recenter** places the existing laser dot at the center of the slide.
 The Player and editor generate a shared local CA for the OS user on first use.

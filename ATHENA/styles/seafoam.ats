@@ -22,6 +22,16 @@
     <node tag="assign"><text>par-par-sep</text><text>0.22fn</text></node>
     <node tag="assign"><text>par-sep</text><text>0.12fn</text></node>
     <node tag="assign"><text>seafoam-band-color</text><text>#d7d8ee</text></node>
+    <node tag="assign"><text>slide-cover-tint</text><node tag="value"><text>seafoam-band-color</text></node></node>
+    <node tag="assign"><text>slide-cover-section</text><node tag="macro"><text>title</text>
+      <node tag="with"><text>font-size</text><text>2.4</text><text>font-series</text><text>bold</text><node tag="arg"><text>title</text></node></node>
+    </node></node>
+    <node tag="assign"><text>slide-cover-subsection</text><node tag="macro"><text>title</text>
+      <node tag="with"><text>font-size</text><text>2.1</text><node tag="arg"><text>title</text></node></node>
+    </node></node>
+    <node tag="assign"><text>slide-cover-subsubsection</text><node tag="macro"><text>title</text>
+      <node tag="with"><text>font-size</text><text>1.85</text><text>font-shape</text><text>italic</text><node tag="arg"><text>title</text></node></node>
+    </node></node>
     <node tag="assign"><text>seafoam-footer-left-color</text><text>#c4c6e5</text></node>
     <node tag="assign"><text>seafoam-footer-center-color</text><text>#ced0eb</text></node>
     <node tag="assign"><text>slide-default-type</text><text>title</text></node>

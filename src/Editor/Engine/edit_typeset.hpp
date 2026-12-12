@@ -25,6 +25,12 @@ class evaluation_environment_checkpoint;
 struct cursor_environment_checkpoint;
 struct source_occurrence;
 class edit_typeset_rep: virtual public editor_rep {
+public:
+  struct playback_step {
+    int slide;
+    box title;
+    tree tint;
+  };
 protected:
   tree the_style;                         // document style
   std::shared_ptr<const cursor_environment_checkpoint> prepared_cursor;
@@ -39,6 +45,7 @@ protected:
   // Advances when the owning editor actually produces a new box layout.
   std::uint64_t thumbnail_layout_revision_= 1;
   box slideshow_pages;
+  std::vector<playback_step> slideshow_steps;
   std::vector<athena::slides::motion::page> slideshow_motion;
   hashmap<string,tree> init;              // environment changes w.r.t. style
   hashmap<string,tree> fin;               // environment changes w.r.t. doc
@@ -162,6 +169,9 @@ public:
   };
   thumbnail_paint_target thumbnail_page_box (int index);
   void prepare_slideshow_pages ();
+  playback_step slideshow_step (int index) const {
+    return slideshow_steps.empty () ? playback_step {index, {}, {}} : slideshow_steps.at (index);
+  }
   thumbnail_paint_target slideshow_page_box (int index);
   const std::vector<athena::slides::motion::page>& slideshow_motion_pages () const { return slideshow_motion; }
   bool paint_thumbnail_page (renderer ren, const thumbnail_paint_target& target);

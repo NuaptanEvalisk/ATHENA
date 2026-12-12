@@ -306,7 +306,8 @@ typesetter_rep::typeset_pass () {
   tree st= br->st;
   if (env->get_string (PAGE_MEDIUM) == "slideshow") {
     const athena::slides::deck_structure deck (st);
-    const tree entries= deck.outline ();
+    const tree entries= deck.outline (env->provides ("slide-playback") &&
+                                      env->read ("slide-playback") == "true");
     env->write ("slide-outline-entries", entries);
     if (slide_outline_entries != entries) {
       if (slide_outline_entries != tree (UNINIT))

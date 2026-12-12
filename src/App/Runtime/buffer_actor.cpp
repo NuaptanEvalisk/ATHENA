@@ -2071,9 +2071,12 @@ buffer_actor::dispatch (actor_command_record& command) {
     const auto manifest= make_thumbnail_manifest (editor, typeset);
     if (manifest.pages.empty ()) break;
     typeset->prepare_slideshow_pages ();
+    const athena::slides::deck_structure deck (editor->the_buffer ());
     int initial= 0;
     if (command.argument[0]) {
-      initial= presentation_page_index ();
+      initial= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
+        std::min (deck.row_at (editor->the_path () / editor->the_buffer_path ()),
+                  std::max (0, deck.playback_count ()-1)) : presentation_page_index ();
       if (!(manifest.flags & THUMBNAIL_MANIFEST_SLIDES)) {
         const actor_viewport_snapshot vp= editor->ui_endpoint->viewport ();
         const double zoom= editor->ui_endpoint->zoom_factor ();
@@ -2094,12 +2097,11 @@ buffer_actor::dispatch (actor_command_record& command) {
         }
       }
     }
-    const athena::slides::deck_structure deck (editor->the_buffer ());
     const int pageCount= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
-      deck.count : static_cast<int> (manifest.pages.size ());
+      deck.playback_count () : static_cast<int> (manifest.pages.size ());
     QList<QPair<QString,int>> sections;
     QHash<QString,int> targets;
-    const tree entries= deck.outline ();
+    const tree entries= deck.outline (true);
     for (int i=0; i<N(entries); ++i) {
       const string target= entries[i][4]->label;
       targets.insert (QString::fromUtf8 (target.data (), N(target)), as_int (entries[i][2]));

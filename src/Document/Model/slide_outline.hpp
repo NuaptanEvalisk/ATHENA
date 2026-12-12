@@ -1,4 +1,4 @@
-// The editor shows division rows; only slide-page rows advance playback.
+// A division introduces the next physical slide without changing its folio.
 #pragma once
 #include "Document/Model/slide_page.hpp"
 #include "Document/Model/heading_word_count.hpp"
@@ -34,14 +34,19 @@ struct deck_structure {
   }
   // Each entry carries the label, depth, target slide and whether it is
   // optional (a content title rather than a section).
-  tree outline () const {
+  int playback_count () const {
+    int n= int (rows.size ());
+    while (n && rows[n-1].slide == count) --n;
+    return n;
+  }
+  tree outline (bool playback= false) const {
     tree entries (TUPLE);
     std::vector<string> targets;
     for (const auto& row: rows) if (!row.level)
       targets.push_back ("athena-slide-" * string (node::id (row.source).c_str ()));
     int depth= 0;
-    for (const auto& row: rows) {
-      if (row.slide >= count) continue;
+    for (int i=0, n=playback_count (); i<n; ++i) {
+      const auto& row= rows[i];
       tree title= "";
       bool content= false;
       if (row.level) {
@@ -61,7 +66,8 @@ struct deck_structure {
         else title= athena_plain_text_projection (title);
       }
       entries << tree (TUPLE, title, as_string (content ? depth+1 : depth),
-                       as_string (row.slide), content ? "true" : "false", targets[row.slide]);
+                       as_string (playback ? i : row.slide), content ? "true" : "false",
+                       playback && row.level ? "athena-slide-division-" * as_string (i) : targets[row.slide]);
     }
     return entries;
   }

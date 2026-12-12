@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include "Editor/Engine/edit_typeset.hpp"
 #include "Document/Model/slide_page.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include "Document/State/derived_directory.hpp"
 #include "Typesetting/prooftrack_presentation.hpp"
 #include "heading_word_count.hpp"
@@ -968,10 +969,28 @@ edit_typeset_rep::prepare_slideshow_pages () {
     athena::avd::apply_counter_state (
       presentation, compound_counter_variables, compound_incoming_counters);
   presentation->write (PAGE_PRINTED, "true");
+  presentation->write ("slide-playback", "true");
+  const athena::slides::deck_structure deck (subtree (et, rp));
+  presentation->write ("slide-outline-entries", deck.outline (true));
   presentation->editing_enunciation_id.clear ();
   presentation->update ();
   slideshow_pages= typeset_as_document (
     presentation, subtree (et, rp), reverse (rp));
+  slideshow_steps.clear ();
+  for (int i=0, n=deck.playback_count (); i<n; ++i) {
+    const auto& row= deck.rows[i];
+    playback_step step {row.slide, {}, {}};
+    if (row.level) {
+      tree title= row.source[0] == "" ? tree ("Untitled") : row.source[0];
+      const string macro= "slide-cover-" * as_string (L(row.source));
+      tree markup= presentation->provides (macro) ? compound (macro, title) :
+        tree (WITH, "font-size", "2", "font-series", "bold", title);
+      step.title= typeset_as_concat (presentation, markup, decorate (reverse (rp * row.where)));
+      step.tint= presentation->provides ("slide-cover-tint") ?
+        presentation->read ("slide-cover-tint") : presentation->read ("bg-color");
+    }
+    slideshow_steps.push_back (step);
+  }
 }
 
 edit_typeset_rep::thumbnail_paint_target
