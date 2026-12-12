@@ -7,6 +7,7 @@
 #define ENUNCIATION_SURROUND_H
 
 #include "Typesetting/env.hpp"
+#include "boot.hpp"
 #include "tree_label.hpp"
 #include "Domains/Knowledge/enunciation_model.hpp"
 #include "Typesetting/enunciation_presentation.hpp"
@@ -70,6 +71,38 @@ athena_set_enunciation_surround_color (tree t, tree color, bool& found) {
   for (int i=0; i<N(t); i++)
     out[i]= athena_set_enunciation_surround_color (t[i], color, found);
   return out;
+}
+
+// Apply the same preference and print policy on the bridge, lazy and inline paths.
+static inline void
+athena_apply_enunciation_color (edit_env env, string name, const tree& source, tree& macro) {
+  const string kind= athena_enunciation_color_kind (name, source);
+  if (kind == "" && name != "render-enunciation" && name != "render-proof") return;
+  if (env->read ("print-plain-colors") == "true") return;
+
+  const int last= N(macro)-1;
+  if (kind != "") {
+    string color= get_preference ("vault " * kind * " color", "none");
+    if (color == "none") return;
+    macro= copy (macro);
+    macro[last]= tree (WITH, "vault-enunciation-color", color, macro[last]);
+    return;
+  }
+  if (!env->provides ("vault-enunciation-color")) return;
+  string color= as_string (env->read ("vault-enunciation-color"));
+  if (color == "none") return;
+  macro= copy (macro);
+  tree body= macro[last];
+  bool found= false;
+  if (name == "render-enunciation")
+    body= athena_set_enunciation_surround_color (body, tree (color), found);
+  if (!found) {
+    if (name == "render-proof")
+      body= tree (WITH, "vault-enunciation-color", "none", body);
+    tree bg (COMPOUND, tree ("athena-enunciation-background"), tree (color), body);
+    body= tree (COMPOUND, tree ("padded*"), bg);
+  }
+  macro[last]= body;
 }
 
 static inline bool

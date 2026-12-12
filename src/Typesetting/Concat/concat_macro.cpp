@@ -152,39 +152,7 @@ concater_rep::typeset_compound (tree t, path ip) {
   if (is_applicable (f)) {
     int i, n=N(f)-1, m=N(t)-d;
     
-    // WYVERN EDITION: Inject background colors for enunciations
-    string var= macro_name;
-    
-    string color_kind= athena_enunciation_color_kind (var, t);
-    if (color_kind != "") {
-      string col = get_preference ("vault " * color_kind * " color", "none");
-      if (col != "none") {
-        f = copy(f); // Must copy before modifying the global macro definition
-        f[n] = tree(WITH, "vault-enunciation-color", col, f[n]);
-      }
-    }
-    else if (var == "render-enunciation" || var == "render-proof") {
-      if (env->provides("vault-enunciation-color")) {
-        string col = as_string(env->read("vault-enunciation-color"));
-        if (col != "none") {
-          f = copy(f); // Must copy before modifying
-          tree body= copy (f[n]);
-          bool found= false;
-          if (var == "render-enunciation")
-            body= athena_set_enunciation_surround_color (
-              body, tree (col), found);
-          if (found) f[n]= body;
-          else {
-            if (var == "render-proof")
-              body= tree(WITH, "vault-enunciation-color", "none", body);
-            tree bg= tree (COMPOUND,
-                           tree ("athena-enunciation-background"),
-                           tree (col), body);
-            f[n] = tree(COMPOUND, tree("padded*"), bg);
-          }
-        }
-      }
-    }
+    athena_apply_enunciation_color (env, macro_name, t, f);
 
     env->macro_arg= list<hashmap<string,tree> > (
       hashmap<string,tree> (UNINIT), env->macro_arg);

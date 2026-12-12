@@ -89,6 +89,9 @@ void qtm_pdf_export_dialog (const QString& name,
   form->setRowWrapPolicy (QFormLayout::WrapLongRows);
   auto* embed= new QCheckBox;
   form->addRow ("Embed ATHENA document:", embed);
+  auto* plain= new QCheckBox;
+  plain->setToolTip ("Omit enunciation backgrounds and use the surrounding text color for links.");
+  form->addRow ("Plain color mode:", plain);
   const auto controls= qtm_pdf_controls (form, false);
 
   auto* sheet= new QGroupBox ("Sheet layout");
@@ -153,6 +156,7 @@ void qtm_pdf_export_dialog (const QString& name,
   QObject::connect (buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
   QObject::connect (buttons, &QDialogButtonBox::accepted, dialog, [=] {
     conversion_options options;
+    if (plain->isChecked ()) options["plain-color-mode"]= "on";
     options["texmacs->pdf:data-art cover"]= controls.cover->isChecked () ? "on" : "off";
     options["texmacs->pdf:white background"]= controls.background->currentData ().toString ().toStdString ();
     options["texmacs->pdf:version"]= controls.version->currentData ().toString ().toStdString ();

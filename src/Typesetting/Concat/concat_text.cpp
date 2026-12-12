@@ -99,14 +99,18 @@ concater_rep::typeset_substring (string s, path ip, int pos) {
                   OP_TEXT, b, HYPH_INVALID, env->lan);
 }
 
+static string
+radioactive_link_color (edit_env env) {
+  if (env->read ("print-plain-colors") == "true") return "preserve";
+  string color= env->get_string (RADIOACTIVE_LINK_COLOR);
+  return color == "global" ? get_locus_rendering (RADIOACTIVE_LINK_COLOR) : color;
+}
+
 void
 concater_rep::typeset_radioactive_substring (
   string s, path ip, int pos, string destination) {
-  string color= env->get_string (RADIOACTIVE_LINK_COLOR);
-  if (color == "preserve") color= "";
-  else if (color == "global")
-    color= get_locus_rendering (RADIOACTIVE_LINK_COLOR);
-  typeset_colored_substring (s, ip, pos, color);
+  string color= radioactive_link_color (env);
+  typeset_colored_substring (s, ip, pos, color == "preserve" ? string ("") : color);
   if (N(a) > 0) {
     a[N(a)-1]->b= direct_link_box (
       a[N(a)-1]->b->ip, a[N(a)-1]->b, destination);
@@ -296,11 +300,7 @@ concater_rep::typeset_text_string (tree t, path ip, int pos, int end) {
   }
 
   string tint;
-  if (reactive) {
-    tint= env->get_string (RADIOACTIVE_LINK_COLOR);
-    if (tint == "global")
-      tint= get_locus_rendering (RADIOACTIVE_LINK_COLOR);
-  }
+  if (reactive) tint= radioactive_link_color (env);
   size_t first_link= 0;
   auto typeset_piece= [&] (int first, int last) {
     const int first_item= N(a);
@@ -539,11 +539,7 @@ concater_rep::typeset_concat (tree t, path ip) {
   }
   if (links.empty ()) {
     string tint;
-    if (reactive) {
-      tint= env->get_string (RADIOACTIVE_LINK_COLOR);
-      if (tint == "global")
-        tint= get_locus_rendering (RADIOACTIVE_LINK_COLOR);
-    }
+    if (reactive) tint= radioactive_link_color (env);
     for (int i=0; i<N(t); ++i) {
       const int before= N(a);
       path child= descend (ip, i);
@@ -577,8 +573,7 @@ concater_rep::typeset_concat (tree t, path ip) {
       tree old_locus, old_color;
       if (linked) {
         old_locus= env->local_begin ("athena-inside-locus", "true");
-        string color= env->get_string (RADIOACTIVE_LINK_COLOR);
-        if (color == "global") color= get_locus_rendering (RADIOACTIVE_LINK_COLOR);
+        string color= radioactive_link_color (env);
         old_color= env->local_begin (COLOR,
           color == "preserve" || color == "" ? env->read (COLOR) : tree (color));
       }

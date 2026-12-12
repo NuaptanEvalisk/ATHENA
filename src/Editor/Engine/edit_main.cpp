@@ -375,6 +375,8 @@ edit_main_rep::layout_print_document (bool& conform, int first_page) {
     env->write (PAGE_PRINTED, "true");
     if (medium == "slideshow") env->write ("slide-playback", "true");
   }
+  if (athena::pdf::option ("plain-color-mode") == "on")
+    env->write ("print-plain-colors", "true");
   if (athena::pdf::option ("texmacs->pdf:white background",
         get_preference ("texmacs->pdf:white background", "white")) == "editor") {
     env->write (BG_COLOR, effective_document_background (env->read (BG_COLOR)));

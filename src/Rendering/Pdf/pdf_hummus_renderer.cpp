@@ -2307,8 +2307,9 @@ pdf_hummus_renderer_rep::href (string label, SI x1, SI y1, SI x2, SI y2)
   pdfWriter.GetDocumentContext().RegisterAnnotationReferenceForNextPageWrite(annotId);
   string dict;
   dict << "<<\r\n\t/Type /Annot\r\n\t/Subtype /Link\r\n";
-//  dict << "\t/Border [1.92 1.92 0.12[]]\r\n\t/Color [0.75 0.5 1.0]\r\n";
-  if (preserve)
+  if (athena::pdf::option ("plain-color-mode") == "on")
+    dict << "\t/Border [0 0 0]\r\n";
+  else if (preserve)
     dict << "\t/Border [16 16 1 [3 10]] /Color [0.75 0.5 1.0]\r\n";
   else
     dict << "\t/Border [16 16 0 [3 10]] /Color [0.75 0.5 1.0]\r\n";
