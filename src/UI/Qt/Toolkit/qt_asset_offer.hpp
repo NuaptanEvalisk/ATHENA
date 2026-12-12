@@ -34,6 +34,9 @@ qt_asset_url (const QUrl& u, tree& item) {
 inline bool
 qt_asset_bytes (const QMimeData& mime, tree& item) {
   QMimeDatabase types;
+  // Qt rich-text selections offer ODT alongside HTML and plain text.
+  // A standalone document payload is still an attachment.
+  const bool has_text= mime.hasText () || mime.hasHtml ();
   for (const QString& format: mime.formats ()) {
     // Clipboard protocols and alternate text/HTML representations are not files.
     auto type= types.mimeTypeForName (format);
@@ -45,8 +48,9 @@ qt_asset_bytes (const QMimeData& mime, tree& item) {
         format.startsWith ("application/x-athena") || format.startsWith ("application/x-texmacs") ||
         format.contains ("portal.") || format.startsWith ("application/x-moz-") ||
         format == "application/x-color" ||
-        (mime.hasHtml () && (format == "text/rtf" || format == "application/rtf" ||
-                             format == "application/xhtml+xml")) ||
+        (has_text && (format == "application/vnd.oasis.opendocument.text" ||
+                      format == "text/rtf" || format == "application/rtf" ||
+                      format == "application/xhtml+xml")) ||
         (format == "application/octet-stream" && mime.hasImage ()))
       continue;
     auto bytes= mime.data (format);
