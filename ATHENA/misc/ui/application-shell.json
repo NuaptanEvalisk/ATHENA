@@ -123,11 +123,11 @@
       "help": "Import an ATHENA document embedded in a PDF"
     },
     {
-      "id": "editor.export-pdf-embedded",
-      "label": "PDF with embedded document",
+      "id": "editor.export-pdf-options",
+      "label": "Export as PDF (with options)",
       "category": "File",
       "icon": "application-pdf",
-      "help": "Export the active document as PDF with the ATHENA source embedded"
+      "help": "Choose PDF settings, sheet layout, headers, footers and source embedding"
     },
     {
       "id": "editor.export-player",
@@ -798,7 +798,7 @@
             { "provider": "file-export-formats" },
             { "separator": true },
             { "command": "editor.export-pdf" },
-            { "command": "editor.export-pdf-embedded" },
+            { "command": "editor.export-pdf-options" },
             { "command": "editor.export-player" },
             {
               "submenu": "file-export-selection-image",
@@ -2060,6 +2060,7 @@
             { "provider": "file-export-formats" },
             { "separator": true },
             { "command": "editor.export-pdf" },
+            { "command": "editor.export-pdf-options" },
             {
               "submenu": "editor-main-selection-image",
               "label": "Export selection as image",

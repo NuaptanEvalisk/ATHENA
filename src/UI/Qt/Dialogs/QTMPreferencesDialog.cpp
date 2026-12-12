@@ -9,6 +9,7 @@
 ******************************************************************************/
 
 #include "UI/Qt/Dialogs/QTMPreferencesDialog.hpp"
+#include "UI/Qt/Dialogs/QTMPdfExportDialog.hpp"
 #include "generic_frontend.hpp"
 #include "user_shortcuts.hpp"
 #include "Editor/Commands/application_tools.hpp"
@@ -487,14 +488,14 @@ label (const QString& text) {
 }
 
 static QCheckBox*
-add_toggle (QFormLayout* form, const char* key) {
+add_toggle (QFormLayout* form, const char* key, bool persist= true) {
   const user_preference_ui_definition definition= preference_ui (key);
   if (definition.control != "toggle")
     qFatal ("Preference %s is not declared as a toggle", key);
   QCheckBox* box= new QCheckBox;
   mark_preference_control (box, key);
   box->setChecked (pref_on (key));
-  QObject::connect (box, &QCheckBox::toggled, [key] (bool on) {
+  if (persist) QObject::connect (box, &QCheckBox::toggled, [key] (bool on) {
     set_bool_pref (key, on);
   });
   form->addRow (label (preference_ui_label (definition)), box);
@@ -518,7 +519,7 @@ add_line_edit (QFormLayout* form, const char* key) {
 }
 
 static QComboBox*
-add_combo (QFormLayout* form, const char* key) {
+add_combo (QFormLayout* form, const char* key, bool persist= true) {
   const user_preference_ui_definition definition= preference_ui (key);
   if (definition.control != "choice")
     qFatal ("Preference %s is not declared as a choice control", key);
@@ -536,7 +537,7 @@ add_combo (QFormLayout* form, const char* key) {
     curIndex= combo->count () - 1;
   }
   if (curIndex >= 0) combo->setCurrentIndex (curIndex);
-  QObject::connect (combo,
+  if (persist) QObject::connect (combo,
                     static_cast<void (QComboBox::*) (int)> (
                       &QComboBox::currentIndexChanged),
                     [key, combo, definition] (int index) {
@@ -865,6 +866,12 @@ add_page_setup_combo (QFormLayout* form, const QString& title,
 }
 
 } // namespace
+
+QTMPdfControls qtm_pdf_controls (QFormLayout* form, bool persist) {
+  return {add_toggle (form, "texmacs->pdf:data-art cover", persist),
+          add_combo (form, "texmacs->pdf:white background", persist),
+          add_combo (form, "texmacs->pdf:version", persist)};
+}
 
 QTMPreferencesDialog::QTMPreferencesDialog (QWidget* parent)
   : QDialog (parent), categoryList (new QListWidget (this)),
@@ -1614,9 +1621,7 @@ QTMPreferencesDialog::buildConversionPage () {
 
   QWidget* pdf= make_page ();
   QFormLayout* pdfForm= add_section (pdf, "ATHENA → PDF");
-  add_toggle (pdfForm, "texmacs->pdf:data-art cover");
-  add_combo (pdfForm, "texmacs->pdf:white background");
-  add_combo (pdfForm, "texmacs->pdf:version");
+  qtm_pdf_controls (pdfForm, true);
   finish_page (pdf);
 
   QWidget* image= make_page ();

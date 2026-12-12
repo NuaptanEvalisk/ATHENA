@@ -9,6 +9,8 @@
 ******************************************************************************/
 
 #include "Rendering/Art/data_art.hpp"
+#include "Document/Model/buffer_export.hpp"
+#include "Rendering/Pdf/pdf_export_options.hpp"
 #include "Rendering/VTK/vtk_surface_renderer.hpp"
 #include "App/Runtime/actor_transport.hpp"
 #include "convert.hpp"
@@ -94,7 +96,7 @@ to_tm (const std::string& value) {
 string
 export_snapshot_on_gui_owner (
   url source, url output, tree document, tree body,
-  athena::document::xml_format_version version) {
+  athena::document::xml_format_version version, const conversion_options& options) {
   if (current_execution_context () != nullptr)
     return "DataArt transient export entered outside the GUI owner";
 
@@ -113,7 +115,7 @@ export_snapshot_on_gui_owner (
     // Relative links, transclusions and other document-context lookups must
     // resolve exactly as they do for the source buffer.
     set_master_buffer (transient, source);
-    bool failed= buffer_export (transient, output, "pdf");
+    bool failed= buffer_export_request (transient, output, "pdf", options);
     kill_buffer (transient);
     transient= url_none ();
     return failed ? "DataArt transient PDF export failed" : string ("");
@@ -366,10 +368,12 @@ athena_data_art_export_snapshot (
   case 3: version= xml_format_version::v3; break;
   default: return "Unknown DataArt snapshot source version";
   }
+  auto options= athena::pdf::current_options ?
+    *athena::pdf::current_options : conversion_options_snapshot ();
   if (current_execution_context () == nullptr)
     return export_snapshot_on_gui_owner (
       std::move (source), std::move (output), std::move (document),
-      std::move (body), version);
+      std::move (body), version, options);
 
   // A headless caller such as website generation has the Qt owner waiting for
   // its source BufferActor. Asking that actor to synchronously re-enter Qt
@@ -392,13 +396,13 @@ athena_data_art_export_snapshot (
 
   bool invoked= QMetaObject::invokeMethod (
     app,
-    [document_id, body_id, version, source_text= std::move (source_text),
+    [document_id, body_id, version, options= std::move (options), source_text= std::move (source_text),
      output_text= std::move (output_text), &result] {
       tree document2= actor_tree_registry::instance ().take (document_id);
       tree body2= actor_tree_registry::instance ().take (body_id);
       string error= export_snapshot_on_gui_owner (
         url (to_tm (source_text)), url (to_tm (output_text)),
-        std::move (document2), std::move (body2), version);
+        std::move (document2), std::move (body2), version, options);
       result= to_std (error);
     },
     Qt::BlockingQueuedConnection);
@@ -460,7 +464,8 @@ tree insert_cover (tree body, url cover) {
 } // namespace
 
 bool athena_data_art_enabled () {
-  return get_preference ("texmacs->pdf:data-art cover", "off") == "on";
+  return athena::pdf::option ("texmacs->pdf:data-art cover",
+    get_preference ("texmacs->pdf:data-art cover", "off")) == "on";
 }
 
 bool athena_data_art_pdf_target (url target) { return suffix (target) == "pdf"; }

@@ -591,10 +591,7 @@ native_editor_action_validate (const QJsonObject& action, QString* error) {
              true : fail_validation (error, "document-install-style requires path");
   if (op == "export-player")
     return has_string (action, "path") || fail_validation (error, "export-player requires path");
-  if (op == "export-pdf-embedded")
-    return has_string (action, "path") ?
-             true : fail_validation (
-               error, "export-pdf-embedded requires path");
+  if (op == "export-pdf-options") return true;
   if (op == "popup-spell-replace")
     return has_string (action, "replacement") ?
              true : fail_validation (
@@ -992,9 +989,8 @@ native_editor_action_execute (editor ed, const QJsonObject& action) {
     if (!typeset) throw std::runtime_error ("ATP export needs a typeset document");
     qtm_export_player_deck (*typeset,action.value ("path").toString ());
   }
-  else if (op == "export-pdf-embedded")
-    document_export_pdf_with_source (
-      url_system (native_action_string (action.value ("path"))));
+  else if (op == "export-pdf-options")
+    document_export_pdf_options_dialog ();
   else if (op == "popup-spell-replace")
     popup_spell_replace (
       ed, native_action_string (action.value ("replacement")));

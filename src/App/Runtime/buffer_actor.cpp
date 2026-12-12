@@ -14,6 +14,7 @@
 #include "native_math_edit.hpp"
 #include "view_zoom.hpp"
 #include "Document/Model/buffer_export.hpp"
+#include "Rendering/Pdf/pdf_export_options.hpp"
 #include "Document/Persistence/document_persistence.hpp"
 #include "App/Frontend/document_save_frontend.hpp"
 #include "App/Frontend/application_lifecycle.hpp"
@@ -2501,6 +2502,7 @@ buffer_actor::dispatch (actor_command_record& command) {
       qtm_export_player_deck (*typeset,QString::fromUtf8 (path.data (),N(path)));
     }
     else if (!failed && format == "pdf") {
+      athena::pdf::export_scope settings (request.options);
       int old_stamp= last_modified (dest, false);
       export_editor->print_to_file (dest);
       int new_stamp= last_modified (dest, false);

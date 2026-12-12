@@ -217,8 +217,21 @@
             <v> and its preview commands are for the printing workflow. A preview is a reading surface, not another editable source document. Return to the editor to revise content. The printed result omits ordinary caret, selection, focus, and ProofTrack editing guides.</v>
           </t>
         </n>
+        <n t="concat" i="5b71f198-3836-4010-bc29-d1fc73caa38c">
+          <t>
+            <v>For a handout, choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Export &gt; Export as PDF (with options)</v>
+            </t>
+          </n>
+          <t>
+            <v>. Select a paper size and the number of pages per sheet. Page numbers identify individual pages or slideshow frames. The header and footer apply to the whole sheet. For example, with four pages per sheet, pages 5 through 8 share sheet number 2. Use Insert sheet number in the header or footer to print that number. These settings affect only this export.</v>
+          </t>
+        </n>
         <t i="e20d524e-dff3-589c-9d4e-75ed63d859da">
-          <v>A normal PDF is for reading and printing. It is not a lossless copy of all editable ATHENA structure. The separate PDF with embedded document option includes source material; choose that deliberately, especially when sharing content whose source contains private information or resources.</v>
+          <v>A normal PDF is for reading and printing. Select Embed ATHENA document to include the editable source. Before sharing such a PDF, check the source for private information and resources.</v>
         </t>
         <n t="section*" i="45febd7a-91d0-5745-8784-e103b62dbd09">
           <t>

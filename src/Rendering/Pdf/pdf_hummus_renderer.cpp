@@ -11,6 +11,7 @@
 
 #include "Infrastructure/Files/filesystem_utf8.hpp"
 #include "Rendering/Pdf/pdf_hummus_renderer.hpp"
+#include "Rendering/Pdf/pdf_export_options.hpp"
 #include "Core/Text/utf8_bytes.hpp"
 #include "boot.hpp"
 #include "page_type.hpp"
@@ -165,6 +166,14 @@ class pdf_hummus_renderer_rep : public renderer_rep {
     if (y>=0) y= y/pixel; else y= (y-pixel+1)/pixel;
     return y;
   };
+
+  // Annotations and destinations live outside the PDF graphics state. Apply
+  // the same device-space transforms as the page stream, before converting to points.
+  std::vector<frame> transforms;
+  point page_point (SI x, SI y) {
+    point p (to_x (x), to_y (y));
+    return transforms.empty () ? p : transforms.back () (p);
+  }
   
   // various internal routines
 
@@ -334,7 +343,8 @@ pdf_hummus_renderer_rep::pdf_hummus_renderer_rep (
 
   EStatusCode status;
   ePDFVersion= ePDFVersion14; // PDF 1.4 for alpha
-  string version= get_preference ("texmacs->pdf:version", "1.4");
+  string version= athena::pdf::option ("texmacs->pdf:version",
+    get_preference ("texmacs->pdf:version", "1.4"));
   if (version == "1.5") ePDFVersion= ePDFVersion15;
   if (version == "1.6") ePDFVersion= ePDFVersion16;
   if (version == "1.7") ePDFVersion= ePDFVersion17;
@@ -549,6 +559,7 @@ pdf_hummus_renderer_rep::set_transformation (frame fr) {
   frame cv= scaling (point (pixel, pixel),
                      point (-ox, -oy));
   frame tr= invert (cv) * fr * cv;
+  transforms.push_back (transforms.empty () ? tr : transforms.back () * tr);
   point o = tr (point (0.0, 0.0));
   point ux= tr (point (1.0, 0.0)) - o;
   point uy= tr (point (0.0, 1.0)) - o;
@@ -565,6 +576,7 @@ pdf_hummus_renderer_rep::set_transformation (frame fr) {
 void
 pdf_hummus_renderer_rep::reset_transformation () {
   end_text ();
+  transforms.pop_back ();
   renderer_rep::unclip ();
   contentContext->Q();
 }
@@ -2277,11 +2289,12 @@ pdf_hummus_renderer_rep::anchor (string label, SI x1, SI y1, SI x2, SI y2)
   string l = prepare_text (label);
   if (recorded_anchors->contains (l)) return;
   recorded_anchors->insert (l);
-  dests.emplace_back (l, page_num, to_x(x1), to_y(y2+20*pixel));
+  point p= page_point (x1, y2 + 20*pixel);
+  dests.emplace_back (l, page_num, p[0], p[1]);
   if (destination_observer)
     destination_observer (label, page_num,
-      ((double) default_dpi / dpi) * to_x (x1),
-      ((double) default_dpi / dpi) * to_y (y2 + 20*pixel));
+      ((double) default_dpi / dpi) * p[0],
+      ((double) default_dpi / dpi) * p[1]);
 }
 
 void
@@ -2299,10 +2312,15 @@ pdf_hummus_renderer_rep::href (string label, SI x1, SI y1, SI x2, SI y2)
     dict << "\t/Border [16 16 1 [3 10]] /Color [0.75 0.5 1.0]\r\n";
   else
     dict << "\t/Border [16 16 0 [3 10]] /Color [0.75 0.5 1.0]\r\n";
-  dict << "\t/Rect [" << as_string(((double)default_dpi / dpi)*to_x(x1 - 5*pixel)) << " ";
-  dict << as_string(((double)default_dpi / dpi)*to_y(y1 - 10*pixel)) << " ";
-  dict << as_string(((double)default_dpi / dpi)*to_x(x2 + 5*pixel)) << " ";
-  dict << as_string(((double)default_dpi / dpi)*to_y(y2 + 10*pixel)) << "]\r\n";
+  const double unit= (double) default_dpi / dpi;
+  SI left= x1 - 5*pixel, right= x2 + 5*pixel;
+  SI bottom= y1 - 10*pixel, top= y2 + 10*pixel;
+  point a= page_point (left, bottom), b= page_point (right, top);
+  point c= page_point (left, top), d= page_point (right, bottom);
+  dict << "\t/Rect [" << as_string (unit * std::min ({a[0], b[0], c[0], d[0]})) << " ";
+  dict << as_string (unit * std::min ({a[1], b[1], c[1], d[1]})) << " ";
+  dict << as_string (unit * std::max ({a[0], b[0], c[0], d[0]})) << " ";
+  dict << as_string (unit * std::max ({a[1], b[1], c[1], d[1]})) << "]\r\n";
   if (starts (label, "#")) {
     string prepared= prepare_text (label);
     string pdfDest= get_pdf_dest_name (prepared);
@@ -2397,7 +2415,8 @@ pdf_hummus_renderer_rep::toc_entry (string kind, string title, SI x, SI y) {
   if (kind == "toc-5") ls= 7;
 
   // Use escape_string here. Should it be part of prepare_text instead?
-  outlines << outline_data(escape_string (title), page_num, to_x(x), to_y(y+20*pixel), ls);
+  point p= page_point (x, y + 20*pixel);
+  outlines << outline_data (escape_string (title), page_num, p[0], p[1], ls);
 }
 
 void pdf_hummus_renderer_rep::recurse (ObjectsContext& objectsContext, int parent_ls,

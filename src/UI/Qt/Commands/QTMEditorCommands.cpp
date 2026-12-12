@@ -1030,21 +1030,9 @@ QTMCommandRegistry::registerEditorCommands () {
       return submit_inline_editor_action (context, QJsonObject {{"op","export-player"},{"path",path}});
     }, [] (const QTMCommandContext& context) { return editor_provider_state (context); });
   registerBehavior (
-    "editor.export-pdf-embedded", QTMCommandScope::Editor,
+    "editor.export-pdf-options", QTMCommandScope::Editor,
     [] (const QTMCommandContext& context) {
-      qt_actor_widget_rep* proxy= editor_proxy_for_context (context);
-      if (proxy == nullptr) return false;
-      QString path= QFileDialog::getSaveFileName (
-        context.shell.data (),
-        QObject::tr ("Export PDF with embedded document"),
-        QString (), QObject::tr ("PDF documents (*.pdf)"));
-      if (path.isEmpty ()) return true;
-      if (!path.endsWith (QStringLiteral (".pdf"), Qt::CaseInsensitive))
-        path += QStringLiteral (".pdf");
-      QJsonObject action;
-      action.insert ("op", "export-pdf-embedded");
-      action.insert ("path", path);
-      return submit_inline_editor_action (context, action);
+      return submit_inline_editor_action (context, QJsonObject {{"op","export-pdf-options"}});
     },
     [] (const QTMCommandContext& context) {
       return editor_provider_state (context);

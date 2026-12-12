@@ -15,6 +15,8 @@
 #include "Rendering/Pdf/pdf_hummus_make_attachment.hpp"
 #include "Rendering/Pdf/pdf_hummus_extract_attachment.hpp"
 #include "Rendering/Art/data_art.hpp"
+#include "Rendering/Pdf/pdf_export_options.hpp"
+#include "UI/Qt/Dialogs/QTMPdfExportDialog.hpp"
 #include "Domains/References/node_reference_export.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
 #include "UI/Qt/Dialogs/QTMNativeDialogs.hpp"
@@ -201,12 +203,13 @@ void export_pdf_ready (url target, bool attach_source) {
     throw std::runtime_error ("Could not attach native document source to PDF");
 }
 
-void export_pdf (url target, bool attach_source) {
+void export_pdf (url target, bool attach_source, conversion_options options= {}) {
   if (suffix (target) != "pdf")
     throw std::runtime_error ("PDF export requires a .pdf destination");
   auto destination= bytes (as_string (target));
   athena_node_reference_with_native_export (
-    [destination, attach_source] (editor_rep&) {
+    [destination, attach_source, options= std::move (options)] (editor_rep&) {
+      athena::pdf::export_scope settings (options);
       export_pdf_ready (url (text (destination)), attach_source);
     }, report_error);
 }
@@ -214,6 +217,22 @@ void export_pdf (url target, bool attach_source) {
 
 void document_export_pdf (url target) { export_pdf (target, false); }
 void document_export_pdf_with_source (url target) { export_pdf (target, true); }
+
+void document_export_pdf_options_dialog () {
+  const auto* owner= current_execution_context ();
+  if (!owner || !owner->actor || !owner->editor)
+    throw std::runtime_error ("PDF export requires an owning editor");
+  const auto name= bytes (as_string (tail (owner->actor->current_buffer_url ())));
+  qt_post_to_main_thread ([actor= owner->actor_id, view= owner->view_id, name] {
+    qtm_pdf_export_dialog (QString::fromStdString (name),
+      [actor, view] (std::string path, bool embed, conversion_options options) {
+        athena::avd::submit_source_task (actor, view,
+          [path= std::move (path), embed, options= std::move (options)] (editor_rep&) mutable {
+            export_pdf (url_system (text (path)), embed, std::move (options));
+          }, report_error);
+      });
+  });
+}
 
 void document_print_direct () {
   athena_node_reference_with_native_export ([] (editor_rep& editor) {

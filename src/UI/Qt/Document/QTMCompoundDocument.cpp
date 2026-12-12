@@ -1583,7 +1583,7 @@ public:
   bool commandsEnabled (const QString& id) const {
     if (id == "editor.share-tex" || (id == "editor.share-pdf" && members_.empty ())) return false;
     // These operations require a single persistent document, not an AVD view.
-    if (id == "editor.export-pdf-embedded" ||
+    if (id == "editor.export-pdf-options" ||
         id == "editor.print-page-selection" || id == "editor.print-page-selection-to-file" ||
         id == "editor.revert") return false;
     return !edit_pending_ && !io_pending_;
@@ -1603,7 +1603,7 @@ public:
   bool ownsCommand (const QString& id) const {
     if (id == "editor.share-native" || id == "editor.share-pdf" || id == "editor.share-tex")
       return true;
-    if (id == "editor.export-pdf-embedded" ||
+    if (id == "editor.export-pdf-options" ||
         id == "editor.print-page-selection" || id == "editor.print-page-selection-to-file" ||
         id == "editor.revert") return true;
     if (id == "editor.select-all" || id == "editor.save" || id == "editor.save-as" || id == "editor.close-document" || id == "editor.close-window" ||

@@ -19,6 +19,8 @@
 #include "sys_utils.hpp"
 #include "printer.hpp"
 #include "Rendering/Pdf/pdf_hummus_renderer.hpp"
+#include "Rendering/Pdf/pdf_export_options.hpp"
+#include "Document/Convert/Generic/conversion_registry.hpp"
 #include "convert.hpp"
 #include "Document/Convert/Verbatim/verbatim.hpp"
 #include "Typesetting/Env/local_environment.hpp"
@@ -373,7 +375,8 @@ edit_main_rep::layout_print_document (bool& conform, int first_page) {
     env->write (PAGE_PRINTED, "true");
     if (medium == "slideshow") env->write ("slide-playback", "true");
   }
-  if (get_preference ("texmacs->pdf:white background", "white") == "editor") {
+  if (athena::pdf::option ("texmacs->pdf:white background",
+        get_preference ("texmacs->pdf:white background", "white")) == "editor") {
     env->write (BG_COLOR, effective_document_background (env->read (BG_COLOR)));
     env->write ("print-white-background", effective_document_background ("white"));
   }
@@ -441,6 +444,87 @@ namespace {
 struct print_frame {
   int page, step, completed;
 };
+
+struct sheet_layout {
+  double width, height, top, footer_top= 0, cell_w= 0, cell_h= 0;
+  int columns= 1, rows= 1;
+  box header, footer;
+};
+
+tree sheet_fragment (const char* key) {
+  string xml= athena::pdf::option (key);
+  return xml == "" ? tree ("") : conversion_read_fragment (xml);
+}
+
+box sheet_text (edit_env env, tree content, double width, int number) {
+  tree t (WITH);
+  t << tree (PAR_COLUMNS) << tree ("1")
+    << tree (PAR_LEFT) << tree ("0tmpt") << tree (PAR_RIGHT) << tree ("0tmpt")
+    << tree (PAR_FIRST) << tree ("0tmpt")
+    << tree (FONT_BASE_SIZE) << tree ("10") << tree (FONT_SIZE) << tree ("1")
+    << tree (COLOR) << tree ("black");
+  if (width > 0) {
+    t << tree (PAR_WIDTH) << tree (as_string (SI (width)) * "tmpt")
+      << tree (PAGE_NR) << tree (as_string (number))
+      << tree (PAGE_THE_PAGE) << tree (MACRO, compound ("page-nr"))
+      << tree (PARA, content);
+  }
+  else t << content;
+  return typeset_as_concat (env, t, decorate ());
+}
+
+struct sheet_settings {
+  double mm;
+  int count= as_int (athena::pdf::option ("sheet-count", "1"));
+  bool vertical= athena::pdf::option ("sheet-order") == "vertical";
+  bool numbers= athena::pdf::option ("sheet-numbers") == "on";
+  string orientation= athena::pdf::option ("sheet-orientation", "match");
+  double width= mm * as_double (athena::pdf::option ("sheet-width-mm", "0"));
+  double height= mm * as_double (athena::pdf::option ("sheet-height-mm", "0"));
+  double margin= mm * as_double (athena::pdf::option ("sheet-margin-mm", "0"));
+  double gap= mm * as_double (athena::pdf::option ("sheet-gap-mm", "0"));
+  tree header= sheet_fragment ("sheet-header"), footer= sheet_fragment ("sheet-footer");
+  double gutter= 0;
+
+  sheet_layout plan (edit_env env, int number, double w, double h) const {
+    sheet_layout s {width ? width : w, height ? height : h, margin};
+    const bool landscape= orientation == "match" ? w > h : orientation == "landscape";
+    if ((s.width > s.height) != landscape) std::swap (s.width, s.height);
+    const double usable= s.width - 2 * margin;
+    if (usable <= 0) throw std::runtime_error ("PDF margins exceed the paper width");
+    double bottom= s.height - margin;
+    if (header != "") {
+      s.header= sheet_text (env, header, usable, number);
+      s.top+= s.header->h () + 2 * mm;
+    }
+    if (footer != "") {
+      s.footer= sheet_text (env, footer, usable, number);
+      s.footer_top= bottom - s.footer->h ();
+      bottom= s.footer_top - 2 * mm;
+    }
+    // Pick the grid that gives the largest undistorted page on this stock.
+    double best= 0;
+    for (int cols= 1; cols <= count; ++cols) {
+      if (count % cols) continue;
+      const int rows= count / cols;
+      double cw= (usable - (cols-1)*gap) / cols;
+      double ch= (bottom - s.top - (rows-1)*gap) / rows;
+      double fit= std::min ((cw-gutter)/w, ch/h);
+      if (fit <= best) continue;
+      best= fit;
+      s.columns= cols; s.rows= rows;
+      s.cell_w= cw; s.cell_h= ch;
+    }
+    if (best == 0)
+      throw std::runtime_error ("No room for PDF pages: reduce margins, spacing or header/footer size");
+    return s;
+  }
+};
+
+void draw_sheet_text (renderer ren, box b, double left, double top) {
+  rectangles rs;
+  b->redraw (ren, path (0), rs, SI (left) - b->x1, -SI (top) - b->y2);
+}
 
 // Box paths are reversed. A hidden object's inverse path is a suffix of
 // every descendant's path, including the separately painted block fills.
@@ -514,8 +598,23 @@ edit_main_rep::print_box (url name, box the_box, bool conform, int first, int la
     h= env->as_length (bhs);
   }
 
-  // Print pages
-  renderer ren= printer (name, dpi, pages, page_type, landsc, w/cm, h/cm);
+  // Validate the sheet geometry before opening the destination file.
+  sheet_settings settings {cm/10};
+  std::vector<box> labels;
+  if (settings.numbers)
+    for (int f=0; f<pages; ++f) {
+      labels.push_back (sheet_text (env, as_string (f+1), 0, 0));
+      settings.gutter= std::max (settings.gutter, labels.back ()->w () + 2*settings.mm);
+    }
+  std::vector<sheet_layout> sheets;
+  for (int f=0; f<pages; f+=settings.count) {
+    box page= the_box[0][frames[f].page];
+    sheets.push_back (settings.plan (env, int (sheets.size ())+1,
+                                    slides ? page->w () : w, slides ? page->h () : h));
+  }
+  if (sheets.empty ()) return;
+  renderer ren= printer (name, dpi, int (sheets.size ()), page_type, landsc,
+                        sheets.front ().width/cm, sheets.front ().height/cm);
   if (!defer_node_links) {
     hashmap<string,tree> destinations (UNINIT);
     for (int i=start; i<end; ++i)
@@ -536,7 +635,28 @@ edit_main_rep::print_box (url name, box the_box, bool conform, int first, int la
       if (slides) {
         w= the_box[0][i]->w ();
         h= the_box[0][i]->h ();
-        pdf_hummus_set_page_size (ren, w/cm, h/cm);
+      }
+      const auto& s= sheets[f / settings.count];
+      const int slot= f % settings.count;
+      if (slot == 0) {
+        if (f) ren->next_page ();
+        if (slides) pdf_hummus_set_page_size (ren, s.width/cm, s.height/cm);
+        if (!is_nil (s.header)) draw_sheet_text (ren, s.header, settings.margin, settings.margin);
+        if (!is_nil (s.footer)) draw_sheet_text (ren, s.footer, settings.margin, s.footer_top);
+      }
+      const int col= settings.vertical ? slot/s.rows : slot%s.columns;
+      const int row= settings.vertical ? slot%s.rows : slot/s.columns;
+      const double inner= s.cell_w - settings.gutter;
+      const double fit= std::min (inner/w, s.cell_h/h);
+      const double x= settings.margin + col*(s.cell_w+settings.gap) +
+                      settings.gutter + (inner-w*fit)/2;
+      const double y= s.top + row*(s.cell_h+settings.gap) + (s.cell_h-h*fit)/2;
+      if (settings.numbers)
+        draw_sheet_text (ren, labels[f], x-2*settings.mm-labels[f]->w (), y);
+      const bool placed= fit != 1 || x != 0 || y != 0;
+      if (placed) {
+        ren->set_transformation (scaling (fit, point (x, -y)));
+        ren->clip (0, -SI (h), SI (w), 0);
       }
       tree bg= env->read (BG_COLOR);
       ren->set_background (bg);
@@ -559,7 +679,10 @@ edit_main_rep::print_box (url name, box the_box, bool conform, int first, int la
         the_box[0][i]->redraw (ren, path (0), rs);
         ren->source_visible= {};
       }
-      if (f+1<pages) ren->next_page ();
+      if (placed) {
+        ren->unclip ();
+        ren->reset_transformation ();
+      }
     }
   }
   tm_delete (ren);

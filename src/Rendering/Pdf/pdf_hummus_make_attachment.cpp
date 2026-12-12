@@ -87,7 +87,9 @@ pdf_hummus_make_attachments (url pdf_path, array<url> attachment_paths,
   PDFAttachmentWriter attachmentWriter (&pdfWriter);
   EStatusCode         status;
   do {
-    status= pdfWriter.ModifyPDF (as_charp (as_string (pdf_path)), ePDFVersion16,
+    // ModifyPDF raises older catalogs to this minimum; preserve the exporter's
+    // chosen version instead of forcing all attached documents to PDF 1.6.
+    status= pdfWriter.ModifyPDF (as_charp (as_string (pdf_path)), ePDFVersion14,
                                  as_charp (as_string (out_path)));
 
     if (status != eSuccess) {
