@@ -13,7 +13,9 @@ public:
   explicit QTMSlideTimeline (std::shared_ptr<const QTMSlideScene>);
   const std::vector<batch>& batches () const { return batches_; }
   std::vector<QTMSlideLayerState> state (int completed, int elapsed= -1) const;
+  std::vector<QTMSlideLayerState> objectsAfterFrame (int frameCount) const;
 private:
+  std::vector<QTMSlideLayerState> objectStates (int frameCount, int batchIndex, int elapsed) const;
   std::shared_ptr<const QTMSlideScene> scene;
   std::vector<batch> batches_;
   std::vector<int> starts, durations, batch_for_frame;

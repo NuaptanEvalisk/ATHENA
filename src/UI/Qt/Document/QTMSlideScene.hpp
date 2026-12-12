@@ -10,6 +10,10 @@
 #include <memory>
 
 class edit_typeset_rep;
+class renderer_rep;
+class box;
+void qtm_print_slide_cover (edit_typeset_rep&, renderer_rep*, box page, box title, tree tint,
+                            tree background, const athena::slides::motion::page&);
 void qtm_export_player_deck (edit_typeset_rep&, const QString& destination);
 // Called on BufferActor. Only immutable paint records reach the raster worker.
 void qtm_record_slide_scene (edit_typeset_rep&, int index, QSize available,

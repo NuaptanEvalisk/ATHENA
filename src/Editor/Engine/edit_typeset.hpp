@@ -21,6 +21,7 @@
 #include "Document/State/directory_session.hpp"
 
 class document_rep;
+namespace athena::slides { struct deck_structure; }
 class evaluation_environment_checkpoint;
 struct cursor_environment_checkpoint;
 struct source_occurrence;
@@ -46,6 +47,8 @@ protected:
   std::uint64_t thumbnail_layout_revision_= 1;
   box slideshow_pages;
   std::vector<playback_step> slideshow_steps;
+  std::vector<playback_step> layout_playback_steps (edit_env presentation,
+    const athena::slides::deck_structure& deck);
   std::vector<athena::slides::motion::page> slideshow_motion;
   hashmap<string,tree> init;              // environment changes w.r.t. style
   hashmap<string,tree> fin;               // environment changes w.r.t. doc

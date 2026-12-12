@@ -3,6 +3,7 @@
 #include "UI/Qt/Document/QTMSlideScene.hpp"
 #include "UI/Qt/Document/QTMSlideTimeline.hpp"
 #include "UI/Qt/Rendering/qt_renderer.hpp"
+#include "UI/Qt/Rendering/qt_picture.hpp"
 #include "UI/Qt/Toolkit/qt_utilities.hpp"
 #include "Editor/Engine/edit_typeset.hpp"
 #include "Editor/Commands/edit_interface.hpp"
@@ -199,11 +200,8 @@ QColor slide_brush_qcolor (brush b) {
   return QColor (r,g,blue,a);
 }
 
-// Covers are ordinary, single-frame scenes in both players. Only the defocused
-// backdrop is rasterized; the style typesets the foreground, including math.
-record division_cover (edit_typeset_rep& typeset, const edit_typeset_rep::playback_step& step,
-                       const QSize size, double scale, QColor background,
-                       const athena::slides::motion::page& motion, const std::vector<record>& records) {
+QImage division_backdrop (QSize size, QColor background, tree color,
+                          const athena::slides::motion::page& motion, const std::vector<record>& records) {
   auto base= std::make_shared<QTMSlideScene> ();
   base->motion= motion;
   for (const auto& rec: records) base->layers.push_back ({{},{},rec.owners});
@@ -219,10 +217,25 @@ record division_cover (edit_typeset_rep& typeset, const edit_typeset_rep::playba
   const QSize coarse= sample.scaled (56,56,Qt::KeepAspectRatio).expandedTo ({1,1});
   image= image.scaled (coarse,Qt::IgnoreAspectRatio,Qt::SmoothTransformation)
               .scaled (sample,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+  QColor tint= slide_brush_qcolor (brush (color));
+  tint.setAlphaF (0.60);
+  QPainter glass (&image);
+  glass.fillRect (image.rect (),tint);
+  glass.end ();
+  return image;
+}
 
+double cover_title_scale (box title, double w, double h, double scale) {
+  return std::min ({scale, 0.84*w/std::max<SI> (1,title->w ()),
+                           0.70*h/std::max<SI> (1,title->h ())});
+}
+
+record division_cover (edit_typeset_rep& typeset, const edit_typeset_rep::playback_step& step,
+                       const QSize size, double scale, QColor background,
+                       const athena::slides::motion::page& motion, const std::vector<record>& records) {
+  const QImage image= division_backdrop (size,background,step.tint,motion,records);
   box title= step.title;
-  const double fit= std::min ({scale, 0.84*size.width ()/std::max<SI> (1,title->w ()),
-                               0.70*size.height ()/std::max<SI> (1,title->h ())});
+  const double fit= cover_title_scale (title,size.width (),size.height (),scale);
   const QSize title_size (std::max (1,int (std::ceil (fit*title->w ()))),
                           std::max (1,int (std::ceil (fit*title->h ()))));
   QTMSlideScene foreground;
@@ -238,14 +251,36 @@ record division_cover (edit_typeset_rep& typeset, const edit_typeset_rep::playba
   const QRect bounds (QPoint (),size);
   out.setRenderHint (QPainter::SmoothPixmapTransform);
   out.drawImage (bounds,image);
-  QColor tint= slide_brush_qcolor (brush (step.tint));
-  tint.setAlphaF (0.60);
-  out.fillRect (bounds,tint);
   const QPoint origin ((size.width ()-title_size.width ())/2,(size.height ()-title_size.height ())/2);
   for (const auto& rec: device.engine.take ()) out.drawPicture (origin,rec.picture);
   out.end ();
   return result;
 }
+}
+
+void qtm_print_slide_cover (edit_typeset_rep& typeset, renderer_rep* pdf, box page, box title,
+                            tree tint, tree background, const athena::slides::motion::page& motion) {
+  const SI w= page->w (), h= page->h ();
+  const QSize size= QSize (w,h).scaled (1024,1024,Qt::KeepAspectRatio);
+  layer_device device (size,motion);
+  QPainter painter;
+  QTMSlideScene scene;
+  slide_renderer renderer (painter,size,scene);
+  renderer.begin (&device);
+  renderer.set_zoom_factor (double (size.width ())/w*std_shrinkf*PIXEL,false);
+  renderer.set_background (background);
+  renderer.source_paint= [&] (const path& ip) { device.engine.source (ip); };
+  typeset.paint_thumbnail_page (&renderer,{page});
+  renderer.end ();
+  const auto image= division_backdrop (size,slide_brush_qcolor (brush (background)),
+                                       tint,motion,device.engine.take ());
+  pdf->draw_picture_scaled (qt_picture (image,0,0),0,-h,w,h);
+  const double fit= cover_title_scale (title,w,h,1.0);
+  pdf->set_transformation (scaling (fit,point ((w-fit*(title->x1+title->x2))/2,
+                                              (-h-fit*(title->y1+title->y2))/2)));
+  rectangles drawn;
+  title->redraw (pdf,path (),drawn);
+  pdf->reset_transformation ();
 }
 
 void qtm_record_slide_scene (edit_typeset_rep& typeset, int index, QSize available,

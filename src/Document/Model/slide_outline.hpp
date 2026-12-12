@@ -32,13 +32,15 @@ struct deck_structure {
     else if (int level= division_level (t)) rows.push_back ({t,p,count,level});
     else if (is_func (t, SLIDE_PAGE, 1)) rows.push_back ({t,p,count++,0});
   }
-  // Each entry carries the label, depth, target slide and whether it is
-  // optional (a content title rather than a section).
+  static string division_target (int i) {
+    return "athena-slide-division-" * as_string (i);
+  }
   int playback_count () const {
     int n= int (rows.size ());
     while (n && rows[n-1].slide == count) --n;
     return n;
   }
+  // Printed frame sequences and live playback share the same cover anchors.
   tree outline (bool playback= false) const {
     tree entries (TUPLE);
     std::vector<string> targets;
@@ -67,7 +69,7 @@ struct deck_structure {
       }
       entries << tree (TUPLE, title, as_string (content ? depth+1 : depth),
                        as_string (playback ? i : row.slide), content ? "true" : "false",
-                       playback && row.level ? "athena-slide-division-" * as_string (i) : targets[row.slide]);
+                       playback && row.level ? division_target (i) : targets[row.slide]);
     }
     return entries;
   }

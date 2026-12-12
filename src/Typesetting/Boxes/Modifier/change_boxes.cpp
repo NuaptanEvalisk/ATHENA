@@ -405,6 +405,7 @@ extern int nr_painted;
 
 void
 effect_box_rep::redraw (renderer ren, path p, rectangles& l) {
+  if (ren->source_visible && !ren->source_visible (ip)) { l= rectangles (); return; }
   if (ren->source_paint) ren->source_paint (ip);
   (void) p; (void) l;
   if (((nr_painted&15) == 15) && gui_interrupted (true)) return;
@@ -702,6 +703,7 @@ block_background_box_rep::pre_display (renderer& ren) {
   brush old_bg= ren->get_background ();
   for (int i=0; i<N(rs) && i<N(bg); i++)
     if (bg[i]->get_type () != brush_none) {
+      if (ren->source_visible && !ren->source_visible (sources[i])) continue;
       if (ren->source_paint) ren->source_paint (sources[i]);
       ren->set_background (bg[i]);
       ren->clear_pattern (rs[i]->x1, rs[i]->y1, rs[i]->x2, rs[i]->y2);

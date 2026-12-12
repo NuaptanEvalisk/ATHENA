@@ -623,6 +623,7 @@ box_rep::reindex (int i, int item, int n) {
 
 void
 box_rep::redraw (renderer ren, path p, rectangles& l) {
+  if (ren->source_visible && !ren->source_visible (ip)) { l= rectangles (); return; }
   if ((nr_painted&15) == 15 && ren->is_screen && gui_interrupted (true)) return;
   ren->move_origin (x0, y0);
   SI delta= ren->retina_pixel; // adjust visibility to compensate truncation

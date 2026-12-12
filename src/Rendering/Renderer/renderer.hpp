@@ -67,6 +67,8 @@ public:
   const box_rep* editing_diagram= nullptr;
   // Optional retained-scene capture. Source paths stay typesetter-owned.
   std::function<void (const path&)> source_paint;
+  // Suppress a source subtree at paint time, without changing its layout.
+  std::function<bool (const path&)> source_visible;
 
 public:
   renderer_rep (bool screen_flag, double pixel_ratio= 1);

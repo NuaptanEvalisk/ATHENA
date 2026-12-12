@@ -10,6 +10,9 @@
 ******************************************************************************/
 
 #include "Editor/Engine/edit_main.hpp"
+#include "Document/Model/slide_outline.hpp"
+#include "UI/Qt/Document/QTMSlideScene.hpp"
+#include "UI/Qt/Document/QTMSlideTimeline.hpp"
 #include "boot.hpp"
 #include "Domains/References/node_reference_export.hpp"
 #include "file.hpp"
@@ -368,6 +371,7 @@ edit_main_rep::layout_print_document (bool& conform, int first_page) {
   if (!conform) {
     env->write (PAGE_MEDIUM, medium == "slideshow" ? "slideshow" : "paper");
     env->write (PAGE_PRINTED, "true");
+    if (medium == "slideshow") env->write ("slide-playback", "true");
   }
   if (get_preference ("texmacs->pdf:white background", "white") == "editor") {
     env->write (BG_COLOR, effective_document_background (env->read (BG_COLOR)));
@@ -433,6 +437,33 @@ edit_main_rep::print_doc_numbered (url name, int first_page,
   return next_page;
 }
 
+namespace {
+struct print_frame {
+  int page, step, completed;
+};
+
+// Box paths are reversed. A hidden object's inverse path is a suffix of
+// every descendant's path, including the separately painted block fills.
+std::function<bool (const path&)>
+frame_visibility (const athena::slides::motion::page& motion, const QTMSlideTimeline& timeline,
+                  int completed) {
+  const auto states= timeline.objectsAfterFrame (completed);
+  hashset<path> hidden;
+  for (size_t i=0; i<states.size (); ++i) {
+    if (states[i].opacity > 0) continue;
+    path inverse;
+    for (int n: motion.objects[i].source_path) inverse= path (n,inverse);
+    hidden->insert (inverse);
+  }
+  if (N(hidden) == 0) return {};
+  return [hidden] (path p) mutable {
+    for (; !is_nil (p); p= p->next)
+      if (hidden->contains (p)) return false;
+    return true;
+  };
+}
+}
+
 void
 edit_main_rep::print_box (url name, box the_box, bool conform, int first, int last,
   std::function<void(string, int, double, double)> destination_observer,
@@ -448,7 +479,31 @@ edit_main_rep::print_box (url name, box the_box, bool conform, int first, int la
   int    dpi       = as_int (printing_dpi);
   int    start     = max (0, first-1);
   int    end       = min (N(the_box[0]), last);
-  int    pages     = end-start;
+  const bool slides= env->get_string (PAGE_MEDIUM) == "slideshow";
+  std::vector<playback_step> steps;
+  std::vector<std::shared_ptr<QTMSlideScene>> scenes;
+  std::vector<print_frame> frames;
+  if (slides) {
+    const athena::slides::deck_structure deck (subtree (et,rp));
+    steps= layout_playback_steps (env,deck);
+    for (tree page: athena::slides::source_pages (subtree (et,rp)).pages) {
+      auto scene= std::make_shared<QTMSlideScene> ();
+      scene->motion= athena::slides::motion::describe (page,reverse (obtain_ip (page)));
+      scenes.push_back (std::move (scene));
+    }
+  }
+  // Keep page selections and printed folios in source-page coordinates.
+  int step= 0;
+  for (int i=0; i<end; ++i) {
+    while (step < int (steps.size ()) && steps[step].slide == i) {
+      if (i >= start && !is_nil (steps[step].title)) frames.push_back ({i,step,-1});
+      ++step;
+    }
+    if (i < start) continue;
+    const int events= i < int (scenes.size ()) ? int (scenes[i]->motion.frames.size ()) : 0;
+    for (int n=0; n<=events; ++n) frames.push_back ({i,-1,n});
+  }
+  const int pages= int (frames.size ());
   if (conform) {
     page_type= "user";
     SI bw= the_box[0][0]->w();
@@ -472,12 +527,13 @@ edit_main_rep::print_box (url name, box the_box, bool conform, int first, int la
   pdf_hummus_set_destination_observer (ren, std::move (destination_observer));
 
   if (ren->is_started ()) {
-    int i;
     ren->set_metadata ("title", get_metadata ("title"));
     ren->set_metadata ("author", get_metadata ("author"));
     ren->set_metadata ("subject", get_metadata ("subject"));
-    for (i=start; i<end; i++) {
-      if (env->get_string (PAGE_MEDIUM) == "slideshow") {
+    std::unique_ptr<QTMSlideTimeline> timeline;
+    for (int f=0; f<pages; ++f) {
+      const auto [i,cover,completed]= frames[f];
+      if (slides) {
         w= the_box[0][i]->w ();
         h= the_box[0][i]->h ();
         pdf_hummus_set_page_size (ren, w/cm, h/cm);
@@ -487,11 +543,23 @@ edit_main_rep::print_box (url name, box the_box, bool conform, int first, int la
       if (bg != "white" && bg != "#ffffff")
         ren->clear_pattern (0, (SI) -h, (SI) w, 0);
 
-      rectangles rs;
       the_box[0]->sx(i)= 0;
       the_box[0]->sy(i)= 0;
-      the_box[0][i]->redraw (ren, path (0), rs);
-      if (i<end-1) ren->next_page ();
+      if (cover >= 0) {
+        ren->anchor (athena::slides::deck_structure::division_target (cover),0,-h,w,0);
+        qtm_print_slide_cover (*this,ren,the_box[0][i],steps[cover].title,
+                               steps[cover].tint,bg,scenes[i]->motion);
+      }
+      else {
+        if (i < int (scenes.size ()) && !scenes[i]->motion.objects.empty ()) {
+          if (!completed) timeline= std::make_unique<QTMSlideTimeline> (scenes[i]);
+          ren->source_visible= frame_visibility (scenes[i]->motion,*timeline,completed);
+        }
+        rectangles rs;
+        the_box[0][i]->redraw (ren, path (0), rs);
+        ren->source_visible= {};
+      }
+      if (f+1<pages) ren->next_page ();
     }
   }
   tm_delete (ren);

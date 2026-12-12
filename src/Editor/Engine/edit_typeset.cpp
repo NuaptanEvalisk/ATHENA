@@ -976,7 +976,13 @@ edit_typeset_rep::prepare_slideshow_pages () {
   presentation->update ();
   slideshow_pages= typeset_as_document (
     presentation, subtree (et, rp), reverse (rp));
-  slideshow_steps.clear ();
+  slideshow_steps= layout_playback_steps (presentation, deck);
+}
+
+std::vector<edit_typeset_rep::playback_step>
+edit_typeset_rep::layout_playback_steps (edit_env presentation,
+                                         const athena::slides::deck_structure& deck) {
+  std::vector<playback_step> steps;
   for (int i=0, n=deck.playback_count (); i<n; ++i) {
     const auto& row= deck.rows[i];
     playback_step step {row.slide, {}, {}};
@@ -989,8 +995,9 @@ edit_typeset_rep::prepare_slideshow_pages () {
       step.tint= presentation->provides ("slide-cover-tint") ?
         presentation->read ("slide-cover-tint") : presentation->read ("bg-color");
     }
-    slideshow_steps.push_back (step);
+    steps.push_back (step);
   }
+  return steps;
 }
 
 edit_typeset_rep::thumbnail_paint_target

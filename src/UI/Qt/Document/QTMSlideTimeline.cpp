@@ -25,7 +25,11 @@ QTMSlideTimeline::QTMSlideTimeline (std::shared_ptr<const QTMSlideScene> value):
   }
 }
 
-std::vector<QTMSlideLayerState> QTMSlideTimeline::state (int completed, int elapsed) const {
+std::vector<QTMSlideLayerState> QTMSlideTimeline::objectsAfterFrame (int frameCount) const {
+  return objectStates (frameCount, -1, -1);
+}
+
+std::vector<QTMSlideLayerState> QTMSlideTimeline::objectStates (int frameCount, int batchIndex, int elapsed) const {
   std::vector<QTMSlideLayerState> objects (scene->motion.objects.size ());
   const auto& frames= scene->motion.frames;
   for (size_t n=0; n<objects.size (); ++n) {
@@ -37,8 +41,8 @@ std::vector<QTMSlideLayerState> QTMSlideTimeline::state (int completed, int elap
       if (found == object.effects.end ()) continue;
       const auto& e= *found;
       if (first) { out.opacity= e.category == "entrance" ? 0 : 1; first= false; }
-      int local= batch_for_frame[i] < completed ? e.duration :
-        batch_for_frame[i] == completed && elapsed >= 0 ? elapsed-starts[i] : -1;
+      int local= i < frameCount ? e.duration :
+        batch_for_frame[i] == batchIndex && elapsed >= 0 ? elapsed-starts[i] : -1;
       if (local < 0) continue;
       qreal p= e.type == "appear" ? 1 : std::clamp (qreal (local)/e.duration, qreal (0), qreal (1));
       if (e.category == "emphasis") {
@@ -65,6 +69,12 @@ std::vector<QTMSlideLayerState> QTMSlideTimeline::state (int completed, int elap
       }
     }
   }
+  return objects;
+}
+
+std::vector<QTMSlideLayerState> QTMSlideTimeline::state (int completed, int elapsed) const {
+  const int frameCount= completed ? batches_.at (completed-1).end : 0;
+  const auto objects= objectStates (frameCount, completed, elapsed);
   std::vector<QTMSlideLayerState> result;
   for (const auto& layer: scene->layers) {
     QTMSlideLayerState value;
