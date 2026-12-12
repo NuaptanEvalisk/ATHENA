@@ -4,7 +4,7 @@
 #include "native_interfaces.hpp"
 #include "native_context.hpp"
 #include "Domains/Vault/vault.hpp"
-#include "Domains/Knowledge/enunciation_model.hpp"
+#include "Document/Convert/Generic/enunciation_content.hpp"
 #include "Document/Convert/Generic/conversion_executor.hpp"
 #include "analyze.hpp"
 #include "file.hpp"
@@ -42,23 +42,8 @@ struct selection_figures {
 
   tree visit (tree node) {
     if (is_atomic (node)) return copy (node);
-    if (athena::enunciation::is_canonical (node)) {
-      const auto type= athena::enunciation::standard_registry ().display_name (node);
-      tree heading (CONCAT, string (type.c_str ()));
-      for (const auto& key: {"name", "attribution"}) {
-        bool first= true;
-        for (const auto& field: athena::enunciation::title_fields (node, key)) {
-          heading << tree (first ? " " : ", ") << visit (field);
-          first= false;
-        }
-      }
-      const auto& properties= athena::node::get (node)->properties;
-      const auto year= properties.find ("year");
-      if (year != properties.end ())
-        if (const auto* value= std::get_if<std::string> (&year->second.data); value && !value->empty ())
-          heading << tree (" (") << tree (string (value->c_str ())) << tree (")");
-      return tree (DOCUMENT, tree (WITH, "font-series", "bold", heading), visit (node[0]));
-    }
+    if (athena::enunciation::is_canonical (node))
+      return visit (athena::document::enunciation_content (node));
     if (is_func (node, IMAGE) || is_func (node, GRAPHICS) ||
         is_compound (node, "commutative-diagram")) {
       const string number= as_string (markers.size () + 1);

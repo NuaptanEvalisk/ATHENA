@@ -67,6 +67,9 @@ Linux keyring. Do not pass secrets as command-line options.
    30 minutes of inactivity or when the bridge stops.
 4. With a returned ticket and handle, use e.g.
    `{"action":"operate","ticket":"<ticket returned by resolve>","handle":"4","command":"get","parameters":{}}`.
+   For document or node handles, change `command` to `get_latex` or `get_html`
+   to read the selected content as a string in `latex` or `html` instead of
+   the native `tree`. Use `get` for lossless editing.
    `inspect` discovers responder commands; the bridge does not filter command
    names. A ticket stays bound to its original occurrences even if focus changes.
 5. `ask` takes a ticket and optional operation ID. Use it to recover a pending

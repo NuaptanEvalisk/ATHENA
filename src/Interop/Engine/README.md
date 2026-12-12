@@ -332,6 +332,21 @@ zero. Ordinary atom/tag text is UTF-8 only. Binary payloads are explicit:
 the single child of a `raw-data` node is `{"raw":BIN}` in MessagePack. There is
 no Cork/tag-Cork fallback or character-encoding guessing at this boundary.
 
+For reading, the same document and node handles accept `get_latex {}` and
+`get_html {}`. They return the same source information with a UTF-8 `latex`
+or `html` string **instead of** `tree`. Resolve once, then choose a command:
+
+- `@/buffers/@/document` then `get_latex`: convert the live document.
+- `@/buffers/@/document/body/[0]` then `get_html`: read just the body
+  without the HTML page wrapper. Descend further for a single paragraph,
+  formula or slide.
+
+These are native converter views, not editable source or rendered playback
+frames. Images and transclusions are represented by markers rather than
+exporting assets or reading other documents. Not every native construct has
+a conversion. Use `get` for exact structure, IDs, properties, or unsupported
+markup. Command allowlists must grant the desired operations by name.
+
 Buffers can also be reached independently of a vault:
 
 - `@/buffers/[ID]` selects a stable, non-reused BufferActor ID within this process,

@@ -11,7 +11,10 @@
 #include "Interop/Adapters/interop_document_codec.hpp"
 #include "Interop/Adapters/interop_document_nodes.hpp"
 #include "Interop/Adapters/interop_document_source.hpp"
+#include "Document/Convert/Generic/conversion_executor.hpp"
+#include "Document/Convert/Generic/enunciation_content.hpp"
 #include "Document/Model/document_node_model.hpp"
+#include "Document/Model/slide_page.hpp"
 #include "Document/NodeContracts/builtin_contracts.hpp"
 #include "Interop/Adapters/interop_filesystem.hpp"
 #include "Document/Convert/Xml/document_file_codec.hpp"
@@ -644,6 +647,76 @@ std::shared_ptr<const document_source> shared_document (
   return source;
 }
 
+// A read has no export directory or rendering editor. Expose the content of
+// this occurrence, not linked documents, generated pictures or source tracking.
+tree reading_content (const tree& t, bool html) {
+  if (is_atomic (t)) return tree (t->label);
+  if (enunciation::is_canonical (t))
+    return reading_content (athena::document::enunciation_content (t), html);
+  if (is_func (t, SLIDE_PAGE, 1)) {
+    tree page (DOCUMENT);
+    for (const char* key: {"title", "subtitle"}) {
+      if (!slides::field_visible (t, key)) continue;
+      tree field= slides::value (t, {key, "", ""}, {});
+      if (field != "")
+        page << compound (string (key) == "title" ? "section*" : "em",
+                          reading_content (field, html));
+    }
+    if (slides::kind (t) == "outline") page << compound ("section*", "Outline");
+    page << reading_content (t[0], html);
+    return html ? tree (SLIDE_PAGE, page) : page;
+  }
+  const string tag= as_string (L(t));
+  if (tag == "image" || tag == "transclude") {
+    string label= tag == "image" ? "Image" : "Transclusion";
+    if (N(t) && is_atomic (t[0])) label << ": " << t[0]->label;
+    return tree ("[" * label * "]");
+  }
+  if (tag == "graphics" || tag == "tree" || tag == "raw-data")
+    return tree ("[" * tag * "]");
+  if ((tag == "cardlink" || tag == "hlink") && N(t) >= 2 && is_atomic (t[1])) {
+    tree label= reading_content (t[0] == "" ? t[1] : t[0], html);
+    if (starts (t[1]->label, "tmfs://")) return label;
+    return tree (HLINK, label, t[1]);
+  }
+  if ((tag == "material-citation" && N(t) == 2) ||
+      (tag == "referenced-materials" && N(t) == 3))
+    return reading_content (t[N(t)-1], html);
+
+  tree_label kind= L(t);
+  if (html && (tag == "doc-data" || tag == "doc-author" || tag == "author-data" ||
+               tag == "abstract-data" || tag == "abstract" || tag == "doc-date" ||
+               starts (tag, "author-")))
+    kind= DOCUMENT;
+  tree result (kind, N(t));
+  // The native math converters consume typed properties. Other editor
+  // metadata is available via get, not round-tripped through the text view.
+  if (const auto* metadata= athena::node::get (t)) {
+    athena::node::metadata math;
+    for (const auto& [key, property]: metadata->properties)
+      if (key.starts_with ("math:")) math.properties.emplace (key, property);
+    if (!math.properties.empty ()) athena::node::set (result, math);
+  }
+  for (int i= 0; i<N(t); ++i) result[i]= reading_content (t[i], html);
+  return result;
+}
+
+std::string converted_content (const value& snapshot, bool document, bool html) {
+  tree source= document_node_from_value_v3 (snapshot);
+  if (!document && is_compound (source, "body", 1)) source= source[0];
+  tree input= reading_content (source, html);
+  if (html)
+    return native_text (std::get<string> (conversion_execute (
+      input, "texmacs-tree", document ? "html-document" : "html-snippet",
+      {{"texmacs->html:mathjax", "on"}}, url_none (), url_none ())));
+  // The direct converter recognizes both files and snippets without running
+  // the file exporter's conservative re-import and source-tracking passes.
+  auto options= conversion_options_snapshot ();
+  options["texmacs->latex:encoding"]= "utf-8";
+  options["texmacs->latex:portable"]= "off";
+  return native_text (conversion_latex_document (input, options, url_none (), url_none ()));
+}
+
 class document_resource final: public resource {
 public:
   const std::shared_ptr<const document_source> source;
@@ -667,6 +740,8 @@ public:
   }
   value inspect () const override {
     value commands {{"get", {{"parameters", value::object ()}}},
+                    {"get_latex", {{"parameters", value::object ()}}},
+                    {"get_html", {{"parameters", value::object ()}}},
                     {"inspect", {{"parameters", value::object ()}}}};
     if (source->writable ()) {
       commands["set"]= {{"parameters", {{"tree", "encoded node"}}}};
@@ -723,10 +798,16 @@ public:
           return {"UNSUPPORTED", "Legacy source relocation is not available"};
         return {"OK", source->relocate_source_position (parameters)};
       }
-      if (command != "get") return {"UNKNOWN_COMMAND", command};
+      if (command != "get" && command != "get_latex" && command != "get_html")
+        return {"UNKNOWN_COMMAND", command};
       require_parameters (parameters, {});
       auto result= source->metadata ();
-      result["tree"]= source->query (query_kind::read, node).data;
+      auto snapshot= source->query (query_kind::read, node).data;
+      if (command == "get") result["tree"]= std::move (snapshot);
+      else {
+        const bool html= command == "get_html";
+        result[html ? "html" : "latex"]= converted_content (snapshot, document, html);
+      }
       return {"OK", std::move (result)};
     }
     catch (const std::system_error& e) {
