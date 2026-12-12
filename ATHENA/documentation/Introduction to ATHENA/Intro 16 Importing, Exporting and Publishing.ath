@@ -162,6 +162,48 @@
             <v> for selected content. Do not rename .ath to .pdf or .html in a file manager; changing the suffix does not convert the contents. Review the actual export, especially tables, mathematics, citations, images, and destinations of links.</v>
           </t>
         </n>
+        <t i="7f81fbb5-17dc-4e55-a82a-325bca7a2aa0">
+          <v>Use the plain text export for a UTF-8 .txt file when the recipient needs just the words. It cannot preserve the structure of a fraction or a proof. For a talk with interactive reveals, export an .atp instead and see Intro 15.</v>
+        </t>
+        <n t="section*" i="d711b40c-c9f0-42ce-b4c1-32904a261f36">
+          <t>
+            <v>Drag a copy into another application</v>
+          </t>
+        </n>
+        <n t="concat" i="a0edcfb1-999e-4daa-a3c6-2c6eb1c31f63">
+          <t>
+            <v>Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Share by Drag and Drop &gt; As PDF</v>
+            </t>
+          </n>
+          <t>
+            <v>. When the file icon appears, drag it into a file manager folder or a browser upload area. This shares a PDF without first choosing a permanent export location.</v>
+          </t>
+        </n>
+        <n t="concat" i="05a36676-e5d6-44c7-82f0-6fcb86bbd1b5">
+          <t>
+            <v>Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>As ATHENA File</v>
+            </t>
+          </n>
+          <t>
+            <v> to send the native .ath or .avd file instead. An .avd describes a collection and does not contain all of its source notes. Use PDF if the recipient only needs to read it. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>As TeX</v>
+            </t>
+          </n>
+          <t>
+            <v> is available for a single .ath document.</v>
+          </t>
+        </n>
         <n t="section*" i="de124ed9-671c-504b-8d43-a94b05e73e6e">
           <t>
             <v>Build a small website locally</v>

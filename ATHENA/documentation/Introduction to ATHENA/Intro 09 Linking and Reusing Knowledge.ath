@@ -248,7 +248,7 @@
             </t>
           </n>
           <t>
-            <v>. Use those commands to place commentary or remove the inclusion deliberately. Removing an inclusion does not mean deleting its source.</v>
+            <v>. Use those commands to place commentary or remove the transclusion deliberately. Removing a transclusion does not mean deleting its source.</v>
           </t>
         </n>
         <n t="section*" i="d9aefde8-968e-554e-b616-a48739fbae10">
@@ -290,6 +290,9 @@
         </n>
         <t i="660fe08f-95be-5530-bee9-09a247cf1ab5">
           <v>For example, %TYPE% %NUMBER% (%NAME%) can propose a caption for a numbered named theorem. Fields may be absent, so inspect the proposed caption before inserting it. Prefer meaningful names in prose when a number alone would force the reader to remember another document's numbering.</v>
+        </t>
+        <t i="d3f4a727-dadc-4020-977b-4223e4d4a4f6">
+          <v>If a custom template still contains old single-letter shortcuts, replace them with the named fields above. To override the proposed text for just one link, edit its display text in the inserter before finishing. This does not rename the target.</v>
         </t>
         <n t="big-figure" i="d68408b3-c44b-561a-8a94-6703f69b83ea">
           <n t="image">
@@ -411,7 +414,7 @@
             </t>
           </n>
           <t>
-            <v> creates a new document with resolved inclusions expanded into content. Use it when you deliberately want a snapshot you can edit independently. It gives up the live source relationship; it is not a better form of transclusion.</v>
+            <v> creates a new document with resolved transclusions expanded into content. Use it when you deliberately want a snapshot you can edit independently. It gives up the live source relationship; it is not a better form of transclusion.</v>
           </t>
         </n>
         <t i="46862e3b-3656-5f97-b900-ae4181f7107f">

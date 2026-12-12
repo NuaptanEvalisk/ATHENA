@@ -76,6 +76,19 @@
             <v> to inspect installed resources. Choose a trusted style and test it on a practice document. Include required resources when sharing editable work; a PDF does not install your style on the recipient's machine.</v>
           </t>
         </n>
+        <n t="concat" i="8710215d-16a8-46c2-a65e-5d03a75058d9">
+          <t>
+            <v>To inspect an .ats style file, open it with </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Open</v>
+            </t>
+          </n>
+          <t>
+            <v> or select it in the vault explorer or Quick Switcher. Opening a style for editing is different from selecting a style for the current document.</v>
+          </t>
+        </n>
         <n t="concat" i="e3001c77-df71-5f42-8e86-caf3a5eff92d">
           <t>
             <v>Writing styles and document macros is advanced authoring. </v>
@@ -252,6 +265,148 @@
         <t i="f7caa5b9-479d-50e8-b2a3-3e521ed2ce36">
           <v>You do not need a plugin, REPL, custom style, or AI model to write the note from Intro 02. Add automation only when a repeated task justifies the access and maintenance it introduces.</v>
         </t>
+        <n t="section*" i="96253367-d880-4ea9-a224-cb34a13b6ac6">
+          <t>
+            <v>Let an agent read a practice document</v>
+          </t>
+        </n>
+        <n t="concat" i="e1757e04-2901-4d42-b6d2-72fcb7998a84">
+          <t>
+            <v>Open a practice note and make it the active document. Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences &gt; Connectivity &gt; Local MCP</v>
+            </t>
+          </n>
+          <t>
+            <v>. The Model Context Protocol (MCP) bridge is a separate program that uses the same AUDMAP interface as the REPL. Leave the target descriptor empty to connect to this editor.</v>
+          </t>
+        </n>
+        <n t="concat" i="d21b049a-a9b2-41cd-9d19-9365c079e438">
+          <t>
+            <v>Start with the active-buffer grant. The prefix </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>@/buffers/@/</v>
+            </t>
+          </n>
+          <t>
+            <v> follows the active buffer, not a particular filename. Check the allowed commands for each resource. Reading a document as a tree uses </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>get</v>
+            </t>
+          </n>
+          <t>
+            <v>; allow </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>get_latex</v>
+            </t>
+          </n>
+          <t>
+            <v> or </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>get_html</v>
+            </t>
+          </n>
+          <t>
+            <v> for the document or node if you also want converted text. Reading does not require edit commands.</v>
+          </t>
+        </n>
+        <n t="concat" i="e410506d-20b8-4ec2-8a5e-8830f0fa5e53">
+          <t>
+            <v>Click </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Apply and start</v>
+            </t>
+          </n>
+          <t>
+            <v>. In the agent's MCP settings, select Streamable HTTP and enter </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>http://127.0.0.1:48727/mcp</v>
+            </t>
+          </n>
+          <t>
+            <v> if you kept the default port. Use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Copy bearer token</v>
+            </t>
+          </n>
+          <t>
+            <v> for authentication. Copy it again after restarting the bridge.</v>
+          </t>
+        </n>
+        <n t="concat" i="cc954186-105b-4658-9b27-b5201abb9930">
+          <t>
+            <v>Ask the agent to list its permissions, then to read the current document and summarize the first paragraph. It can use </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>athena_audmap_permissions</v>
+            </t>
+          </n>
+          <t>
+            <v> to inspect the grant and </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>athena_audmap_help</v>
+            </t>
+          </n>
+          <t>
+            <v> to look up selectors. With </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>athena_audmap_action</v>
+            </t>
+          </n>
+          <t>
+            <v> it resolves </v>
+          </t>
+          <n t="verbatim">
+            <t>
+              <v>@/buffers/@/document</v>
+            </t>
+          </n>
+          <t>
+            <v> and uses the returned ticket and handle for the read.</v>
+          </t>
+        </n>
+        <n t="concat" i="953d2e9c-8c1d-489e-84cf-b64fd3c9a072">
+          <t>
+            <v>For an existing OpenAI Secure MCP Tunnel, choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Connectivity &gt; OpenAI Tunnel</v>
+            </t>
+          </n>
+          <t>
+            <v> instead. Enter the tunnel ID and runtime API key, review this profile's own permissions and click </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Apply and start</v>
+            </t>
+          </n>
+          <t>
+            <v>. The key is visible in the field and stored locally. Keep it out of screenshots. The bridge starts the bundled tunnel client.</v>
+          </t>
+        </n>
         <n t="concat" i="5d7668d9-3c65-5f39-b9d7-ac2d327dc6f6">
           <t>
             <v>Read next: </v>

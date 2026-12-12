@@ -264,7 +264,7 @@
           <v>The main New slide button creates another page of the selected page's type. Its arrow lets you insert another type. New slide makes a fresh page; Duplicate copies an existing page and its content. Use thumbnail context commands to duplicate, move earlier or later, or delete a slide.</v>
         </t>
         <t i="f7f6589e-1b60-595f-9b65-fbee84c134cb">
-          <v>Seafoam offers title, section, content, and blank page types. A title page and a content page need not look alike. Another style can declare different types and fields. This version does not offer a general conversion between arbitrary page layouts; select the intended type when inserting the page.</v>
+          <v>Seafoam offers title, section, outline, content, and blank page types. A title page and a content page need not look alike. Another style can declare different types and fields. This version does not offer a general conversion between arbitrary page layouts; select the intended type when inserting the page.</v>
         </t>
         <n t="section*" i="a95dd7d7-1fee-5342-b874-767adb7147b2">
           <t>
@@ -274,6 +274,27 @@
         <t i="871b8226-b3b4-5a7f-b20a-2926da7ca614">
           <v>Click a title or subtitle field to edit its content. These are structured fields, not a text box painted over the page. In Seafoam, title and subtitle are local to the page. Author, affiliation, and the long-form date are shared by the document, so editing them updates other occurrences using the same shared value.</v>
         </t>
+        <n t="concat" i="463b4995-490b-4fbf-9cb2-2c1694dd7a32">
+          <t>
+            <v>On a Seafoam title or section page, right-click the page and open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Node properties</v>
+            </t>
+          </n>
+          <t>
+            <v>. Clear </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Show subtitle</v>
+            </t>
+          </n>
+          <t>
+            <v> if you need only the title. If the properties describe a formula or another object, move the caret back to the page before opening them again.</v>
+          </t>
+        </n>
         <t i="34738df3-5b18-5001-9b2f-25f590af3581">
           <v>Seafoam also provides shared footer-author, footer-title, and footer-date fields. They are independent short forms: a short author name in the footer need not replace the full author name on the title page. Set each shared field once rather than repeating the same edit on every slide.</v>
         </t>
@@ -292,6 +313,64 @@
         </n>
         <t i="f3aeee4e-6b29-58d7-8ac1-2c31676c6792">
           <v>In Slideshow layout the page itself is the editing boundary. Ordinary arrow movement does not take the caret outside it into a space between slides. Use the slide controls to add or move pages. In Reflow or a paper layout, the page structure is exposed as an ordinary editable object.</v>
+        </t>
+        <n t="section*" i="8df27058-ed34-45a0-aecd-22744eb64b90">
+          <t>
+            <v>Give the audience a map</v>
+          </t>
+        </n>
+        <n t="concat" i="927c3cf1-9a54-4f62-bf92-2675a762e754">
+          <t>
+            <v>Select the first content slide in </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Thumbnails</v>
+            </t>
+          </n>
+          <t>
+            <v>. Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Section before slide &gt; Section</v>
+            </t>
+          </n>
+          <t>
+            <v> and type Foundations in the narrow strip. Add another content slide and give it a title, then use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Section before slide &gt; Subsection</v>
+            </t>
+          </n>
+          <t>
+            <v> to introduce it. The strips appear in the thumbnail list too. Right-click a strip to change its level or remove it.</v>
+          </t>
+        </n>
+        <n t="concat" i="69620bbb-0983-43de-8293-739d7903583b">
+          <t>
+            <v>Select the title slide. Use the arrow beside </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>New slide</v>
+            </t>
+          </n>
+          <t>
+            <v> and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Outline</v>
+            </t>
+          </n>
+          <t>
+            <v>. The outline collects the headings and slide titles for you. Give an untitled content slide a title if you want it listed. During playback, select a heading on the outline to jump to it.</v>
+          </t>
+        </n>
+        <t i="ef7e2e06-d08d-4b4c-ad2b-c8ff4b14556d">
+          <v>A section page is a slide with its own layout and page number. A section strip introduces the slide that follows it without changing the page count. During playback its heading appears over a blurred preview of that slide. Advance once to reveal the slide. Two consecutive strips give two such stops; a strip at the very end has no slide to introduce.</v>
         </t>
         <n t="section*" i="6f8e7b56-97ba-5395-be11-1cb704219e5e">
           <t>
@@ -812,8 +891,123 @@
           </t>
         </n>
         <t i="a0950fc7-83f7-5031-9a77-ec4eb8f0a9f4">
-          <v>The editor always shows complete content so you can edit hidden-on-entry objects. A PDF is static; it does not replay entrance effects or transitions. Check the exported slide dimensions, especially if a page has grown taller than the others.</v>
+          <v>The editor shows all objects so that you can edit them. PDF export records the successive states of the talk, including section covers and animation steps. For example, the statement alone and the statement with its proof can occupy two PDF pages even though the slide number stays the same. Use Intro 13 to arrange those pages on a handout.</v>
         </t>
+        <n t="section*" i="950c6848-8b42-431c-b920-641710805fd9">
+          <t>
+            <v>Take the talk to another computer</v>
+          </t>
+        </n>
+        <n t="concat" i="995c19e5-8359-4de5-8fcc-b1c84167c5cb">
+          <t>
+            <v>Save the editable .ath file. With the intended vault open, choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>File &gt; Export &gt; ATHENA Player slideshow (.atp)</v>
+            </t>
+          </n>
+          <t>
+            <v>. The file records the colors in effect at export, the shapes of the letters, the images and the animation events. Export again after changing the talk.</v>
+          </t>
+        </n>
+        <n t="concat" i="adaa4997-6f87-40da-b75a-70ce1e46b879">
+          <t>
+            <v>On the presentation computer, open ATHENA Player, select the .atp file, choose windowed or full-screen playback and click </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Play</v>
+            </t>
+          </n>
+          <t>
+            <v>. The Player does not need the vault or the editor. Use the arrow keys to step, </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>B</v>
+            </t>
+          </n>
+          <t>
+            <v> to blank the screen and </v>
+          </t>
+          <n t="kbd">
+            <t>
+              <v>Esc</v>
+            </t>
+          </n>
+          <t>
+            <v> to exit. Right-click to jump to a section.</v>
+          </t>
+        </n>
+        <n t="section*" i="089d1de3-62a5-43bd-8195-efa2eeab8012">
+          <t>
+            <v>Use a phone as a remote</v>
+          </t>
+        </n>
+        <n t="concat" i="64cd30f2-e00d-4461-88b3-64ecdd985b36">
+          <t>
+            <v>In the standalone Player, right-click during playback and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Connect presenter</v>
+            </t>
+          </n>
+          <t>
+            <v>. In the editor, instead open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences &gt; Input &gt; Remote Control</v>
+            </t>
+          </n>
+          <t>
+            <v>. Enable the presenter, choose a listen address reachable from the phone and use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Copy controller URL</v>
+            </t>
+          </n>
+          <t>
+            <v>. An address beginning with 127.0.0.1 only reaches the computer itself.</v>
+          </t>
+        </n>
+        <n t="concat" i="4e033d8f-7f7b-4157-958c-8e345a950fd8">
+          <t>
+            <v>Open the full address, including https://, on the phone. Approve the connection on the computer when prompted. Turn on </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Motion laser</v>
+            </t>
+          </n>
+          <t>
+            <v>, allow motion access, point the phone comfortably and tap </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Recenter</v>
+            </t>
+          </n>
+          <t>
+            <v>. The dot moves to the center of the slide. Recenter again if you change your grip.</v>
+          </t>
+        </n>
+        <n t="concat" i="817625e7-5742-4ff5-848f-c55e49c512c5">
+          <t>
+            <v>Motion control needs a trusted HTTPS connection. With the automatic certificate on an iPhone, transfer the public ATHENA-Presenter-CA.cer shown by your own computer, install its profile and enable full trust under </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Settings &gt; General &gt; About &gt; Certificate Trust Settings</v>
+            </t>
+          </n>
+          <t>
+            <v>. Only trust a certificate from a computer you control. If its network address changes, reopen the new controller URL.</v>
+          </t>
+        </n>
         <n t="concat" i="da6728af-b3e8-5a79-991d-64689336d440">
           <t>
             <v>Read next: </v>

@@ -250,7 +250,7 @@
             </t>
           </n>
           <t>
-            <v>: resources, tables, code, drawings, and citations.</v>
+            <v>: pictures, tables, attachments, citations, and bibliographies.</v>
           </t>
         </n>
         <n t="concat" i="551d243e-5f58-5303-87a3-3a87fdbf28f3">
@@ -302,7 +302,7 @@
             </t>
           </n>
           <t>
-            <v>: page types, shared fields, and timed effects.</v>
+            <v>: sections, animation, ATHENA Player, and phone control.</v>
           </t>
         </n>
         <n t="concat" i="df49d79e-c60e-599b-8de6-b8d9c4d52329">
@@ -359,7 +359,7 @@
             </t>
           </n>
           <t>
-            <v>: preferences, styles, plugins, and maintenance hooks.</v>
+            <v>: styles, plugins, maintenance hooks, and MCP access.</v>
           </t>
         </n>
         <n t="concat" i="6cc44ab2-3ef3-5c9a-9371-e6f019ebb844">
@@ -384,7 +384,7 @@
           <v>For your first session, read Intro 02 and keep Intro 05 and Intro 06 beside it. Then read Intro 03, Intro 08, and Intro 09 to turn separate notes into connected knowledge. Read Intro 18 before trusting your only copy to any automated backup or synchronization setup. The remaining chapters can be consulted when their tasks arise.</v>
         </t>
         <t i="0ffdc395-33fd-5493-b962-9c7a528d15c2">
-          <v>The manual describes the current ATHENA 0.13 interface. Optional integrations depend on the build and configuration. It does not require you to enable AI, synchronize a vault, install plugins, or write source macros in order to use the editor.</v>
+          <v>The manual describes the ATHENA 0.14 interface. Optional integrations depend on the build and configuration. It does not require you to enable AI, synchronize a vault, install plugins, or write source macros in order to use the editor.</v>
         </t>
       </n>
     </n>

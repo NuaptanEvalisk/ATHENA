@@ -230,6 +230,64 @@
             <v>. Select a paper size and the number of pages per sheet. Page numbers identify individual pages or slideshow frames. The header and footer apply to the whole sheet. For example, with four pages per sheet, pages 5 through 8 share sheet number 2. Use Insert sheet number in the header or footer to print that number. These settings affect only this export.</v>
           </t>
         </n>
+        <n t="concat" i="dc2ca590-adcc-4a0d-bb17-3e2f56be3138">
+          <t>
+            <v>For a four-up lecture handout, set </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Paper size</v>
+            </t>
+          </n>
+          <t>
+            <v> to A4 or Letter, </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Pages per sheet</v>
+            </t>
+          </n>
+          <t>
+            <v> to 4 and </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Page order</v>
+            </t>
+          </n>
+          <t>
+            <v> to Across, then down. Enable </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Sheet margins</v>
+            </t>
+          </n>
+          <t>
+            <v> to leave room for notes. In a slideshow, a section cover and the next reveal are separate frames and occupy separate spaces on the sheet.</v>
+          </t>
+        </n>
+        <n t="concat" i="97d89281-704f-45e3-9c75-1ad2add26a25">
+          <t>
+            <v>Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Plain color mode</v>
+            </t>
+          </n>
+          <t>
+            <v> to omit enunciation backgrounds and print links in the surrounding text color. Links still work. This is not a grayscale conversion: a color photograph stays in color. The choice of white or your usual background override is separate. Set defaults under </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences &gt; Convert &gt; PDF</v>
+            </t>
+          </n>
+          <t>
+            <v>.</v>
+          </t>
+        </n>
         <t i="e20d524e-dff3-589c-9d4e-75ed63d859da">
           <v>A normal PDF is for reading and printing. Select Embed ATHENA document to include the editable source. Before sharing such a PDF, check the source for private information and resources.</v>
         </t>

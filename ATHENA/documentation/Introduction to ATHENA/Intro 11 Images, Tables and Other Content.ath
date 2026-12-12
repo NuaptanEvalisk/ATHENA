@@ -269,6 +269,27 @@
             <v>; keep the original if you may need to reverse the image-processing decision.</v>
           </t>
         </n>
+        <n t="section*" i="9ed362aa-49af-4e2b-9b6c-39736a3a2935">
+          <t>
+            <v>Attach a file without inserting its pages</v>
+          </t>
+        </n>
+        <n t="concat" i="1c61bc71-1e97-48ad-9473-8b005560fcf6">
+          <t>
+            <v>Save your note in the vault first. Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Insert a link &gt; Asset file</v>
+            </t>
+          </n>
+          <t>
+            <v> and select a PDF. ATHENA copies the file into the document's assets folder, gives the copy a unique name and inserts a card link. Open the card to read the attachment. The original file stays where it was.</v>
+          </t>
+        </n>
+        <t i="12e338cd-5c6f-4218-abd0-1152b26ef789">
+          <v>Dropping the PDF into the note or pasting the copied file has the same effect. To quote just a sentence, select and copy the words in a PDF reader instead. If you move the note, take its assets folder too.</v>
+        </t>
         <n t="section*" i="904b60b4-08a0-5d53-8d6b-7c25ede45ec3">
           <t>
             <v>Use a table for text and a grid for mathematics</v>
@@ -391,6 +412,103 @@
           </n>
           <t>
             <v> refreshes the document's material references. Keep that distinction when citing sources behind a theorem.</v>
+          </t>
+        </n>
+        <n t="section*" i="cb1aa6cc-9f5a-446f-91dc-32f742994002">
+          <t>
+            <v>Cite a paper and list your sources</v>
+          </t>
+        </n>
+        <n t="concat" i="cd4fb926-134c-4ff0-8960-7ecc0a4243be">
+          <t>
+            <v>Open </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Workspace &gt; Materials manager</v>
+            </t>
+          </n>
+          <t>
+            <v>, click </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Add files</v>
+            </t>
+          </n>
+          <t>
+            <v> and choose a paper. Review the proposed title, authors and date before accepting. A record in Materials can be cited in several notes; an attachment card alone does not create a citation.</v>
+          </t>
+        </n>
+        <n t="concat" i="0573e873-ae7c-461b-8714-355e1a7106d3">
+          <t>
+            <v>For a PDF with highlights, you can first enable a catalog in </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Edit &gt; Preferences &gt; Materials &gt; File Lookup</v>
+            </t>
+          </n>
+          <t>
+            <v>. ATHENA tries the oldest recoverable revision first. When annotations were appended, that revision may still match the published file. The catalog receives a file fingerprint, not the PDF. A rewritten PDF may no longer contain the original bytes. </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Identifier Lookup</v>
+            </t>
+          </n>
+          <t>
+            <v> controls searches by identifiers such as DOI or ISBN.</v>
+          </t>
+        </n>
+        <n t="concat" i="ef747f93-3370-465a-909f-f2d2f6ca8971">
+          <t>
+            <v>Return to the note, click after the statement and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Citation</v>
+            </t>
+          </n>
+          <t>
+            <v>. Find the record, select it and confirm. At the end of the note, start a new paragraph and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Insert &gt; Bibliography</v>
+            </t>
+          </n>
+          <t>
+            <v>. The list is built from the cited records.</v>
+          </t>
+        </n>
+        <n t="concat" i="105d9be9-1609-47ed-b9fa-d2985264e4d4">
+          <t>
+            <v>To include further reading without adding a citation in the text, right-click the bibliography and choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Add references</v>
+            </t>
+          </n>
+          <t>
+            <v>. Use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Refresh bibliography</v>
+            </t>
+          </n>
+          <t>
+            <v> after changing the records, or </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Citation style</v>
+            </t>
+          </n>
+          <t>
+            <v> to change their formatting.</v>
           </t>
         </n>
         <n t="concat" i="88b51105-b1c6-5250-8623-2b005abd5f3f">

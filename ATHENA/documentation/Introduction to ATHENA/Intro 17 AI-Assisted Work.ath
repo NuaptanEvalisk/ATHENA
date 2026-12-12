@@ -241,6 +241,24 @@
         <t i="fb2d4b0b-8ee2-5a06-97f5-b868d2aa5008">
           <v>Continuous RAG maintenance updates the retrieval index in the background when enabled. It consumes resources and may take time to catch up with recent edits. If semantic results are missing, check indexing status and configuration before concluding that a note does not exist. Content matching remains useful for an exact phrase.</v>
         </t>
+        <n t="section*" i="12e7a62b-a9cc-4380-ac4a-e74bfd8da127">
+          <t>
+            <v>When an agent needs to browse the document</v>
+          </t>
+        </n>
+        <n t="concat" i="221c3ac6-6b8b-41ec-b4bf-4d32a44cf758">
+          <t>
+            <v>Use </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>Ask AI</v>
+            </t>
+          </n>
+          <t>
+            <v> for a question about a selection. If an external agent needs to follow the structure of the current document, see Intro 19 for the optional MCP bridge. It can read an individual formula or slide in context without requiring you to export a whole file.</v>
+          </t>
+        </n>
         <n t="section*" i="3e785d91-5f54-5601-ad5f-ed5eb6702963">
           <t>
             <v>Control what you send and keep</v>
