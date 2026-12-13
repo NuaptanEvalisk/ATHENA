@@ -68,6 +68,7 @@ class QTMMcpProfile final: public QObject {
   }
   QString defaultCommands () const {
     return "root inspect get\nbuffer inspect get context\n"
+           "rehearsal inspect get summary\nrehearsal-slide inspect get\nrehearsal-visit inspect get\n"
            "document inspect get get_latex get_html\nnode inspect get get_latex get_html";
   }
   void start () {

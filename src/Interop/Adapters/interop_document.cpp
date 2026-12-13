@@ -14,7 +14,7 @@
 #include "Document/Convert/Generic/conversion_executor.hpp"
 #include "Document/Convert/Generic/enunciation_content.hpp"
 #include "Document/Model/document_node_model.hpp"
-#include "Document/Model/slide_page.hpp"
+#include "Document/Model/slide_outline.hpp"
 #include "Document/NodeContracts/builtin_contracts.hpp"
 #include "Interop/Adapters/interop_filesystem.hpp"
 #include "Document/Convert/Xml/document_file_codec.hpp"
@@ -243,6 +243,7 @@ class actor_document final: public document_source {
   const athena_actor_id actor;
   const athena_view_id view;
   const bool buffer_bound;
+  const std::string slide_root;
   node_result invoke (query_kind kind, const document_node& node,
                       const std::string& command= {}, const value& parameters= {}) const {
     if (!buffer_bound) check_vault ();
@@ -259,7 +260,8 @@ class actor_document final: public document_source {
     const auto captured_vault= vault;
     const bool require_file= !buffer_bound;
     auto continuation= actor_continuation_registry::instance ().store (
-      [answer, captured_vault, expected, source_view, require_file, kind, node, command, parameters] {
+      [answer, captured_vault, expected, source_view, require_file, kind, node, command, parameters,
+       slide=slide_root] {
         try {
           if (require_file && !vault_context_is_current (captured_vault)) throw std::runtime_error ("STALE: vault changed");
           auto* owner= current_execution_context ()->actor;
@@ -272,7 +274,22 @@ class actor_document final: public document_source {
           auto& nodes= owner->current_state ()->interop_nodes ();
           const auto target_node= node ? node : nodes.track (source, {});
           switch (kind) {
-            case query_kind::root: answer->result.node= nodes.track (source, {}); break;
+            case query_kind::root: {
+              if (slide.empty ()) { answer->result.node= target_node; break; }
+              // Resolve the UUID and acquire its node lease in the same actor
+              // turn. A deleted slide must never select its old neighbour.
+              for (int i=0; i<N(source); ++i) if (is_compound (source[i], "body", 1)) {
+                const athena::slides::deck_structure deck (source[i][0]);
+                for (const auto& row: deck.rows) if (athena::node::id (row.source) == slide) {
+                  document_node_path location {i, 0};
+                  for (path p= row.where; !is_nil (p); p= p->next) location.push_back (p->item);
+                  answer->result.node= nodes.track (source, location);
+                  break;
+                }
+                break;
+              }
+              break;
+            }
             case query_kind::properties: answer->result.data= nodes.properties (source, target_node); break;
             case query_kind::read: answer->result.data= nodes.read (source, target_node); break;
             case query_kind::children: answer->result.children= nodes.children (source, target_node); break;
@@ -325,8 +342,9 @@ public:
   actor_document (vault_context_handle vault, std::string filename,
                   athena_actor_id actor, athena_view_id view):
     document_source (std::move (vault), "online", std::move (filename)), actor (actor), view (view), buffer_bound (false) {}
-  explicit actor_document (athena_actor_id actor):
-    document_source ({}, "document", {}), actor (actor), view (ATHENA_NO_VIEW), buffer_bound (true) {}
+  explicit actor_document (athena_actor_id actor, std::string slide= {}):
+    document_source ({}, "document", {}), actor (actor), view (ATHENA_NO_VIEW),
+    buffer_bound (true), slide_root (std::move (slide)) {}
   std::pair<std::string, buffer_name_catalog::metadata> endpoint () const {
     for (const auto& entry: published_buffer_metadata ())
       if (entry.second.actor_id == actor) return entry;
@@ -342,9 +360,9 @@ public:
             {"url", entry.first}};
   }
   node_result query (query_kind kind, const document_node& node) const override { return invoke (kind, node); }
-  bool writable () const override { return true; }
+  bool writable () const override { return slide_root.empty (); }
   bool metadata_writable () const override {
-    return invoke (query_kind::metadata_writable, {}).data.get<bool> ();
+    return writable () && invoke (query_kind::metadata_writable, {}).data.get<bool> ();
   }
   value edit (const document_node& node, const std::string& command, const value& parameters) const override {
     return invoke (query_kind::edit, node, command, parameters).data;
@@ -913,5 +931,12 @@ binding buffer_document (std::uint64_t buffer_id) {
   auto source= std::make_shared<actor_document> (buffer_id);
   source->query (query_kind::properties, {});
   return std::make_shared<document_resource> (std::move (source), document_node {}, true);
+}
+binding read_only_slide (std::uint64_t buffer_id, const std::string& uuid) {
+  if (uuid.empty ()) return {};
+  auto source= std::make_shared<actor_document> (buffer_id, uuid);
+  auto node= source->query (query_kind::root, {}).node;
+  if (!node) return {};
+  return std::make_shared<document_resource> (std::move (source), std::move (node), false);
 }
 }

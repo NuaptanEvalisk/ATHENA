@@ -137,6 +137,9 @@ public:
       "update_properties", "assign_id"};
     offer ("root", read);
     offer ("buffer", read + QStringList {"context", "set_cursor", "insert_at_cursor"});
+    offer ("rehearsal", read + QStringList {"summary"});
+    offer ("rehearsal-slide", read);
+    offer ("rehearsal-visit", read);
     offer ("document", node + QStringList {"batch", "relocate_source_position"});
     offer ("node", node);
     offer ("vault", read + QStringList {"create_namespace", "propose_transformation", "transformation_status"});

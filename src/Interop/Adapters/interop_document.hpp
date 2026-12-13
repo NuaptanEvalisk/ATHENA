@@ -13,4 +13,5 @@
 namespace athena::interop {
 std::shared_ptr<const resolver> document_resolver ();
 binding buffer_document (std::uint64_t buffer_id);
+binding read_only_slide (std::uint64_t buffer_id, const std::string& uuid);
 }

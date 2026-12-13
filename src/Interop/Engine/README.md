@@ -439,6 +439,39 @@ against arbitrary external programs. Files are limited to 64 MiB, tree decoding
 to one million nodes and depth 256; the protocol's 8 MiB message limit still
 applies independently.
 
+## Rehearsal (read only)
+
+Resolve `@/buffers/@/rehearsal` (or use a stable buffer ID). The report handle
+pins the latest finished or interrupted run and its target at resolution time.
+Resolve again after a new run. Ordinary playback does not record timings.
+Closing the buffer makes data reads return `STALE`. No report is saved to disk.
+
+- `summary {}` on a `rehearsal` returns `available` (false until the first run),
+  `target_ms` (zero means unset), and, when available, `complete` (advanced past
+  the end), `duration_ms`, `slide_count`, `visited_slide_count`, `entry_count`,
+  `visit_count` and `average_slide_ms`. The average excludes covers and skipped
+  slides. The duration includes covers, but not pauses or page loading.
+- `get {}` on the report also includes the entire `slides` and `visits` arrays.
+  Grant only `summary` if the complete timing data should not be readable.
+- `@/buffers/@/rehearsal/slides/[8]` then `get {}` reads a `rehearsal-slide`.
+  This is index 8 in the recorded deck (zero-based, **including covers**),
+  not necessarily slide number 9. A normal slide has a one-based `number`.
+  A cover has `kind: "cover"`, its own `duration_ms`, heading `level`, and
+  `section_duration_ms` including nested sections. Zero visits means skipped.
+  `steps` sums each animation step across visits, starting with initial content.
+- `@/buffers/@/rehearsal/visits/[8]` then `get {}` reads a `rehearsal-visit`:
+  the ninth visit in playback order. Its `slide_index` indexes `slides`.
+  `start_ms` is elapsed rehearsal time at entry. A return to a slide is a
+  separate visit with its own duration and steps. Use `/slides/?` or
+  `/visits/?` to enumerate, e.g. `/slides/?($duration_ms > 60000)`.
+- `@/buffers/@/rehearsal/slides/[8]/source` then `get_latex {}`, `get_html {}`
+  or `get {}` reads the corresponding **current** source node, not a historical
+  copy. Resolution uses the recorded UUID (`id`), never a current page offset.
+  A missing UUID, deleted slide or ordinary paginated page has no source match.
+  This explicit link and its descendants use the normal `node` permission mask
+  but never permit edits. Recursive report searches do not follow this link.
+  When resolving across tickets, compare IDs if the user may have rehearsed again.
+
 ## CLI
 
 ### RAG queries
