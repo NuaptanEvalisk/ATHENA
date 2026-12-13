@@ -1,5 +1,5 @@
 // Copyright (C) 2026 ATHENA contributors. GPL-3.0-or-later.
-// Certificate provisioning for both presenter hosts; TLS termination for the Player.
+// Certificate provisioning and TLS termination for both presenter hosts.
 package main
 
 import (
@@ -180,27 +180,64 @@ func provision(dir string) (identity, error) {
 
 func run() error {
 	if len(os.Args) < 3 {
-		return fmt.Errorf("expected identity DIR or serve DIR BACKEND_PORT")
+		return fmt.Errorf("missing presenter TLS command or identity directory")
 	}
-	id, err := provision(os.Args[2])
-	if err != nil {
+	if os.Args[1] == "export-ca" {
+		if err := os.MkdirAll(os.Args[2], 0700); err != nil {
+			return err
+		}
+		root, _, err := presenterCA(os.Args[2])
+		if err != nil {
+			return err
+		}
+		_, err = os.Stdout.Write(root.Raw)
 		return err
 	}
 	if os.Args[1] == "identity" {
+		id, err := provision(os.Args[2])
+		if err != nil {
+			return err
+		}
 		return json.NewEncoder(os.Stdout).Encode(id)
 	}
-	if os.Args[1] != "serve" || len(os.Args) != 4 {
+	editor := os.Args[1] == "editor"
+	network, bind := "tcp4", "0.0.0.0:0"
+	var relayToken string
+	if editor {
+		if len(os.Args) != 8 {
+			return fmt.Errorf("expected editor DIR BACKEND_PORT ADDRESS PORT CERT KEY")
+		}
+		relayToken = os.Getenv("ATHENA_PRESENTER_RELAY_TOKEN")
+		if relayToken == "" {
+			return fmt.Errorf("missing presenter relay token")
+		}
+		if net.ParseIP(os.Args[4]).To4() == nil {
+			network = "tcp6"
+		}
+		bind = net.JoinHostPort(os.Args[4], os.Args[5])
+	} else if os.Args[1] != "serve" || len(os.Args) != 4 {
 		return fmt.Errorf("invalid presenter TLS command")
 	}
 	port, err := strconv.Atoi(os.Args[3])
 	if err != nil || port < 1 || port > 65535 {
 		return fmt.Errorf("invalid backend port")
 	}
-	pair, err := tls.X509KeyPair([]byte(id.Cert), []byte(id.Key))
+	automatic := !editor || (os.Args[6] == "" && os.Args[7] == "")
+	loadPair := func() (tls.Certificate, error) {
+		if !automatic {
+			return tls.LoadX509KeyPair(os.Args[6], os.Args[7])
+		}
+		id, err := provision(os.Args[2])
+		if err != nil {
+			return tls.Certificate{}, err
+		}
+		return tls.X509KeyPair([]byte(id.Cert), []byte(id.Key))
+	}
+	pair, err := loadPair()
 	if err != nil {
 		return err
 	}
-	ln, err := net.Listen("tcp4", "0.0.0.0:0")
+	ln, err := net.Listen(network, bind)
 	if err != nil {
 		return err
 	}
@@ -208,7 +245,11 @@ func run() error {
 	target := &url.URL{Scheme: "http", Host: net.JoinHostPort("127.0.0.1", strconv.Itoa(port))}
 	proxy := &httputil.ReverseProxy{Rewrite: func(r *httputil.ProxyRequest) {
 		r.SetURL(target)
-		if r.In.Header.Get("Origin") != "" {
+		if editor {
+			// The editor checks the original public Host and Origin together.
+			r.Out.Host = r.In.Host
+			r.Out.Header.Set("X-Athena-Presenter-Relay", relayToken)
+		} else if r.In.Header.Get("Origin") != "" {
 			r.Out.Header.Set("Origin", "https://"+target.Host)
 		}
 		ip, _, _ := net.SplitHostPort(r.In.RemoteAddr)
@@ -216,7 +257,7 @@ func run() error {
 	}}
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		addr := r.Context().Value(http.LocalAddrContextKey).(net.Addr)
-		if r.Host != addr.String() || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "https://"+r.Host) {
+		if !editor && (r.Host != addr.String() || (r.Header.Get("Origin") != "" && r.Header.Get("Origin") != "https://"+r.Host)) {
 			http.Error(w, "Unrecognized host or origin", http.StatusForbidden)
 			return
 		}
@@ -227,6 +268,9 @@ func run() error {
 	fmt.Println(ln.Addr().(*net.TCPAddr).Port)
 	var mu sync.Mutex
 	getCert := func(hello *tls.ClientHelloInfo) (*tls.Certificate, error) {
+		if !automatic {
+			return &pair, nil
+		}
 		mu.Lock()
 		defer mu.Unlock()
 		ip, _, err := net.SplitHostPort(hello.Conn.LocalAddr().String())
@@ -234,19 +278,17 @@ func run() error {
 			return nil, err
 		}
 		if pair.Leaf == nil || pair.Leaf.VerifyHostname(ip) != nil || time.Now().After(pair.Leaf.NotAfter) {
-			id, err := provision(os.Args[2])
+			next, err := loadPair()
 			if err != nil {
 				return nil, err
 			}
-			pair, err = tls.X509KeyPair([]byte(id.Cert), []byte(id.Key))
-			if err != nil {
-				return nil, err
-			}
+			pair = next
 		}
 		selected := pair
 		return &selected, nil
 	}
-	err = server.Serve(tls.NewListener(ln, &tls.Config{GetCertificate: getCert, MinVersion: tls.VersionTLS12}))
+	server.TLSConfig = &tls.Config{GetCertificate: getCert, MinVersion: tls.VersionTLS12}
+	err = server.ServeTLS(ln, "", "")
 	if err == http.ErrServerClosed {
 		return nil
 	}

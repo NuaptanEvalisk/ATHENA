@@ -25,7 +25,6 @@
 #include <QUrl>
 
 #include <algorithm>
-#include <array>
 #include <chrono>
 #include <cstring>
 #include <mutex>
@@ -50,23 +49,6 @@ QByteArray fresh_token () {
   return random.toHex ();
 }
 
-QString client_ip (MHD_Connection* connection) {
-  const auto* info= MHD_get_connection_info (
-    connection, MHD_CONNECTION_INFO_CLIENT_ADDRESS);
-  if (!info || !info->client_addr) return QStringLiteral ("Unknown");
-  const sockaddr* address= info->client_addr;
-  if (address->sa_family == AF_INET) {
-    const auto* v4= reinterpret_cast<const sockaddr_in*> (address);
-    return QHostAddress (ntohl (v4->sin_addr.s_addr)).toString ();
-  }
-  if (address->sa_family == AF_INET6) {
-    const auto* v6= reinterpret_cast<const sockaddr_in6*> (address);
-    Q_IPV6ADDR ipv6 {};
-    std::memcpy (ipv6.c, &v6->sin6_addr, 16);
-    return QHostAddress (ipv6).toString ();
-  }
-  return QStringLiteral ("Unknown");
-}
 
 const char* header (MHD_Connection* connection, const char* name) {
   return MHD_lookup_connection_value (connection, MHD_HEADER_KIND, name);
@@ -97,22 +79,24 @@ class PresenterPwaServer final {
   quint64 configuration_generation_= 0;
   bool approval_required_= true;
   bool previews_enabled_= true;
-  bool tls_= false;
+  QProcess relay_;
+  QByteArray relay_token_;
+  bool automatic_= false;
   bool active_= false;
   QString bind_address_;
+  QString certificate_path_, key_path_;
   QString asset_root_;
   quint16 port_= 0;
   QString result_= QStringLiteral ("Disabled");
   QStringList addresses_;
   QStringList interface_hosts_;
   QSet<QString> accepted_hosts_;
-  QByteArray cert_, private_key_;
-  sockaddr_storage socket_address_ {};
+  sockaddr_in backend_ {};
   MHD_Daemon* daemon_= nullptr;
 
   static MHD_Result respond (MHD_Connection* connection, unsigned status,
                              const QByteArray& bytes, const char* type,
-                             const QByteArray& cookie= {}, bool tls= false) {
+                             const QByteArray& cookie= {}) {
     MHD_Response* response= MHD_create_response_from_buffer (
       bytes.size (), const_cast<char*> (bytes.constData ()),
       MHD_RESPMEM_MUST_COPY);
@@ -121,7 +105,7 @@ class PresenterPwaServer final {
     MHD_add_response_header (response, "Cache-Control", "no-store, max-age=0");
     MHD_add_response_header (response, "X-Content-Type-Options", "nosniff");
     MHD_add_response_header (response, "X-Frame-Options", "DENY");
-    MHD_add_response_header (response, "Referrer-Policy", "no-referrer");
+    MHD_add_response_header (response, "Referrer-Policy", "same-origin");
     MHD_add_response_header (response, "Content-Security-Policy",
       "default-src 'self'; script-src 'self'; style-src 'self'; "
       "img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; "
@@ -129,8 +113,7 @@ class PresenterPwaServer final {
       "frame-ancestors 'none'");
     if (!cookie.isEmpty ()) {
       QByteArray value= "athena_presenter=" + cookie +
-        "; Path=/; HttpOnly; SameSite=Strict" +
-        (tls ? QByteArray ("; Secure") : QByteArray {});
+        "; Path=/; HttpOnly; SameSite=Strict; Secure";
       MHD_add_response_header (response, "Set-Cookie", value.constData ());
     }
     const MHD_Result result= MHD_queue_response (connection, status, response);
@@ -140,9 +123,9 @@ class PresenterPwaServer final {
 
   static MHD_Result json (MHD_Connection* connection, unsigned status,
                           const QJsonObject& object,
-                          const QByteArray& cookie= {}, bool tls= false) {
+                          const QByteArray& cookie= {}) {
     return respond (connection, status, http_bytes (object),
-                    "application/json; charset=utf-8", cookie, tls);
+                    "application/json; charset=utf-8", cookie);
   }
 
   static MHD_Result access (void* cls, MHD_Connection* connection,
@@ -171,6 +154,8 @@ class PresenterPwaServer final {
   }
 
   bool origin_allowed (MHD_Connection* connection, bool mutation) const {
+    const char* relay= header (connection, "X-Athena-Presenter-Relay");
+    if (!relay || relay_token_ != relay) return false;
     const char* raw_host= header (connection, "Host");
     if (!raw_host) return false;
     const QUrl host (QStringLiteral ("http://") + QString::fromLatin1 (raw_host));
@@ -179,12 +164,13 @@ class PresenterPwaServer final {
         (!host.path ().isEmpty () && host.path () != QStringLiteral ("/")))
       return false;
     const QString name= host.host ();
-    if (!accepted_hosts_.contains (name)) return false;
+    {
+      std::lock_guard guard (mutex_);
+      if (!accepted_hosts_.contains (name)) return false;
+    }
     const char* raw_origin= header (connection, "Origin");
     if (raw_origin) {
-      const QString expected= (tls_ ? QStringLiteral ("https://") :
-                                      QStringLiteral ("http://")) +
-                              QString::fromLatin1 (raw_host);
+      const QString expected= QStringLiteral ("https://") + QString::fromLatin1 (raw_host);
       if (QString::fromLatin1 (raw_origin).compare (
             expected, Qt::CaseInsensitive) != 0) return false;
     }
@@ -279,7 +265,7 @@ class PresenterPwaServer final {
       return respond (connection, MHD_HTTP_OK, file.readAll (), content_type);
     }
 
-    const QString peer= client_ip (connection);
+    const QString peer= QString::fromLatin1 (header (connection, "X-Athena-Presenter-Peer"));
     const char* cookie= MHD_lookup_connection_value (
       connection, MHD_COOKIE_KIND, "athena_presenter");
     const QByteArray token= cookie ? QByteArray (cookie) : QByteArray {};
@@ -323,7 +309,7 @@ class PresenterPwaServer final {
       const char* state= decision == client_session::decision::allowed ?
         "approved" : decision == client_session::decision::pending ?
         "pending" : "denied";
-      return json (connection, MHD_HTTP_OK, {{"state", state}}, assigned, tls_);
+      return json (connection, MHD_HTTP_OK, {{"state", state}}, assigned);
     }
 
     client_session::decision decision;
@@ -432,6 +418,18 @@ class PresenterPwaServer final {
   }
 
 public:
+  PresenterPwaServer () {
+    QObject::connect (&relay_, &QProcess::readyReadStandardError, &relay_, [this] {
+      if (active_)
+        qWarning ().noquote () << "Presenter HTTPS:" << QString::fromUtf8 (relay_.readAllStandardError ()).trimmed ();
+    });
+    QObject::connect (&relay_, &QProcess::finished, &relay_, [this] (int code) {
+      if (!active_) return;
+      result_= QStringLiteral ("Presenter HTTPS stopped (exit %1)").arg (code);
+      stop ();
+    });
+  }
+
   QStringList interfaceHosts () const {
     const QHostAddress address (bind_address_);
     QStringList hosts;
@@ -446,11 +444,35 @@ public:
     return hosts;
   }
   void refreshNetwork () {
-    if (active_ && interfaceHosts () != interface_hosts_) configure ();
+    if (!active_) return;
+    const auto hosts= interfaceHosts ();
+    if (hosts == interface_hosts_) return;
+    interface_hosts_= hosts;
+    addresses_.clear ();
+    QSet<QString> accepted;
+    for (const auto& host: hosts) {
+      accepted.insert (host);
+      QUrl endpoint;
+      endpoint.setScheme ("https");
+      endpoint.setHost (host);
+      if (port_ != 443) endpoint.setPort (port_);
+      endpoint.setPath ("/");
+      addresses_.append (endpoint.toString ());
+      if (QHostAddress (host).isLoopback ()) accepted.insert ("localhost");
+    }
+    result_= QStringLiteral ("Listening: ") + addresses_.join (", ") +
+      (automatic_ ? "\nPresenter CA: " + presenterRootCertificate () : QString {});
+    std::lock_guard guard (mutex_);
+    accepted_hosts_= std::move (accepted);
   }
   ~PresenterPwaServer () { stop (); }
 
   void stop () {
+    active_= false;
+    if (relay_.state () != QProcess::NotRunning) {
+      relay_.kill ();
+      relay_.waitForFinished ();
+    }
     if (daemon_) {
       MHD_stop_daemon (daemon_);
       daemon_= nullptr;
@@ -458,109 +480,82 @@ public:
     std::lock_guard<std::mutex> lock (mutex_);
     ++configuration_generation_;
     clients_.clear ();
-    active_= false;
     addresses_.clear ();
+    interface_hosts_.clear ();
     accepted_hosts_.clear ();
-    cert_.clear ();
-    private_key_.clear ();
+    relay_token_.clear ();
   }
 
   void configure () {
-    stop ();
     if (preference ("presenter pwa enabled", "off") != "on") {
+      stop ();
       result_= QStringLiteral ("Disabled");
       return;
     }
-    bind_address_= preference ("presenter pwa listen address", "127.0.0.1").trimmed ();
-    const QHostAddress address (bind_address_);
+    const QString bind= preference ("presenter pwa listen address", "127.0.0.1").trimmed ();
+    const QHostAddress address (bind);
     bool good_port= false;
     const int port= preference ("presenter pwa listen port", "48726")
       .toInt (&good_port);
+    const bool approval= preference ("presenter pwa require approval", "on") == "on";
+    const bool previews= preference ("presenter pwa previews", "on") == "on";
+    const QString cert_path= preference ("presenter pwa tls certificate", "");
+    const QString key_path= preference ("presenter pwa tls key", "");
+    // A preference reload or an unchanged editingFinished must not revoke
+    // controller sessions or restart a healthy listener.
+    if (active_ && bind == bind_address_ && port == port_ && approval == approval_required_ &&
+        previews == previews_enabled_ && cert_path == certificate_path_ && key_path == key_path_) return;
+    stop ();
     if (address.isNull () || !good_port || port < 1 || port > 65535) {
       result_= QStringLiteral ("Invalid address or port");
       return;
     }
+    bind_address_= bind;
     port_= quint16 (port);
-    approval_required_= preference ("presenter pwa require approval", "on") == "on";
-    previews_enabled_= preference ("presenter pwa previews", "on") == "on";
+    approval_required_= approval;
+    previews_enabled_= previews;
+    certificate_path_= cert_path;
+    key_path_= key_path;
     asset_root_= qEnvironmentVariable ("ATHENA_PATH") +
                  QStringLiteral ("/misc/pwa/presenter/");
-    const QString cert_path= preference ("presenter pwa tls certificate", "");
-    const QString key_path= preference ("presenter pwa tls key", "");
-    tls_= true;
-    const bool automatic= cert_path.isEmpty () && key_path.isEmpty ();
-    if (automatic) {
-      QProcess helper;
-      startPresenterTls (helper, "identity");
-      if (!helper.waitForFinished () || helper.exitCode () != 0) {
-        result_= "Cannot prepare presenter certificate: " +
-          (helper.exitCode () ? QString::fromUtf8 (helper.readAllStandardError ()) : helper.errorString ());
-        return;
-      }
-      const auto id= QJsonDocument::fromJson (helper.readAllStandardOutput ()).object ();
-      cert_= id["Cert"].toString ().toLatin1 ();
-      private_key_= id["Key"].toString ().toLatin1 ();
-    } else {
-      QFile certificate (cert_path), secret (key_path);
-      if (cert_path.isEmpty () || key_path.isEmpty () ||
-          !certificate.open (QIODevice::ReadOnly) ||
-          !secret.open (QIODevice::ReadOnly)) {
-        result_= QStringLiteral ("Cannot read HTTPS certificate/private key");
-        return;
-      }
-      cert_= certificate.readAll ();
-      private_key_= secret.readAll ();
+    automatic_= cert_path.isEmpty () && key_path.isEmpty ();
+    if (cert_path.isEmpty () != key_path.isEmpty ()) {
+      result_= QStringLiteral ("Provide both an HTTPS certificate and a private key");
+      return;
     }
-    if (MHD_is_feature_supported (MHD_FEATURE_TLS) != MHD_YES) {
-        result_= QStringLiteral ("libmicrohttpd was built without HTTPS support");
-        return;
-    }
-    std::memset (&socket_address_, 0, sizeof (socket_address_));
-    socklen_t address_length;
-    unsigned flags= MHD_USE_INTERNAL_POLLING_THREAD |
-                    MHD_USE_THREAD_PER_CONNECTION | MHD_USE_ERROR_LOG;
-    if (address.protocol () == QAbstractSocket::IPv6Protocol) {
-      flags|= MHD_USE_IPv6;
-      auto* v6= reinterpret_cast<sockaddr_in6*> (&socket_address_);
-      v6->sin6_family= AF_INET6;
-      v6->sin6_port= htons (port_);
-      const Q_IPV6ADDR bytes= address.toIPv6Address ();
-      std::memcpy (&v6->sin6_addr, bytes.c, 16);
-      address_length= sizeof (*v6);
-    }
-    else {
-      auto* v4= reinterpret_cast<sockaddr_in*> (&socket_address_);
-      v4->sin_family= AF_INET;
-      v4->sin_port= htons (port_);
-      v4->sin_addr.s_addr= htonl (address.toIPv4Address ());
-      address_length= sizeof (*v4);
-    }
-    flags|= MHD_USE_TLS;
-    interface_hosts_= interfaceHosts ();
-    for (const auto& host: interface_hosts_) {
-      accepted_hosts_.insert (host);
-      QUrl endpoint;
-      endpoint.setScheme ("https"); endpoint.setHost (host); endpoint.setPort (port_); endpoint.setPath ("/");
-      addresses_.append (endpoint.toString ());
-      if (QHostAddress (host).isLoopback ()) accepted_hosts_.insert ("localhost");
-    }
+
+    // The same Go TLS listener as Player owns the public socket. The private
+    // loopback hop must not accept spoofed controller addresses from local apps.
+    relay_token_= fresh_token ();
+    backend_.sin_family= AF_INET;
+    backend_.sin_addr.s_addr= htonl (INADDR_LOOPBACK);
     daemon_= MHD_start_daemon (
-      flags, port_, nullptr, nullptr, &access, this,
-      MHD_OPTION_SOCK_ADDR_LEN, address_length, &socket_address_,
+      MHD_USE_INTERNAL_POLLING_THREAD | MHD_USE_THREAD_PER_CONNECTION | MHD_USE_ERROR_LOG,
+      0, nullptr, nullptr, &access, this,
+      MHD_OPTION_SOCK_ADDR_LEN, socklen_t (sizeof (backend_)), &backend_,
       MHD_OPTION_CONNECTION_TIMEOUT, unsigned (15),
       MHD_OPTION_CONNECTION_LIMIT, unsigned (64),
       MHD_OPTION_NOTIFY_COMPLETED, &finished, this,
-      MHD_OPTION_HTTPS_MEM_CERT, cert_.constData (),
-      MHD_OPTION_HTTPS_MEM_KEY, private_key_.constData (),
       MHD_OPTION_END);
-    if (!daemon_) {
-      result_= QStringLiteral ("Could not listen on %1:%2").arg (bind_address_)
-        .arg (port_);
+    const auto* info= daemon_ ? MHD_get_daemon_info (daemon_, MHD_DAEMON_INFO_BIND_PORT) : nullptr;
+    if (!info || !info->port) {
+      result_= QStringLiteral ("Could not bind the presenter HTTP service on loopback");
+      stop ();
       return;
     }
-    result_= QStringLiteral ("Listening: ") + addresses_.join (", ") +
-      (automatic ? "\nPresenter CA: " + presenterRootCertificate () : QString {});
+    auto env= QProcessEnvironment::systemEnvironment ();
+    env.insert ("ATHENA_PRESENTER_RELAY_TOKEN", QString::fromLatin1 (relay_token_));
+    relay_.setProcessEnvironment (env);
+    startPresenterTls (relay_, "editor", {QString::number (info->port), address.toString (),
+      QString::number (port_), cert_path, key_path});
+    if (!relay_.waitForReadyRead (5000) || relay_.readLine ().trimmed ().toInt () != port_) {
+      const auto reason= QString::fromUtf8 (relay_.readAllStandardError ()).trimmed ();
+      result_= QStringLiteral ("Presenter HTTPS: ") + (reason.isEmpty () ? relay_.errorString () : reason);
+      stop ();
+      return;
+    }
     active_= true;
+    refreshNetwork ();
   }
 
   QString status () const { return result_; }

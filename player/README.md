@@ -65,7 +65,8 @@ GNUTLS stack on Windows, the Player uses upstream cpp-httplib v0.70.0
 (MIT, single header, see vendor/cpp-httplib/LICENSE). It serves the editor's
 original PWA assets and controller protocol, not a second phone client.
 The build uses Go to compile the local certificate helper (standard library
-only, BSD license); its standalone Player mode also provides the TLS listener.
+only, BSD license). Both applications use its HTTPS listener and forward
+requests to their respective HTTP servers on loopback.
 The packaged Player does not require a Go installation.
 ATHENA Player is GPL-3.0-or-later. Distributed Qt libraries retain their
 upstream licensing; MinGW runtime libraries retain their runtime exceptions.

@@ -1,6 +1,6 @@
 // Cache only the controller's application shell. Never cache credentials,
 // presentation pixels, state or navigation requests on a shared device.
-const version = 'athena-presenter-shell-v5';
+const version = 'athena-presenter-shell-v7';
 const shell = ['/', '/app.js', '/app.css', '/manifest.webmanifest', '/logo.svg', '/icon-192.png', '/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));

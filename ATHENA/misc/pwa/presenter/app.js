@@ -2,8 +2,8 @@
 
 const el = id => document.getElementById(id);
 const buttons = ['first','previous','next','last','black','laser','timerPause','timerReset','start','stop'];
-let connected = false;
 let approved = false;
+let pollTimer, polling;
 let lastRevision = '';
 let state = {active:false,page:0,count:0,finished:false,black:false,timerPaused:false,elapsedSeconds:0};
 let laserEnabled = false;
@@ -37,43 +37,40 @@ async function send(command, fields = {}) {
     });
     if (response.status === 401 || response.status === 403) {
       approved = false;
-      connected = false;
       note('Presenter permission is no longer valid.');
+      updateControls();
     } else if (!response.ok && response.status !== 429) {
       note('ATHENA rejected the command.');
     } else note('');
     return response.status;
-  } catch (_) { statusText('Disconnected','error'); }
+  } catch (error) {
+    statusText('Command failed','error');
+    note(error.message);
+  }
 }
 
-async function connect() {
-  try {
-    const response = await fetch('/api/connect', {
-      method:'POST', credentials:'same-origin', cache:'no-store',
+async function controllerStatus(signal) {
+  const options = {signal, cache:'no-store', credentials:'same-origin'};
+  const status = () => fetch('/api/status',options);
+  // An HTTP 401, not a transient network failure, means we need a session.
+  let response = await status();
+  if (response.status === 401) {
+    response = await fetch('/api/connect', {
+      ...options, method:'POST',
       headers:{'Content-Type':'application/json','X-Athena-Presenter':'1'},
       body:JSON.stringify({device:navigator.userAgentData?.platform || navigator.platform || 'Browser'})
     });
-    const result = await response.json();
-    connected = response.ok;
-    if (result.state === 'pending') {
-      statusText('Awaiting ATHENA approval');
-      note('A confirmation request is open on the computer running ATHENA.');
-    } else if (result.state === 'denied') {
-      statusText('Access denied','error');
-      note('This device was not approved. Re-enable the controller in Preferences to request again.');
-    } else if (result.state === 'approved') {
-      approved = true;
-      statusText('Connected','ready'); note('');
-    } else {
-      statusText('Unavailable','error');
-      note(result.error || 'Unable to connect.');
+    if (response.ok) {
+      const admission = await response.json();
+      if (admission.state !== 'approved') return admission;
+      response = await status();
     }
-  } catch (_) {
-    connected = false;
-    approved = false;
-    statusText('Disconnected','error');
-    note('The presenter service is unreachable. Check its listening address and network.');
   }
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(`HTTP ${response.status}: ${data.error || data.state || response.statusText}`);
+  }
+  return response.json();
 }
 
 function showClock(seconds) {
@@ -145,12 +142,15 @@ function updateControls() {
 }
 
 async function refresh() {
+  clearTimeout(pollTimer);
+  if (document.hidden || polling) return;
+  const request = polling = new AbortController();
+  const timeout = setTimeout(() => request.abort(), 8000);
+  let delay = 900;
   try {
-    if (!connected) await connect();
-    if (!connected) { updateControls(); return; }
-    const response = await fetch('/api/status', {cache:'no-store',credentials:'same-origin'});
-    const result = await response.json();
-    if (response.ok && (result.state === 'pending' || result.state === 'denied')) {
+    const result = await controllerStatus(request.signal);
+    if (request !== polling) return;
+    if (result.state === 'pending' || result.state === 'denied') {
       approved = false;
       statusText(result.state === 'pending' ? 'Awaiting ATHENA approval' : 'Access denied',
                  result.state === 'pending' ? '' : 'error');
@@ -159,14 +159,6 @@ async function refresh() {
         'ATHENA denied this device access.');
       updateControls();
       return;
-    }
-    if (!response.ok) {
-      approved = false;
-      if (response.status === 401) connected = false;
-      statusText(result.state === 'pending' ? 'Awaiting ATHENA approval' :
-                 result.state === 'denied' ? 'Access denied' : 'Disconnected',
-                 result.state === 'pending' ? '' : 'error');
-      updateControls(); return;
     }
     approved = true;
     statusText('Connected','ready');
@@ -182,12 +174,20 @@ async function refresh() {
       if (result.active && result.hasNext)
         loadPicture('next',lastRevision,true);
     }
-  } catch (_) {
-    connected = false;
+  } catch (error) {
+    if (request !== polling) return;
     approved = false;
-    statusText('Disconnected','error');
-    note('Connection lost — reconnecting automatically.');
+    lastRevision = '';
+    delay = 2500;
+    statusText('Reconnecting','error');
+    note(request.signal.aborted ? 'Presenter request timed out.' : error.message);
     updateControls();
+  } finally {
+    clearTimeout(timeout);
+    if (request === polling) {
+      polling = null;
+      if (!document.hidden) pollTimer = setTimeout(refresh,delay);
+    }
   }
 }
 
@@ -335,8 +335,14 @@ el('gyro').addEventListener('click', async () => {
 });
 el('recenter').addEventListener('click',recenter);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && motion) { stopMotion(); updateControls(); }
+  if (!document.hidden) { refresh(); return; }
+  clearTimeout(pollTimer);
+  polling?.abort();
+  polling = null;
+  if (motion) { stopMotion(); updateControls(); }
 });
+window.addEventListener('online',refresh);
+window.addEventListener('pageshow',refresh);
 
 document.addEventListener('keydown', event => {
   if (['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
@@ -354,5 +360,4 @@ if ('serviceWorker' in navigator && window.isSecureContext)
   navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
 if (!window.isSecureContext)
   el('installHint').textContent = 'For installable PWA support on a phone, serve over HTTPS with a certificate trusted by that phone.';
-setInterval(refresh,900);
 refresh();
