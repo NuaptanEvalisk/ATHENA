@@ -1306,12 +1306,35 @@ QTMPreferencesDialog::buildKeyboardPage () {
     if (!url.isEmpty ()) QApplication::clipboard ()->setText (url);
   });
   pwa->addRow (label ("Connect a device:"), presenterActions);
+  auto* exportCa= new QPushButton ("Export root certificate...", remote);
+  exportCa->setSizePolicy (QSizePolicy::Maximum, QSizePolicy::Fixed);
+  pwa->addRow (label ("Automatic HTTPS:"), exportCa);
+  auto refreshCa= [presenterCert, presenterKey, exportCa] {
+    const bool automatic= presenterCert->text ().isEmpty () && presenterKey->text ().isEmpty ();
+    exportCa->setEnabled (automatic);
+    exportCa->setToolTip (automatic ? "Export the public ATHENA Presenter CA certificate (.cer)" :
+                                      "A custom HTTPS certificate uses its own issuing authority.");
+  };
+  refreshCa ();
+  for (auto* field: {presenterCert, presenterKey})
+    QObject::connect (field, &QLineEdit::textChanged, exportCa, refreshCa);
+  QObject::connect (exportCa, &QPushButton::clicked, this, [this] {
+    QFileDialog dialog (this, "Export presenter root certificate",
+      QStandardPaths::writableLocation (QStandardPaths::DownloadLocation),
+      "DER certificate (*.cer)");
+    dialog.setAcceptMode (QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix ("cer");
+    dialog.selectFile ("ATHENA-Presenter-CA.cer");
+    if (!dialog.exec ()) return;
+    const auto error= qtm_presenter_pwa_export_ca (dialog.selectedFiles ().first ());
+    if (!error.isEmpty ()) QMessageBox::warning (this, "Export presenter root certificate", error);
+  });
   QLabel* presenterSecurity= new QLabel (
     "The server is off by default and listens only on 127.0.0.1 until you "
     "change the address (0.0.0.0 accepts LAN connections). Device approval "
     "is on by default. Leave the PEM fields blank for automatic HTTPS. "
-    "Install the Presenter CA shown above once on the phone. Changing LAN "
-    "addresses does not change the CA. "
+    "Install the exported root certificate once on the phone. On iPhone, "
+    "enable full trust under Settings > General > About > Certificate Trust Settings. "
     "All approvals are cleared when the server is restarted.", remote);
   presenterSecurity->setWordWrap (true);
   remote->layout ()->addWidget (presenterSecurity);

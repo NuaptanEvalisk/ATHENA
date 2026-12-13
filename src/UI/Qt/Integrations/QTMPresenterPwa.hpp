@@ -18,6 +18,7 @@ void qtm_presenter_pwa_initialize ();
 void qtm_presenter_pwa_configure ();
 QString qtm_presenter_pwa_status ();
 QStringList qtm_presenter_pwa_urls ();
+QString qtm_presenter_pwa_export_ca (const QString& destination);
 void qtm_presenter_pwa_publish (const QJsonObject& status,
                                 const QImage& current,
                                 const QImage& next);

@@ -20,6 +20,7 @@
 #include <QMessageBox>
 #include <QNetworkInterface>
 #include <QRandomGenerator>
+#include <QSaveFile>
 #include <QSet>
 #include <QTimer>
 #include <QUrl>
@@ -614,6 +615,21 @@ void qtm_presenter_pwa_configure () {
 }
 QString qtm_presenter_pwa_status () { return server ().status (); }
 QStringList qtm_presenter_pwa_urls () { return server ().urls (); }
+QString qtm_presenter_pwa_export_ca (const QString& destination) {
+  QProcess helper;
+  startPresenterTls (helper, "export-ca");
+  if (!helper.waitForFinished (5000) || helper.exitStatus () != QProcess::NormalExit ||
+      helper.exitCode () != 0) {
+    const auto reason= QString::fromUtf8 (helper.readAllStandardError ()).trimmed ();
+    return reason.isEmpty () ? helper.errorString () : reason;
+  }
+  const auto der= helper.readAllStandardOutput ();
+  if (der.isEmpty ()) return QStringLiteral ("Presenter TLS helper returned no certificate");
+  QSaveFile file (destination);
+  if (!file.open (QIODevice::WriteOnly) || file.write (der) != der.size () || !file.commit ())
+    return file.errorString ();
+  return {};
+}
 void qtm_presenter_pwa_publish (const QJsonObject& state,
                                  const QImage& current, const QImage& next) {
   server ().publish (state, current, next);
@@ -628,6 +644,7 @@ QString qtm_presenter_pwa_status () {
   return QStringLiteral ("libmicrohttpd is not available in this build");
 }
 QStringList qtm_presenter_pwa_urls () { return {}; }
+QString qtm_presenter_pwa_export_ca (const QString&) { return qtm_presenter_pwa_status (); }
 void qtm_presenter_pwa_publish (const QJsonObject&, const QImage&, const QImage&) {}
 void qtm_presenter_pwa_clear () {}
 
