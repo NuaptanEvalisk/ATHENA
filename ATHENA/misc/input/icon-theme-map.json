@@ -49,6 +49,10 @@
     "presentation-mode-customize": {
       "libreoffice": ["cmd/32/configuredialog.svg"]
     },
+    "chronometer": {
+      "libreoffice": ["cmd/32/diatime.svg"],
+      "theme": ["chronometer"]
+    },
     "application-exit": {
       "theme": ["application-exit"],
       "libreoffice": ["cmd/32/quit.svg"]

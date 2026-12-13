@@ -17,6 +17,7 @@
 #include "UI/Qt/Shell/QTMWindow.hpp"
 #include "UI/Qt/Document/QTMOutlinePane.hpp"
 #include "UI/Qt/Document/QTMThumbnailsPane.hpp"
+#include "UI/Qt/Document/QTMRehearsal.hpp"
 #include "UI/Qt/Document/QTMSlideMotionProperties.hpp"
 #include "UI/Qt/Document/QTMDocumentHistoryPane.hpp"
 #include "UI/Qt/Vault/QTMVaultExplorer.hpp"
@@ -405,6 +406,7 @@ static bool
 isPersistentAdsPane (const QString& name) {
   return name == "athena-outline-pane" ||
          name == "athena-thumbnails-pane" ||
+         name == "athena-rehearsal-pane" ||
          name == "athena-animations-pane" ||
          name == "athena-vault-explorer" ||
          name == "athena-namespace-explorer" ||
@@ -937,6 +939,7 @@ void QTMMainTabWindow::restoreAdsVisiblePanes() {
     QString name= rawName.trimmed();
     if (name == "athena-outline-pane") outline_pane_show ();
     else if (name == "athena-thumbnails-pane") thumbnails_pane_show ();
+    else if (name == "athena-rehearsal-pane") rehearsal_pane_show ();
     else if (name == "athena-animations-pane") animations_pane_show ();
     else if (vault_active() && name == "athena-vault-explorer")
       vault_show_explorer ();

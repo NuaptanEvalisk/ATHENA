@@ -35,6 +35,7 @@
 #include <QPushButton>
 #include <QScrollArea>
 #include <QSlider>
+#include <QStyle>
 #include <QTimer>
 #include <QTextDocument>
 #include <QTextOption>
@@ -72,6 +73,69 @@ struct slide_image {
   std::shared_ptr<const QTMSlideScene> scene;
 };
 
+class RehearsalClock final: public QWidget {
+  QLabel* times;
+  QToolButton* pause;
+  QPoint offset;
+protected:
+  void paintEvent (QPaintEvent*) override {
+    QPainter p (this);
+    p.setRenderHint (QPainter::Antialiasing);
+    QColor bg= palette ().window ().color ();
+    bg.setAlpha (232);
+    p.setBrush (bg);
+    p.setPen (palette ().mid ().color ());
+    p.drawRoundedRect (rect ().adjusted (0,0,-1,-1), 6, 6);
+  }
+  void mousePressEvent (QMouseEvent* event) override {
+    offset= event->position ().toPoint ();
+  }
+  void mouseMoveEvent (QMouseEvent* event) override {
+    if (event->buttons () & Qt::LeftButton)
+      place (pos () + event->position ().toPoint () - offset);
+  }
+public:
+  RehearsalClock (QWidget* parent, std::function<void(const QString&)> action):
+    QWidget (parent) {
+    auto* row= new QHBoxLayout (this);
+    row->setContentsMargins (10, 5, 6, 5);
+    times= new QLabel (this);
+    times->setAttribute (Qt::WA_TransparentForMouseEvents);
+    setCursor (Qt::SizeAllCursor);
+    row->addWidget (times);
+    const auto button= [&] (QStyle::StandardPixmap icon, QString tip, QString command) {
+      auto* b= new QToolButton (this);
+      b->setCursor (Qt::ArrowCursor);
+      b->setFocusPolicy (Qt::NoFocus);
+      b->setToolTip (tip);
+      b->setAccessibleName (tip);
+      b->setIcon (style ()->standardIcon (icon));
+      connect (b, &QToolButton::clicked, this, [action, command] { action (command); });
+      row->addWidget (b);
+      return b;
+    };
+    pause= button (QStyle::SP_MediaPause, tr ("Pause timer"), "timer-pause");
+    button (QStyle::SP_MediaSkipBackward, tr ("Restart this slide"), "timer-reset");
+    button (QStyle::SP_MediaStop, tr ("Finish rehearsal"), "end");
+    move (14,14);
+  }
+  void place (QPoint point) {
+    move (std::clamp (point.x (), 0, std::max (0, parentWidget ()->width ()-width ())),
+          std::clamp (point.y (), 0, std::max (0, parentWidget ()->height ()-height ())));
+  }
+  void refresh (qint64 current, qint64 total, bool paused) {
+    const auto text= tr ("%1  %2\nTotal  %3")
+      .arg (paused ? tr ("Paused") : tr ("Slide"), rehearsal_duration (current), rehearsal_duration (total));
+    if (times->text () == text) return;
+    times->setText (text);
+    pause->setIcon (style ()->standardIcon (paused ? QStyle::SP_MediaPlay : QStyle::SP_MediaPause));
+    pause->setToolTip (paused ? tr ("Resume timer") : tr ("Pause timer"));
+    pause->setAccessibleName (pause->toolTip ());
+    adjustSize ();
+    place (pos ());
+  }
+};
+
 class QTMSlideshowWindow final: public QWidget {
   athena_actor_id actor_;
   athena_view_id view_;
@@ -86,6 +150,8 @@ class QTMSlideshowWindow final: public QWidget {
   bool presenterTimerPaused_= false;
   QElapsedTimer presenterTimer_;
   qint64 pausedTimeMs_= 0;
+  std::unique_ptr<QTMRehearsalSession> rehearsal_;
+  RehearsalClock* clock_= nullptr;
   bool panZoom_= false;
   bool panning_= false;
   QPoint lastPointer_;
@@ -126,16 +192,20 @@ class QTMSlideshowWindow final: public QWidget {
   }
 
   void broadcastPresenter () const {
+    if (rehearsal_) clock_->refresh (rehearsal_->current (), rehearsal_->elapsed (), presenterTimerPaused_);
     if (!isCurrentPresenter ()) return;
     const auto image= [this] (int index) -> QImage {
       const auto it= images_.constFind (index);
       return it == images_.cend () ? QImage {} : it->pixels;
     };
-    const qint64 elapsed= presenterTimerPaused_ ? pausedTimeMs_ :
+    const qint64 elapsed= rehearsal_ ? rehearsal_->elapsed () : presenterTimerPaused_ ? pausedTimeMs_ :
       pausedTimeMs_ + presenterTimer_.elapsed ();
     const QJsonObject status {
       {"active", true}, {"page", page_+1}, {"count", count_},
       {"finished", finished_}, {"black", blackout_},
+      {"rehearsal", bool (rehearsal_)},
+      {"slideSeconds", rehearsal_ ? rehearsal_->current ()/1000.0 : 0.0},
+      {"canPrevious", page_ > 0 || completed_ > 0 || elapsed_ >= 0},
       {"timerPaused", presenterTimerPaused_},
       {"elapsedSeconds", double (elapsed)/1000.0}};
     qtm_presenter_pwa_publish (status, presenterImage_.isNull () ? image (page_) : presenterImage_,
@@ -214,6 +284,7 @@ class QTMSlideshowWindow final: public QWidget {
 
   void startBatch () {
     if (!timeline_ || completed_ >= int (timeline_->batches ().size ())) return;
+    if (rehearsal_) rehearsal_->changeStep (completed_+1);
     transitionRunning_= false;
     elapsed_= 0;
     motion_.setDuration (std::max (1, timeline_->batches ()[completed_].duration));
@@ -231,6 +302,21 @@ class QTMSlideshowWindow final: public QWidget {
     completed_= enterAtEnd_ ? int (timeline_->batches ().size ()) : 0;
     elapsed_= -1;
     showMotionState ();
+    if (rehearsal_) {
+      auto& names= rehearsal_->report.pages[page_].steps;
+      if (names.empty ()) {
+        names.push_back (tr ("Initial content").toStdString ());
+        for (const auto& batch: timeline_->batches ()) {
+          QStringList labels;
+          for (int i=batch.first; i<batch.end; ++i) {
+            const auto& name= scene->motion.frames[i].name;
+            if (!name.empty ()) labels.append (QString::fromStdString (name));
+          }
+          names.push_back ((labels.isEmpty () ? tr ("Step %1").arg (names.size ()) : labels.join (", ")).toStdString ());
+        }
+      }
+      rehearsal_->enter (page_, completed_);
+    }
     if (!enterAtEnd_ && previousImage_.isNull () && scene->motion.change.type != "none") {
       previousImage_= QImage (scene->full.size (), QImage::Format_ARGB32_Premultiplied);
       previousImage_.fill (Qt::black);
@@ -262,11 +348,13 @@ class QTMSlideshowWindow final: public QWidget {
       transitionRunning_= false;
       canvas_->setProgress (1);
       elapsed_= -1;
+      if (rehearsal_) rehearsal_->changeStep (completed_);
       showMotionState ();
     }
     else if (completed_ > 0) {
       --completed_;
       elapsed_= -1;
+      if (rehearsal_) rehearsal_->changeStep (completed_);
       showMotionState ();
     }
     else if (page_ > 0) go (page_-1, true);
@@ -395,6 +483,7 @@ class QTMSlideshowWindow final: public QWidget {
 
   void go (int index, bool atEnd= false) {
     if (index < 0 || index >= count_) return;
+    if (rehearsal_) rehearsal_->leave ();
     motion_.stop ();
     previousImage_= canvas_ ? canvas_->currentImage () : QImage ();
     transitionRunning_= false;
@@ -437,6 +526,7 @@ class QTMSlideshowWindow final: public QWidget {
     if (page_+1 < count_) go (page_+1);
     else {
       finished_= true;
+      if (rehearsal_) { close (); return; }
       if (controls_) controls_->hide ();
       update ();
       broadcastPresenter ();
@@ -725,12 +815,28 @@ protected:
   void resizeEvent (QResizeEvent* event) override {
     QWidget::resizeEvent (event);
     if (canvas_) canvas_->setGeometry (rect ());
+    if (clock_) clock_->place (clock_->pos ());
     positionControls ();
     resizeDebounce_.start ();
   }
 
   void closeEvent (QCloseEvent* event) override {
+    poll_.stop ();
     motion_.stop ();
+    if (rehearsal_) {
+      rehearsal_->leave ();
+      auto& report= rehearsal_->report;
+      report.complete= finished_;
+      if (!report.visits.empty ()) {
+        QList<QImage> thumbnails (count_);
+        for (auto it= images_.cbegin (); it != images_.cend (); ++it) {
+          auto& thumb= thumbnails[it.key ()];
+          thumb= it->pixels.scaled (240, 150, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        }
+        rehearsal_finished (actor_, std::move (report), std::move (thumbnails));
+      }
+      rehearsal_.reset ();
+    }
     // Restore the editor at the slide last presented, without permitting any
     // editing inside the separate read-only projection window.
     (void) buffer_actor::try_submit_to (
@@ -751,7 +857,8 @@ protected:
 
 public:
   QTMSlideshowWindow (athena_actor_id actor, athena_view_id view,
-                      int count, int initial, QList<QPair<QString,int>> sections, QHash<QString,int> targets):
+                      int count, int initial, QList<QPair<QString,int>> sections, QHash<QString,int> targets,
+                      QTMRehearsalPages rehearsal):
     actor_ (actor), view_ (view), count_ (count), sections_ (std::move (sections)), targets_ (std::move (targets)),
     page_ (std::clamp (initial, 0, count-1)),
     panZoom_ (slideshow_option ("slideshow pan zoom", "off")),
@@ -798,6 +905,14 @@ public:
       if (pendingPage_ < 0) pollFrames ();
     });
     makeControls ();
+    if (!rehearsal.empty ()) {
+      setWindowTitle (tr ("ATHENA - Rehearsal"));
+      rehearsal_= std::make_unique<QTMRehearsalSession> (std::move (rehearsal));
+      clock_= new RehearsalClock (this, [this] (const QString& command) {
+        presenterAction (command, {});
+      });
+      clock_->refresh (0, 0, false);
+    }
     poll_.setInterval (60);
     connect (&poll_, &QTimer::timeout, this, [this] {
       if (!resizeDebounce_.isActive ()) pollFrames ();
@@ -843,12 +958,20 @@ public:
       update ();
     }
     else if (command == QStringLiteral ("timer-reset")) {
+      if (rehearsal_) {
+        if (pageLoaded_) {
+          rehearsal_->discardVisit ();
+          go (page_);
+        }
+        return true;
+      }
       presenterTimer_.restart ();
       pausedTimeMs_= 0;
       presenterTimerPaused_= false;
     }
     else if (command == QStringLiteral ("timer-pause")) {
-      if (!presenterTimerPaused_) pausedTimeMs_+= presenterTimer_.elapsed ();
+      if (rehearsal_) rehearsal_->setPaused (!presenterTimerPaused_);
+      else if (!presenterTimerPaused_) pausedTimeMs_+= presenterTimer_.elapsed ();
       else presenterTimer_.restart ();
       presenterTimerPaused_= !presenterTimerPaused_;
     }
@@ -886,12 +1009,14 @@ void qtm_slideshow_accept_scene (athena_actor_id actor, athena_view_id view,
 
 void
 qtm_slideshow_open (athena_actor_id actor, athena_view_id view,
-                     int page_count, int initial_page, QList<QPair<QString,int>> sections, QHash<QString,int> targets) {
+                     int page_count, int initial_page, QList<QPair<QString,int>> sections, QHash<QString,int> targets,
+                     QTMRehearsalPages rehearsal) {
   if (actor == ATHENA_NO_ACTOR || view == ATHENA_NO_VIEW || page_count < 1)
     return;
   // Explicitly separate top-level window. Never reparent or replace the
   // original Buffer Editor, which remains a normal editable document.
-  try { new QTMSlideshowWindow (actor, view, page_count, initial_page, std::move (sections), std::move (targets)); }
+  try { new QTMSlideshowWindow (actor, view, page_count, initial_page,
+    std::move (sections), std::move (targets), std::move (rehearsal)); }
   catch (const std::exception& failure) {
     QMessageBox::warning (QApplication::activeWindow (), "Slideshow", QString::fromUtf8 (failure.what ()));
   }

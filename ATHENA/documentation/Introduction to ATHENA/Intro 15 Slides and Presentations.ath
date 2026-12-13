@@ -893,6 +893,43 @@
         <t i="a0950fc7-83f7-5031-9a77-ec4eb8f0a9f4">
           <v>The editor shows all objects so that you can edit them. PDF export records the successive states of the talk, including section covers and animation steps. For example, the statement alone and the statement with its proof can occupy two PDF pages even though the slide number stays the same. Use Intro 13 to arrange those pages on a handout.</v>
         </t>
+        <n t="section*" i="e30d06c0-7d38-4357-82c6-8950c8b72b19">
+          <t>
+            <v>Rehearse a talk</v>
+          </t>
+        </n>
+        <n t="concat" i="50324818-3762-46fb-84a9-89470a9ec94a">
+          <t>
+            <v>Choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Start slideshow &gt; Rehearse from beginning</v>
+            </t>
+          </n>
+          <t>
+            <v>. To practice just the proof in the middle of a talk, place the cursor on its first slide and choose Rehearse from current page instead. Drag the clock out of the way if it covers your text. It shows the time on this visit and the total for the talk.</v>
+          </t>
+        </n>
+        <t i="844bac09-df20-4b09-962b-a49a98e126e3">
+          <v>Pause the timer for a break. A black screen does not pause it. Restart slide discards just this visit and plays the slide again from the beginning. You can also use the phone controller for these actions. Finish the last slide or press Esc to review a partial run.</v>
+        </t>
+        <n t="concat" i="e6380167-0fb4-4d7c-8a73-378fd6572011">
+          <t>
+            <v>The report opens automatically. To return to it, choose </v>
+          </t>
+          <n t="menu">
+            <t>
+              <v>View &gt; Rehearsal</v>
+            </t>
+          </n>
+          <t>
+            <v>. The strip follows the order in which you visited slides. Hover over a segment for its times. Below it, each slide has one row with all visits added together. Expand a row for visits and animation steps. Click a thumbnail to edit that slide. Section totals include the cover and nested sections.</v>
+          </t>
+        </n>
+        <t i="a1ef974c-f875-4484-8024-645e58d16bf9">
+          <v>For a 20-minute talk with ten slides, set Target duration to 20 minutes. A slide longer than two minutes turns amber; one longer than three turns red. The target never advances slides for you. Only the latest rehearsal is kept, until you close the document. Ordinary playback leaves the report alone.</v>
+        </t>
         <n t="section*" i="950c6848-8b42-431c-b920-641710805fd9">
           <t>
             <v>Take the talk to another computer</v>

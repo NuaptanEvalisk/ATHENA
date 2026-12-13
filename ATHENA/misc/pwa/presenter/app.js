@@ -113,7 +113,7 @@ function updateControls() {
   buttons.forEach(id => {el(id).disabled = !approved || (!state.active && id !== 'start');});
   el('start').disabled = !approved || state.active;
   el('first').disabled = !active || state.page <= 1;
-  el('previous').disabled = !active || state.page <= 1;
+  el('previous').disabled = !active || !(state.canPrevious ?? (state.page > 1));
   el('last').disabled = !active || state.page >= state.count;
   el('jumpPage').disabled = !active;
   el('seek').disabled = !active;
@@ -126,7 +126,12 @@ function updateControls() {
   el('slideLabel').textContent = !active ? 'Waiting for slideshow' :
     state.finished ? 'End of slideshow' : `Slide ${state.page} of ${state.count}`;
   el('elapsed').textContent = showClock(state.elapsedSeconds);
-  el('timerState').textContent = state.timerPaused ? 'Timer paused' : 'Elapsed';
+  const rehearsal = active && state.rehearsal;
+  el('timerState').textContent = rehearsal ?
+    `${state.timerPaused ? 'Paused' : 'Slide'} ${showClock(state.slideSeconds)}` :
+    state.timerPaused ? 'Timer paused' : 'Elapsed';
+  el('timerReset').textContent = rehearsal ? '↺ Restart slide' : '↺ Reset timer';
+  el('stop').textContent = rehearsal ? 'Finish rehearsal' : 'End slideshow';
   el('timerPause').textContent = state.timerPaused ? '▶ Resume timer' : '⏸ Pause timer';
   el('black').textContent = state.black ? '□ Show slide' : '⬛ Black screen';
   el('black').classList.toggle('active',Boolean(state.black));

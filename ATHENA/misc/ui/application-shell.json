@@ -224,6 +224,26 @@
       "help": "Show the paginated preview pane for Paper, Slideshow, Book, and Panorama"
     },
     {
+      "id": "view.rehearsal",
+      "dock": "athena-rehearsal-pane",
+      "label": "Rehearsal",
+      "category": "View",
+      "icon": "chronometer",
+      "help": "Review time spent on each slide in the last rehearsal"
+    },
+    {
+      "id": "view.rehearse-from-beginning",
+      "label": "Rehearse from beginning",
+      "category": "View",
+      "help": "Time a slideshow rehearsal from the first slide"
+    },
+    {
+      "id": "view.rehearse-from-current",
+      "label": "Rehearse from current page",
+      "category": "View",
+      "help": "Time a slideshow rehearsal starting at the current page"
+    },
+    {
       "id": "view.slideshow-from-beginning",
       "label": "Start slideshow — From beginning",
       "category": "View",
@@ -1905,7 +1925,10 @@
           "label": "Start slideshow",
           "items": [
             {"command": "view.slideshow-from-beginning"},
-            {"command": "view.slideshow-from-current"}
+            {"command": "view.slideshow-from-current"},
+            {"separator": true},
+            {"command": "view.rehearse-from-beginning"},
+            {"command": "view.rehearse-from-current"}
           ]
         },
         {"separator": true},
@@ -1913,6 +1936,7 @@
         { "command": "workspace.namespace-explorer" },
         { "command": "view.outline" },
         { "command": "view.thumbnails" },
+        { "command": "view.rehearsal" },
         { "command": "view.document-history" },
         { "command": "view.neighborhoods" },
         { "separator": true },

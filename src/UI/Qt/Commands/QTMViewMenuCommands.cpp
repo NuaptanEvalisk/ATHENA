@@ -85,24 +85,20 @@ QTMCommandRegistry::registerViewMenuCommands () {
     state.enabled= true;
     return state;
   };
-  registerBehavior (
-    "view.slideshow-from-beginning", QTMCommandScope::Editor,
-    [slideshow_state] (const QTMCommandContext& context) {
-      if (!slideshow_state (context).enabled) return false;
-      return static_cast<bool> (buffer_actor::try_submit_to (
-        context.lastDocument.actor, actor_command_kind::start_slideshow,
-        context.lastDocument.view, ATHENA_NO_BLOB, ATHENA_NO_BLOB,
-        EXECUTION_CAPABILITY_BUFFER, 0));
-    }, slideshow_state);
-  registerBehavior (
-    "view.slideshow-from-current", QTMCommandScope::Editor,
-    [slideshow_state] (const QTMCommandContext& context) {
-      if (!slideshow_state (context).enabled) return false;
-      return static_cast<bool> (buffer_actor::try_submit_to (
-        context.lastDocument.actor, actor_command_kind::start_slideshow,
-        context.lastDocument.view, ATHENA_NO_BLOB, ATHENA_NO_BLOB,
-        EXECUTION_CAPABILITY_BUFFER, 1));
-    }, slideshow_state);
+  const auto playback= [this, slideshow_state] (const char* id, bool current, bool rehearse) {
+    registerBehavior (id, QTMCommandScope::Editor,
+      [=] (const QTMCommandContext& context) {
+        if (!slideshow_state (context).enabled) return false;
+        return static_cast<bool> (buffer_actor::try_submit_to (
+          context.lastDocument.actor, actor_command_kind::start_slideshow,
+          context.lastDocument.view, ATHENA_NO_BLOB, ATHENA_NO_BLOB,
+          EXECUTION_CAPABILITY_BUFFER, current, rehearse));
+      }, slideshow_state);
+  };
+  playback ("view.slideshow-from-beginning", false, false);
+  playback ("view.slideshow-from-current", true, false);
+  playback ("view.rehearse-from-beginning", false, true);
+  playback ("view.rehearse-from-current", true, true);
 
   registerProvider (
     "view-controls", QTMCommandScope::Editor,
