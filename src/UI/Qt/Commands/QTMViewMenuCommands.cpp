@@ -9,6 +9,7 @@
 #include "UI/Qt/Commands/QTMCommandRegistry.hpp"
 #include "UI/Qt/Commands/QTMCommandRegistryInternal.hpp"
 #include "UI/Qt/Editor/QTMReverseHierarchyGraph.hpp"
+#include "UI/Qt/Document/QTMSlideshowWindow.hpp"
 #include "App/Runtime/buffer_actor.hpp"
 #include "boot.hpp"
 #include "vault.hpp"
@@ -71,16 +72,7 @@ QTMCommandRegistry::registerViewMenuCommands () {
   const auto slideshow_state= [] (const QTMCommandContext& context) {
     QTMCommandState state;
     if (!context.lastDocument.has_view ()) return state;
-    const auto* endpoint= find_actor_ui_endpoint (context.lastDocument.view);
-    if (!endpoint) return state;
-    const auto document= endpoint->document_menu_state ();
-    if (!document.ready) return state;
-    const QString mode= qs (document.page_rendering);
-    if (mode != QStringLiteral ("beamer") &&
-        mode != QStringLiteral ("slideshow") &&
-        mode != QStringLiteral ("paper") &&
-        mode != QStringLiteral ("book") &&
-        mode != QStringLiteral ("panorama")) return state;
+    if (!qtm_slideshow_available (context.lastDocument.view)) return state;
     state.available= true;
     state.enabled= true;
     return state;

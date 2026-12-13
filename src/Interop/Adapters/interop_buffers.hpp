@@ -12,6 +12,7 @@
 
 namespace athena::interop {
 std::shared_ptr<const resolver> buffers_resolver ();
+binding buffer_slideshow (std::uint64_t id);
 binding buffer_rehearsal (std::uint64_t id);
 std::shared_ptr<const resolver> rehearsal_resolver ();
 }

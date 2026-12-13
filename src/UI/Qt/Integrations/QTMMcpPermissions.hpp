@@ -137,6 +137,8 @@ public:
       "update_properties", "assign_id"};
     offer ("root", read);
     offer ("buffer", read + QStringList {"context", "set_cursor", "insert_at_cursor"});
+    offer ("slideshow", read + QStringList {"start", "rehearse", "next", "previous",
+      "jump", "pause", "resume", "restart_slide", "end"});
     offer ("rehearsal", read + QStringList {"summary"});
     offer ("rehearsal-slide", read);
     offer ("rehearsal-visit", read);

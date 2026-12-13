@@ -7,6 +7,7 @@
 #include "UI/Qt/Document/QTMSlideCanvas.hpp"
 #include "UI/Qt/Editor/QTMRenderService.hpp"
 #include "App/Runtime/buffer_actor.hpp"
+#include "App/Runtime/actor_ui_bridge.hpp"
 #include "UI/Qt/Integrations/QTMPresenterPwa.hpp"
 #include "UI/Qt/Commands/QTMCommandRegistry.hpp"
 #include "UI/Qt/Shell/QTMMainTabWindow.hpp"
@@ -198,16 +199,15 @@ class QTMSlideshowWindow final: public QWidget {
       const auto it= images_.constFind (index);
       return it == images_.cend () ? QImage {} : it->pixels;
     };
-    const qint64 elapsed= rehearsal_ ? rehearsal_->elapsed () : presenterTimerPaused_ ? pausedTimeMs_ :
-      pausedTimeMs_ + presenterTimer_.elapsed ();
+    const auto state= playbackState ();
     const QJsonObject status {
       {"active", true}, {"page", page_+1}, {"count", count_},
       {"finished", finished_}, {"black", blackout_},
       {"rehearsal", bool (rehearsal_)},
-      {"slideSeconds", rehearsal_ ? rehearsal_->current ()/1000.0 : 0.0},
+      {"slideSeconds", state.visit/1000.0},
       {"canPrevious", page_ > 0 || completed_ > 0 || elapsed_ >= 0},
       {"timerPaused", presenterTimerPaused_},
-      {"elapsedSeconds", double (elapsed)/1000.0}};
+      {"elapsedSeconds", state.elapsed/1000.0}};
     qtm_presenter_pwa_publish (status, presenterImage_.isNull () ? image (page_) : presenterImage_,
                                page_+1 < count_ ? image (page_+1) : QImage {});
   }
@@ -932,6 +932,17 @@ public:
     broadcastPresenter ();
   }
 
+  athena_actor_id actorId () const { return actor_; }
+
+  QTMSlideshowState playbackState () const {
+    const auto elapsed= rehearsal_ ? rehearsal_->elapsed () :
+      pausedTimeMs_ + (presenterTimerPaused_ ? 0 : presenterTimer_.elapsed ());
+    return {true, pageLoaded_, finished_, bool (rehearsal_), presenterTimerPaused_,
+      motion_.state () == QAbstractAnimation::Running, page_+1, count_,
+      completed_ + (elapsed_ >= 0 ? 1 : 0), timeline_ ? int (timeline_->batches ().size ()) : 0,
+      elapsed, rehearsal_ ? rehearsal_->current () : 0};
+  }
+
   bool presenterAction (const QString& command, const QJsonObject& args) {
     if (command == QStringLiteral ("next")) next ();
     else if (command == QStringLiteral ("previous"))
@@ -957,13 +968,13 @@ public:
       pointerVisible_= false;
       update ();
     }
+    else if (command == QStringLiteral ("restart_slide")) {
+      if (rehearsal_) rehearsal_->discardVisit ();
+      go (page_);
+    }
     else if (command == QStringLiteral ("timer-reset")) {
       if (rehearsal_) {
-        if (pageLoaded_) {
-          rehearsal_->discardVisit ();
-          go (page_);
-        }
-        return true;
+        return !pageLoaded_ || presenterAction ("restart_slide", {});
       }
       presenterTimer_.restart ();
       pausedTimeMs_= 0;
@@ -1007,19 +1018,57 @@ void qtm_slideshow_accept_scene (athena_actor_id actor, athena_view_id view,
     if (window) window->acceptScene (actor, view, session, serial, index, requested, scene);
 }
 
+bool qtm_slideshow_available (athena_view_id view) {
+  const auto* endpoint= find_actor_ui_endpoint (view);
+  if (!endpoint) return false;
+  const auto document= endpoint->document_menu_state ();
+  const auto& mode= document.page_rendering;
+  return document.ready && (mode == "beamer" || mode == "slideshow" ||
+    mode == "paper" || mode == "book" || mode == "panorama");
+}
+
+static QTMSlideshowWindow*
+openPresenter (athena_actor_id actor, athena_view_id view, QTMSlideshowPlan plan) {
+  return new QTMSlideshowWindow (actor, view, plan.count, plan.initial,
+    std::move (plan.sections), std::move (plan.targets), std::move (plan.rehearsal));
+}
+
 void
-qtm_slideshow_open (athena_actor_id actor, athena_view_id view,
-                     int page_count, int initial_page, QList<QPair<QString,int>> sections, QHash<QString,int> targets,
-                     QTMRehearsalPages rehearsal) {
-  if (actor == ATHENA_NO_ACTOR || view == ATHENA_NO_VIEW || page_count < 1)
+qtm_slideshow_open (athena_actor_id actor, athena_view_id view, QTMSlideshowPlan plan) {
+  if (actor == ATHENA_NO_ACTOR || view == ATHENA_NO_VIEW || plan.count < 1)
     return;
   // Explicitly separate top-level window. Never reparent or replace the
   // original Buffer Editor, which remains a normal editable document.
-  try { new QTMSlideshowWindow (actor, view, page_count, initial_page,
-    std::move (sections), std::move (targets), std::move (rehearsal)); }
+  try { openPresenter (actor, view, std::move (plan)); }
   catch (const std::exception& failure) {
     QMessageBox::warning (QApplication::activeWindow (), "Slideshow", QString::fromUtf8 (failure.what ()));
   }
+}
+
+QTMSlideshowState
+qtm_slideshow_control (athena_actor_id actor, const QString& command, int page,
+                       athena_view_id view, QTMSlideshowPlan plan) {
+  QPointer<QTMSlideshowWindow> window;
+  for (auto it= presenter_windows.crbegin (); it != presenter_windows.crend (); ++it)
+    if (*it && (*it)->actorId () == actor) { window= *it; break; }
+  if (command == "get") return window ? window->playbackState () : QTMSlideshowState {};
+  if (command == "start" || command == "rehearse") {
+    if (window) throw std::logic_error ("This buffer is already presenting");
+    if (!plan.count || !qtm_slideshow_available (view))
+      throw std::logic_error ("No playable pages in this view");
+    return openPresenter (actor, view, std::move (plan))->playbackState ();
+  }
+  if (!window) throw std::logic_error ("No slideshow for this buffer");
+  const auto state= window->playbackState ();
+  if (!state.loaded && (command == "next" || command == "previous" || command == "restart_slide"))
+    throw std::logic_error ("Page is loading; wait for loaded before navigating");
+  if (command == "pause" || command == "resume") {
+    if (state.paused != (command == "pause")) window->presenterAction ("timer-pause", {});
+  }
+  else if (!window->presenterAction (command, {{"page", page}}))
+    throw std::invalid_argument ("Invalid playback command or page");
+  // Closing removes the window synchronously, before WA_DeleteOnClose runs.
+  return window && presenter_windows.contains (window) ? window->playbackState () : QTMSlideshowState {};
 }
 
 void

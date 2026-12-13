@@ -439,6 +439,37 @@ against arbitrary external programs. Files are limited to 64 MiB, tree decoding
 to one million nodes and depth 256; the protocol's 8 MiB message limit still
 applies independently.
 
+## Live slideshow control
+
+Resolve `@/buffers/@/slideshow` or `@/buffers/[ID]/slideshow`. This handle stays
+bound to that buffer even if focus changes. It addresses its most recently
+opened slideshow window, not a presentation in a different buffer. Use
+`inspect {}` to discover commands. Grant `slideshow inspect get` for observation
+and add only the desired control commands to the resource mask.
+
+- `start {}` presents from the beginning; `rehearse {}` starts a timed run.
+  Either accepts `{"current":true}` for the editor position or `{"page":3}` for
+  a specific page. Use slideshow or paginated rendering. An existing presentation
+  for that buffer must be ended before starting another.
+- `get {}` and successful controls return the current state. When `active` is
+  true, `page` runs from 1 through `count`, **including section covers**. Wait
+  for `loaded` before stepping. `step` is 0 for initial content and runs through
+  `step_count`; `animating` includes page transitions. `finished` indicates the end
+  screen. `rehearsal`, `paused`, `elapsed_ms` and `visit_ms` describe the clock;
+  visit time is zero outside rehearsal.
+- `next {}` and `previous {}` follow presenter steps, including animations.
+  `jump {"page":3}` goes straight to a playback page. `restart_slide {}` replays
+  the page and, in rehearsal, discards just the current visit.
+- `pause {}` and `resume {}` set the timer state idempotently, not the animation
+  state. `end {}` closes the window. Ending a rehearsal after a displayed page
+  publishes a partial report; advancing past the last page completes the run.
+  Resolve `@/buffers/[ID]/rehearsal` again to read the new report.
+
+Await each operation before sending the next. For example, resolve the slideshow,
+issue `rehearse {"page":3}`, poll `get {}` until loaded, then issue `next {}`.
+An absent session or premature step returns `CONFLICT`; a closed buffer is
+`STALE`. A control grant does not grant access to reports or document content.
+
 ## Rehearsal (read only)
 
 Resolve `@/buffers/@/rehearsal` (or use a stable buffer ID). The report handle

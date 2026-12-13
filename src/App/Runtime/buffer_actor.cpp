@@ -513,6 +513,78 @@ unregister_actor (athena_actor_id id) noexcept {
 
 } // namespace
 
+#ifdef QTTEXMACS
+QTMSlideshowPlan
+qtm_slideshow_prepare (editor_rep* editor, bool current, bool rehearse, int page) {
+  auto* typeset= dynamic_cast<edit_typeset_rep*> (editor);
+  if (!typeset || !editor->ui_endpoint) return {};
+  const auto manifest= make_thumbnail_manifest (editor, typeset);
+  if (manifest.pages.empty ()) return {};
+  const athena::slides::deck_structure deck (editor->the_buffer ());
+  int initial= 0;
+  if (current) {
+    initial= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
+      std::min (deck.row_at (editor->the_path () / editor->the_buffer_path ()),
+                std::max (0, deck.playback_count ()-1)) : presentation_page_index ();
+    if (!(manifest.flags & THUMBNAIL_MANIFEST_SLIDES)) {
+      const actor_viewport_snapshot vp= editor->ui_endpoint->viewport ();
+      const double zoom= editor->ui_endpoint->zoom_factor ();
+      const double mag= zoom/std_shrinkf;
+      if (mag > 0 && std::isfinite (mag)) {
+        const double x= (double (vp.visible_x1)+vp.visible_x2)/(2*mag);
+        const double y= (double (vp.visible_y1)+vp.visible_y2)/(2*mag);
+        double best= std::numeric_limits<double>::infinity ();
+        for (int i=0; i<int (manifest.pages.size ()); ++i) {
+          const auto& page= manifest.pages[i];
+          const double dx= x < page.x1 ? page.x1-x :
+                           x > page.x2 ? x-page.x2 : 0;
+          const double dy= y < page.y1 ? page.y1-y :
+                           y > page.y2 ? y-page.y2 : 0;
+          const double distance= dx*dx+dy*dy;
+          if (distance < best) { best= distance; initial= i; }
+        }
+      }
+    }
+  }
+  const int pageCount= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
+    deck.playback_count () : static_cast<int> (manifest.pages.size ());
+  if (page > pageCount) throw std::invalid_argument ("Page exceeds playback count");
+  if (page) initial= page-1;
+  typeset->prepare_slideshow_pages ();
+  QTMRehearsalPages rehearsal;
+  if (rehearse) {
+    rehearsal.resize (pageCount);
+    for (int i=0; i<pageCount; ++i) {
+      auto& page= rehearsal[i];
+      page.number= i+1;
+      if (!(manifest.flags & THUMBNAIL_MANIFEST_SLIDES)) continue;
+      const auto& row= deck.rows[i];
+      page.level= row.level;
+      page.number= row.slide+1;
+      page.id= athena::node::id (row.source);
+      const string title= row.level ? athena_heading_title (row.source) :
+        athena_plain_text_projection (
+          athena::slides::value (row.source, {"title", "", ""}, {}));
+      page.title.assign (title.data (), N(title));
+      if (page.title.empty () && !row.level && athena::slides::kind (row.source) == "outline")
+        page.title= "Outline";
+    }
+  }
+  QList<QPair<QString,int>> sections;
+  QHash<QString,int> targets;
+  const tree entries= deck.outline (true);
+  for (int i=0; i<N(entries); ++i) {
+    const string target= entries[i][4]->label;
+    targets.insert (QString::fromUtf8 (target.data (), N(target)), as_int (entries[i][2]));
+    if (entries[i][3] != "false") continue;
+    const string label= entries[i][0]->label;
+    sections.append ({QString (2*(as_int (entries[i][1])-1), ' ') +
+      QString::fromUtf8 (label.data (), N(label)), as_int (entries[i][2])});
+  }
+  return {pageCount, initial, std::move (sections), std::move (targets), std::move (rehearsal)};
+}
+#endif
+
 struct buffer_actor::implementation {
   struct actor_view {
     int legacy_number;
@@ -2077,74 +2149,11 @@ buffer_actor::dispatch (actor_command_record& command) {
   }
   case actor_command_kind::start_slideshow: {
 #ifdef QTTEXMACS
-    auto* typeset= dynamic_cast<edit_typeset_rep*> (editor);
-    if (!typeset || !editor->ui_endpoint) break;
-    const bool rehearse= command.argument[1] != 0;
-    const auto manifest= make_thumbnail_manifest (editor, typeset);
-    if (manifest.pages.empty ()) break;
-    typeset->prepare_slideshow_pages ();
-    const athena::slides::deck_structure deck (editor->the_buffer ());
-    int initial= 0;
-    if (command.argument[0]) {
-      initial= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
-        std::min (deck.row_at (editor->the_path () / editor->the_buffer_path ()),
-                  std::max (0, deck.playback_count ()-1)) : presentation_page_index ();
-      if (!(manifest.flags & THUMBNAIL_MANIFEST_SLIDES)) {
-        const actor_viewport_snapshot vp= editor->ui_endpoint->viewport ();
-        const double zoom= editor->ui_endpoint->zoom_factor ();
-        const double mag= zoom/std_shrinkf;
-        if (mag > 0 && std::isfinite (mag)) {
-          const double x= (double (vp.visible_x1)+vp.visible_x2)/(2*mag);
-          const double y= (double (vp.visible_y1)+vp.visible_y2)/(2*mag);
-          double best= std::numeric_limits<double>::infinity ();
-          for (int i=0; i<int (manifest.pages.size ()); ++i) {
-            const auto& page= manifest.pages[i];
-            const double dx= x < page.x1 ? page.x1-x :
-                             x > page.x2 ? x-page.x2 : 0;
-            const double dy= y < page.y1 ? page.y1-y :
-                             y > page.y2 ? y-page.y2 : 0;
-            const double distance= dx*dx+dy*dy;
-            if (distance < best) { best= distance; initial= i; }
-          }
-        }
-      }
-    }
-    const int pageCount= (manifest.flags & THUMBNAIL_MANIFEST_SLIDES) ?
-      deck.playback_count () : static_cast<int> (manifest.pages.size ());
-    std::vector<athena::rehearsal::page> rehearsal;
-    if (rehearse) {
-      rehearsal.resize (pageCount);
-      for (int i=0; i<pageCount; ++i) {
-        auto& page= rehearsal[i];
-        page.number= i+1;
-        if (!(manifest.flags & THUMBNAIL_MANIFEST_SLIDES)) continue;
-        const auto& row= deck.rows[i];
-        page.level= row.level;
-        page.number= row.slide+1;
-        page.id= athena::node::id (row.source);
-        const string title= row.level ? athena_heading_title (row.source) :
-          athena_plain_text_projection (
-            athena::slides::value (row.source, {"title", "", ""}, {}));
-        page.title.assign (title.data (), N(title));
-        if (page.title.empty () && !row.level && athena::slides::kind (row.source) == "outline")
-          page.title= "Outline";
-      }
-    }
-    QList<QPair<QString,int>> sections;
-    QHash<QString,int> targets;
-    const tree entries= deck.outline (true);
-    for (int i=0; i<N(entries); ++i) {
-      const string target= entries[i][4]->label;
-      targets.insert (QString::fromUtf8 (target.data (), N(target)), as_int (entries[i][2]));
-      if (entries[i][3] != "false") continue;
-      const string label= entries[i][0]->label;
-      sections.append ({QString (2*(as_int (entries[i][1])-1), ' ') +
-        QString::fromUtf8 (label.data (), N(label)), as_int (entries[i][2])});
-    }
+    auto plan= qtm_slideshow_prepare (editor, command.argument[0], command.argument[1]);
+    if (!plan.count) break;
     (void) editor->ui_endpoint->publish_continuation (
-      [actorId=id_, targetView=command.view_id, pageCount, initial, sections, targets,
-       rehearsal=std::move (rehearsal)] () mutable {
-        qtm_slideshow_open (actorId, targetView, pageCount, initial, sections, targets, std::move (rehearsal));
+      [actorId=id_, targetView=command.view_id, plan=std::move (plan)] () mutable {
+        qtm_slideshow_open (actorId, targetView, std::move (plan));
       });
 #endif
     break;

@@ -140,6 +140,8 @@ public:
     auto state= std::dynamic_pointer_cast<const traversal> (req.state);
     auto base= std::dynamic_pointer_cast<const buffer_resource> (req.basepoint->accessor);
     if (state && state->step == traversal::phase::candidate) {
+      if (state->domain == "slideshow" && req.basepoint->accessor->type () == "slideshow")
+        return visit_candidate (req, *state, out, false);
       if (!base || state->domain != "buffer") return resolver_outcome::irrelevant;
       return visit_candidate (req, *state, out);
     }
@@ -147,22 +149,26 @@ public:
       return resolver_outcome::irrelevant;
     const auto& s= req.selectors.at (req.offset);
     if (base) {
-      // Scoped buffer traversal does not enter the document or rehearsal domain.
+      // Scoped buffer traversal does not enter child domains.
       if (state && !state->domain.empty ()) return resolver_outcome::miss;
       const bool direct= !state && s.type == selector::kind::name &&
-        (s.name == "document" || s.name == "rehearsal");
+        (s.name == "document" || s.name == "rehearsal" || s.name == "slideshow");
       if (!direct && !state && s.type != selector::kind::local &&
           s.type != selector::kind::scoped && s.type != selector::kind::recursive)
         return resolver_outcome::irrelevant;
       if (!s.positions.empty ()) throw std::invalid_argument ("Use a following selector for buffer subresources");
       auto budget= state ? state->budget : std::make_shared<traversal_budget> (s.limits);
       if (traversal_stopped (req, *budget, out)) return resolver_outcome::miss;
-      if (direct) out.publish (s.name == "document" ? buffer_document (base->id) :
-                               buffer_rehearsal (base->id), req.offset + 1);
+      if (direct) {
+        if (s.name == "document") out.publish (buffer_document (base->id), req.offset + 1);
+        else if (s.name == "slideshow") out.publish (buffer_slideshow (base->id), req.offset + 1);
+        else out.publish (buffer_rehearsal (base->id), req.offset + 1);
+      }
       else {
         const auto depth= state ? state->depth + 1 : 1;
         publish_candidate (out, buffer_document (base->id), req.offset, budget, depth, "document");
         publish_candidate (out, buffer_rehearsal (base->id), req.offset, budget, depth, "rehearsal");
+        publish_candidate (out, buffer_slideshow (base->id), req.offset, budget, depth, "slideshow");
       }
     }
     else {
