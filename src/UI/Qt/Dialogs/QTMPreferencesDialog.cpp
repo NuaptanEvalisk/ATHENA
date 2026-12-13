@@ -1254,32 +1254,17 @@ QTMPreferencesDialog::buildKeyboardPage () {
 
   QWidget* remote= make_page ();
   QFormLayout* pwa= add_section (remote, "Presenter PWA");
-  QCheckBox* enablePresenter= add_toggle (pwa, "presenter pwa enabled");
-  QLineEdit* presenterAddress= add_line_edit (pwa, "presenter pwa listen address");
-  QLineEdit* presenterPort= add_line_edit (pwa, "presenter pwa listen port");
-  QCheckBox* approvePresenter= add_toggle (pwa, "presenter pwa require approval");
-  QCheckBox* previewPresenter= add_toggle (pwa, "presenter pwa previews");
+  add_toggle (pwa, "presenter pwa enabled");
+  add_line_edit (pwa, "presenter pwa listen address");
+  add_line_edit (pwa, "presenter pwa listen port");
+  add_toggle (pwa, "presenter pwa require approval");
+  add_toggle (pwa, "presenter pwa previews");
   QLineEdit* presenterCert= add_line_edit (pwa, "presenter pwa tls certificate");
   QLineEdit* presenterKey= add_line_edit (pwa, "presenter pwa tls key");
   auto* presenterStatus= new QLabel (remote);
+  presenterStatus->setTextFormat (Qt::PlainText);
   presenterStatus->setWordWrap (true);
   presenterStatus->setTextInteractionFlags (Qt::TextSelectableByMouse);
-  const QPointer<QLabel> presenterStatusOwner (presenterStatus);
-  auto refreshPresenter= [presenterStatusOwner] {
-    if (presenterStatusOwner)
-      presenterStatusOwner->setText (qtm_presenter_pwa_status ());
-  };
-  refreshPresenter ();
-  auto settingsChanged= [refreshPresenter] {
-    QTimer::singleShot (0, qApp, [refreshPresenter] {
-      qtm_presenter_pwa_configure ();
-      refreshPresenter ();
-    });
-  };
-  for (QCheckBox* setting: {enablePresenter, approvePresenter, previewPresenter})
-    QObject::connect (setting, &QCheckBox::toggled, this, settingsChanged);
-  for (QLineEdit* setting: {presenterAddress, presenterPort, presenterCert, presenterKey})
-    QObject::connect (setting, &QLineEdit::editingFinished, this, settingsChanged);
   pwa->addRow (label ("Controller status:"), presenterStatus);
   auto* presenterActions= new QWidget (remote);
   auto* presenterButtons= new QHBoxLayout (presenterActions);
@@ -1289,6 +1274,19 @@ QTMPreferencesDialog::buildKeyboardPage () {
   presenterButtons->addWidget (openPresenter);
   presenterButtons->addWidget (copyPresenter);
   presenterButtons->addStretch ();
+  auto refreshPresenter= [presenterStatus, openPresenter, copyPresenter] {
+    const QString status= qtm_presenter_pwa_status ();
+    if (presenterStatus->text () != status) presenterStatus->setText (status);
+    const bool listening= !qtm_presenter_pwa_urls ().isEmpty ();
+    openPresenter->setEnabled (listening);
+    copyPresenter->setEnabled (listening);
+  };
+  refreshPresenter ();
+  auto* statusTimer= new QTimer (presenterStatus);
+  QObject::connect (statusTimer, &QTimer::timeout, presenterStatus, [presenterStatus, refreshPresenter] {
+    if (presenterStatus->isVisible ()) refreshPresenter ();
+  });
+  statusTimer->start (500);
   auto chooseUrl= [this] () -> QString {
     const QStringList urls= qtm_presenter_pwa_urls ();
     if (urls.isEmpty ()) return {};

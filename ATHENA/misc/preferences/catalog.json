@@ -825,6 +825,7 @@
     },
     {
       "key": "presenter pwa enabled", "type": "boolean", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "off",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 0,
@@ -833,6 +834,7 @@
     },
     {
       "key": "presenter pwa listen address", "type": "string", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "127.0.0.1",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 1,
@@ -841,6 +843,7 @@
     },
     {
       "key": "presenter pwa listen port", "type": "string", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "48726",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 2,
@@ -849,6 +852,7 @@
     },
     {
       "key": "presenter pwa require approval", "type": "boolean", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "on",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 3,
@@ -857,6 +861,7 @@
     },
     {
       "key": "presenter pwa previews", "type": "boolean", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "on",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 4,
@@ -865,6 +870,7 @@
     },
     {
       "key": "presenter pwa tls certificate", "type": "string", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 5,
@@ -873,6 +879,7 @@
     },
     {
       "key": "presenter pwa tls key", "type": "string", "scope": "active",
+      "callback": "presenter-pwa",
       "default": "",
       "ui": {"category": "Input", "tab": "Remote Control",
               "section": "Presenter PWA", "order": 6,

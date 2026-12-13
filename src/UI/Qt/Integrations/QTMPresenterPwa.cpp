@@ -588,18 +588,30 @@ PresenterPwaServer& server () {
   return value;
 }
 
+QTimer* reconfigure= nullptr;
+
 } // namespace
 
 void qtm_presenter_pwa_initialize () {
+  // A vault swaps the whole active preference set and notifies every key.
+  // Coalesce those notifications on the GUI thread, after the swap.
+  reconfigure= new QTimer (qApp);
+  reconfigure->setSingleShot (true);
+  QObject::connect (reconfigure, &QTimer::timeout, qApp, [] { server ().configure (); });
   server ().configure ();
   auto* network= new QTimer (qApp);
   QObject::connect (network, &QTimer::timeout, qApp, [] { server ().refreshNetwork (); });
   network->start (5000);
   QObject::connect (qApp, &QCoreApplication::aboutToQuit, qApp, [] {
+    reconfigure->stop ();
+    reconfigure= nullptr;
     server ().stop ();
   });
 }
-void qtm_presenter_pwa_configure () { server ().configure (); }
+void qtm_presenter_pwa_configure () {
+  if (qt_defer_to_main_thread (qtm_presenter_pwa_configure)) return;
+  if (reconfigure) reconfigure->start (0);
+}
 QString qtm_presenter_pwa_status () { return server ().status (); }
 QStringList qtm_presenter_pwa_urls () { return server ().urls (); }
 void qtm_presenter_pwa_publish (const QJsonObject& state,

@@ -14,6 +14,7 @@
 #include "new_window.hpp"
 #include "new_buffer.hpp"
 #include "QTMPreferencesDialog.hpp"
+#include "UI/Qt/Integrations/QTMPresenterPwa.hpp"
 #include "qt_utilities.hpp"
 #include <QStringList>
 #include "Document/Convert/Tex/latex_picture_fallback.hpp"
@@ -76,6 +77,7 @@ void application_preference_notify (string key) {
   for (const auto& handler: handlers)
     if (callback == handler.name) { handler.invoke (key, value); return; }
   if (callback == "notify-restart") athena_notify_restart ();
+  else if (callback == "notify-presenter-pwa") qtm_presenter_pwa_configure ();
   else if (callback == "notify-viewport-follow") notify_viewport_follow ();
   else if (callback == "notify-fold-table-of-contents") windows_refresh ("");
   else if (callback == "notify-informative-flags" && is_server_started ())
