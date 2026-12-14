@@ -420,37 +420,60 @@ run_native_editor_command (editor_rep* editor,
   return true;
 }
 
+string
+body_location (const athena::document_node::source_path& where) {
+  string result= "body";
+  for (int index: where) result << "/" << as_string (index);
+  return result;
+}
+
+void
+report_rejected_source (url name, const athena::document_node::diagnostic& error) {
+  std_warning << "Source replacement rejected for " << name << " at "
+              << body_location (error.where) << string (error.property.c_str ())
+              << ": " << string (error.detail.c_str ()) << LF;
+}
+
 std::unique_ptr<athena::document_node::source_identity_state>
-replacement_node_identities (const tree& document, const tree& body) {
+replacement_node_identities (url name, const tree& document, const tree& body) {
   auto next= std::make_unique<athena::document_node::source_identity_state> ();
-  const auto contexts= prepare_document_source_contracts (document);
+  const auto contexts= prepare_document_source_contracts (document, name);
   const auto errors= next->initialize_complete (
     body, athena::contracts::builtin_contracts (),
     athena::document_node::standard_source_role, {}, contexts);
   if (!errors.empty ()) {
-    std_warning << "Source replacement rejected: "
-                << string (errors.front ().detail.c_str ()) << LF;
+    report_rejected_source (name, errors.front ());
     return {};
   }
   return next;
 }
 
 std::unique_ptr<athena::document_node::source_identity_state>
-prepare_replacement_node_identities (const tree& document, tree& body) {
-  const auto contexts= prepare_document_source_contracts (document);
+prepare_replacement_node_identities (url name, const tree& document, tree& body,
+                                     bool loading= false) {
+  const auto contexts= prepare_document_source_contracts (document, name);
+  std::set<std::string> unresolved;
+  auto recover= [&] (const std::string& tag, const athena::document_node::source_path& where) {
+    if (!loading) return false;
+    if (unresolved.insert (tag).second)
+      std_warning << "Undefined macro '" << string (tag.c_str ()) << "' in "
+                  << name << " at " << body_location (where) << " (style: "
+                  << extract (document, "style") << "). Preserving its arguments "
+                  << "as source. Check the document's style packages and preamble." << LF;
+    return true;
+  };
   auto assigned= athena::document_node::assign_detached_source_ids (
     body, athena::contracts::builtin_contracts (), athena::document_node::standard_source_role,
     [] (const athena::document_node::identity_request&) {
       return athena::node::new_id ();
-    }, {}, contexts);
+    }, {}, contexts, recover);
   if (!assigned.ok ()) {
-    std_warning << "Source replacement rejected: "
-                << string (assigned.diagnostics.front ().detail.c_str ()) << LF;
+    report_rejected_source (name, assigned.diagnostics.front ());
     return {};
   }
   body= *assigned.body;
   auto next= std::make_unique<athena::document_node::source_identity_state> ();
-  next->adopt_complete_assignment (body, std::move (assigned.owners));
+  next->adopt_complete_assignment (body, std::move (assigned.owners), std::move (unresolved));
   return next;
 }
 
@@ -933,7 +956,7 @@ buffer_actor::apply_saved_document (const std::string& expected_storage,
   tree body= detach_data (source, data);
   if (athena::node::id (body) !=
       athena::node::id (subtree (state.document, state.root_path))) return false;
-  auto identities= replacement_node_identities (source, body);
+  auto identities= replacement_node_identities (state.name, source, body);
   if (!identities) return false;
   auto storage= publish ();
   if (!storage) return false;
@@ -1781,7 +1804,7 @@ buffer_actor::dispatch (actor_command_record& command) {
       if (version != athena::document::xml_storage_version::v1 &&
           !impl_->state.node_identities) {
         auto identities= replacement_node_identities (
-          impl_->state.source_envelope,
+          impl_->state.name, impl_->state.source_envelope,
           subtree (impl_->state.document, impl_->state.root_path));
         if (!identities)
           throw std::invalid_argument ("Node-model source does not have a complete identity baseline");
@@ -1816,7 +1839,8 @@ buffer_actor::dispatch (actor_command_record& command) {
       tree body= detach_data (document, projected);
       // Node-model XML permits anonymous source nodes. Complete their identities on
       // the detached baseline, retaining all persisted IDs and properties.
-      identities= prepare_replacement_node_identities (document, body);
+      identities= prepare_replacement_node_identities (
+        impl_->state.name, document, body, source_v2 || source_v3);
       if (!identities) break;
       document= change_doc_attr (document, "body", std::move (body));
     }
@@ -1849,7 +1873,7 @@ buffer_actor::dispatch (actor_command_record& command) {
     std::unique_ptr<athena::document_node::source_identity_state> identities;
     if (impl_->state.node_identities) {
       identities= prepare_replacement_node_identities (
-        attach_data (body, impl_->state.data), body);
+        impl_->state.name, attach_data (body, impl_->state.data), body);
       if (!identities) break;
     }
     assign (subtree (impl_->state.document, impl_->state.root_path),

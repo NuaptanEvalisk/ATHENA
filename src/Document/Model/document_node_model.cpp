@@ -171,7 +171,8 @@ role_declaration native_roles (const tree& source,
 
 role_declaration roles_for (const tree& source, const contracts::contract_scope& descriptors,
                             const role_resolver& resolve, const source_path& where,
-                            const source_contract_preparation& contexts= {}) {
+                            const source_contract_preparation& contexts= {},
+                            const missing_macro_policy& recover= {}) {
   if (excluded (source)) return {semantic_role::data, "", {}};
   if (is_func (source, WITH) || is_func (source, STYLE_WITH) ||
       is_func (source, VAR_STYLE_WITH)) {
@@ -244,9 +245,14 @@ role_declaration roles_for (const tree& source, const contracts::contract_scope&
           "Source-entry contract is not prepared for " + bytes (as_string (L(source))));
   const auto& source_contracts= builtin ? contracts::builtin_contracts () :
     prepared ? *prepared : descriptors;
-  if (!athena::contracts::editing_query {source_contracts}.contains (as_string (L(source))))
-    fail (where, issue::unsupported_ambiguous_role, "No native or explicit body-role contract for " +
-          bytes (as_string (L(source))));
+  if (!athena::contracts::editing_query {source_contracts}.contains (as_string (L(source)))) {
+    const auto name= bytes (as_string (L(source)));
+    // Reserve existing IDs throughout the subtree via identity_audit, but
+    // do not invent semantic roles for arguments of an undefined macro.
+    if (prepared && recover && recover (name, where))
+      return {semantic_role::content, "", std::vector<child_role> (N(source), child_role::data)};
+    fail (where, issue::unsupported_ambiguous_role, "No native or explicit body-role contract for " + name);
+  }
   const auto& info= source_contracts.resolve (L(source));
   if (!info.layout.accepts (N(source)))
     fail (where, issue::unsupported_ambiguous_role, "Arity does not match node contract");
@@ -305,6 +311,7 @@ class identity_planner {
   const contracts::contract_scope& descriptors;
   const role_resolver& resolve;
   source_contract_preparation contexts;
+  missing_macro_policy recover;
   traversal_budget budget;
   source_path where;
   source_path scope;
@@ -346,7 +353,7 @@ class identity_planner {
       }
       return;
     }
-    const auto contract= roles_for (source, descriptors, resolve, where, contexts);
+    const auto contract= roles_for (source, descriptors, resolve, where, contexts, recover);
     if (contract.role == semantic_role::data) return;
     if (contract.role == semantic_role::enunciation)
       candidates.push_back ({where, identity_role::enunciation, contract.category});
@@ -368,8 +375,10 @@ class identity_planner {
 
 public:
   identity_planner (const contracts::contract_scope& value, const role_resolver& resolver,
-                    limits limit, source_contract_preparation prepare= {}):
-    descriptors (value), resolve (resolver), contexts (std::move (prepare)), budget {limit} {}
+                    limits limit, source_contract_preparation prepare= {},
+                    missing_macro_policy missing= {}):
+    descriptors (value), resolve (resolver), contexts (std::move (prepare)),
+    recover (std::move (missing)), budget {limit} {}
   std::vector<identity_request> inspect (const tree& body, source_path selected= {},
                                          int first_root_child= 0) {
     scope= std::move (selected);
@@ -818,7 +827,7 @@ std::optional<role_declaration> standard_source_role (const tree& source) {
 identity_result assign_detached_source_ids (
     const tree& body, const contracts::contract_scope& descriptors, const role_resolver& roles,
     const identity_allocator& allocate, limits budget,
-    const source_contract_preparation& contexts) {
+    const source_contract_preparation& contexts, const missing_macro_policy& recover) {
   identity_result result;
   try {
     if (!is_func (body, DOCUMENT))
@@ -827,7 +836,7 @@ identity_result assign_detached_source_ids (
       if (tagged (body[i], "body") || tagged (body[i], "TeXmacs"))
         fail ({i}, issue::invalid_body, "Extract the body from the file envelope first");
     auto reserved= identity_audit (budget).inspect (body, &result.owners);
-    const auto candidates= identity_planner (descriptors, roles, budget, contexts).inspect (body);
+    const auto candidates= identity_planner (descriptors, roles, budget, contexts, recover).inspect (body);
     std::vector<assigned_identity> pending;
     for (const auto& request: candidates) {
       if (!node::id (at (body, request.where)).empty ()) continue;
@@ -900,13 +909,15 @@ std::vector<diagnostic> source_identity_state::initialize (const tree& body, lim
 }
 
 void source_identity_state::adopt_complete_assignment (const tree& body,
-    std::map<source_path, std::set<std::string>> validated_owners) {
+    std::map<source_path, std::set<std::string>> validated_owners,
+    std::set<std::string> unresolved) {
   std::map<std::string, source_path> indexed;
   for (const auto& [where, ids]: validated_owners)
     for (const auto& id: ids)
       if (!indexed.emplace (id, where).second)
         throw std::logic_error ("Assigned identity baseline contains duplicate IDs");
   owners= std::move (validated_owners);
+  unresolved_macros= std::move (unresolved);
   locations= std::move (indexed);
   committed_children.clear ();
   committed_children.reserve (N(body));
@@ -969,7 +980,13 @@ identity_edit_plan source_identity_state::prepare (const tree& body, const contr
     const int begin= suffix ? first_changed : 0;
     if (suffix) plan.root_suffix_begin= begin;
     // Classify the ancestry first, validating the selected path before access.
-    const auto candidates= identity_planner (descriptors, roles, budget, contexts).inspect (body, *dirty, begin);
+    // A structural edit may revisit a macro that was missing on load. Always
+    // prefer its real contract if a style change has since supplied one.
+    const auto recovered= [this] (const std::string& name, const source_path&) {
+      return unresolved_macros.contains (name);
+    };
+    const auto candidates= identity_planner (descriptors, roles, budget, contexts, recovered)
+      .inspect (body, *dirty, begin);
     std::map<source_path, std::set<std::string>> local;
     std::set<std::string> reserved;
     if (suffix) {

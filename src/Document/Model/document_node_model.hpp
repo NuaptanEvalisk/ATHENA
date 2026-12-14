@@ -71,6 +71,9 @@ using role_resolver=
 // identity planning does not evaluate the document or borrow the caret scope.
 using source_contract_preparation=
   std::function<std::shared_ptr<const contracts::contract_scope> (const source_path&)>;
+// Only the document loader may opt into preserving unresolved macros as
+// opaque content. A missing preparation or an invalid contract is still fatal.
+using missing_macro_policy= std::function<bool (const std::string&, const source_path&)>;
 std::optional<role_declaration> standard_source_role (const tree&);
 
 enum class identity_role { body, paragraph, heading, enunciation };
@@ -129,7 +132,7 @@ source_path_classification classify_source_path (
 identity_result assign_detached_source_ids (
   const tree& body, const contracts::contract_scope& context, const role_resolver& roles,
   const identity_allocator& allocate, limits budget= {},
-  const source_contract_preparation& contexts= {});
+  const source_contract_preparation& contexts= {}, const missing_macro_policy& recover= {});
 
 struct identity_edit_plan {
   std::vector<modification> changes;
@@ -153,6 +156,7 @@ struct identity_edit_plan {
 // Text edits inspect only that branch and its semantic ancestors. Structural
 // edits may inspect their affected container, but never copy its content.
 class source_identity_state {
+  std::set<std::string> unresolved_macros;
   std::map<source_path, std::set<std::string>> owners;
   std::map<std::string, source_path> locations;
   std::optional<source_path> dirty;
@@ -169,7 +173,8 @@ public:
   // That operation has already audited every existing ID and planned every
   // required source role; its generated IDs have been checked for uniqueness.
   void adopt_complete_assignment (const tree& body,
-    std::map<source_path, std::set<std::string>> validated_owners);
+    std::map<source_path, std::set<std::string>> validated_owners,
+    std::set<std::string> unresolved= {});
   // Activation/load boundary for an already migrated source body. Validate
   // both uniqueness and complete role identities, without assigning IDs or
   // mutating source. Failure leaves this index unusable. This is not migration
