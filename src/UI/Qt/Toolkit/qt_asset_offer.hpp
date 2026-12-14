@@ -41,7 +41,8 @@ qt_asset_bytes (const QMimeData& mime, tree& item) {
     // Clipboard protocols and alternate text/HTML representations are not files.
     auto type= types.mimeTypeForName (format);
     if (!format.contains ('/') || format.startsWith ("image/") ||
-        format.startsWith ("x-special/") || format.startsWith ("text/x-moz-") ||
+        format.startsWith ("chromium/") || format.startsWith ("x-special/") ||
+        format.startsWith ("text/x-moz-") ||
         format == "text/plain" || format.startsWith ("text/plain;") ||
         format == "text/html" || format == "text/uri-list" ||
         format.startsWith ("application/x-qt") || format.startsWith ("application/x-kde") ||
