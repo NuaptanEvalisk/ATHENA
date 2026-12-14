@@ -262,17 +262,25 @@ run_post_command (const athena_website_entry& website, const fs::path& root,
     return true;
   QString program = qs (website.post_command.program);
   QString args = qs (website.post_command.arguments);
-  args.replace ("{dest}", qs (dest.string ()));
-  args.replace ("{vault}", qs (root.string ()));
+  const auto working_directory = fs::absolute (dest).lexically_normal ();
+  args.replace ("{dest}", qs (working_directory.string ()));
+  args.replace ("{vault}", qs (fs::absolute (root).lexically_normal ().string ()));
   args.replace ("{website}", qs (website.id));
   QStringList arguments = QProcess::splitCommand (args);
-  website_log ("running post-generation script");
-  int rc = QProcess::execute (program, arguments);
+  website_log ("running post-generation script in " + working_directory.string ());
+  QProcess process;
+  process.setWorkingDirectory (qs (working_directory.string ()));
+  process.setProcessChannelMode (QProcess::ForwardedChannels);
+  process.start (program, arguments);
+  const bool finished = process.waitForFinished (-1);
+  const int rc = !finished ? -2 :
+    process.exitStatus () == QProcess::CrashExit ? -1 : process.exitCode ();
   if (rc != 0) {
     std::cout << std::endl << "ATHENA_WEBSITE_POST_STATUS failed " << rc
               << std::endl;
-    error = "Post-generation command failed with status " +
-            std::to_string (rc);
+    error = !finished ? "Post-generation command failed in " + working_directory.string () +
+                       ": " + ss (process.errorString ()) :
+                       "Post-generation command failed with status " + std::to_string (rc);
     return false;
   }
   std::cout << std::endl << "ATHENA_WEBSITE_POST_STATUS complete" << std::endl;
