@@ -247,7 +247,7 @@ static conversion_payload execute_step (const conversion_payload& input,
     const auto* document= std::get_if<tree> (&input);
     tree prepared= document ? latex_export_prepare_v3_source (*document)
                             : serialized (input);
-    tree html= html_export_document (prepared, values, source, target, rendering_editor);
+    tree html= html_export_document (prepared, values, source, target, rendering_editor, document);
     if (action == "export-html") return serial (html);
     return serialize_html (html);
   }

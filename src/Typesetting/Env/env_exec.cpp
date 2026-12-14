@@ -237,6 +237,10 @@ edit_env_rep::exec (tree t) {
   // Native rows establish THE_LABEL; use the existing label macro to bind
   // authored cell labels in this isolated semantic pass as layout would.
   if (compound_counter_execution && L(t) == LABEL) return exec_compound (t);
+  // HTML renders the diagram as a single native box. Its cd-body, vertices
+  // and arrows are structural records, not macros to execute here.
+  if (L(t) == COMMUTATIVE_DIAGRAM && get_string ("html-export") == "true")
+    return t;
   switch (L(t)) {
   case SLIDE_PAGE:
     if (!athena::slides::kind (t).empty ()) return exec_compound (t);

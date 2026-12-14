@@ -40,12 +40,15 @@ void check_export_node (tree source, string path) {
        "middle-tag", "close-tag", "inactive", "inactive*", "multicol",
        "hybrid", "latex", "symbol", "rewrite-inactive"})
     if (head (source, tag))
-      throw std::runtime_error (std::string ("Unsupported HTML export source at ") +
-        path.c_str () + ": " + tag + "; export requires canonical v3 content");
+      throw std::runtime_error (std::string ("HTML export: unsupported node '") +
+        tag + "' at " + path.c_str () +
+        " in the export tree. Check the source and style macro expansion.");
 }
 
 void check_export_source (tree source, string path) {
   check_export_node (source, path);
+  // The diagram renderer owns the records, including inactive vertices.
+  if (head (source, "commutative-diagram")) return;
   if (is_tuple (source))
     for (int i=1; i<N(source); ++i)
       check_export_source (source[i], path * "/" * as_string (i-1));
@@ -1299,6 +1302,15 @@ class html_exporter {
   string image_name;
   int image_serial= 0;
   hashmap<tree, tree> pictures {UNINIT};
+  const tree* native_document;
+  hashmap<tree, tree> diagrams {UNINIT};
+
+  void index_diagrams (const tree& node) {
+    if (is_func (node, COMMUTATIVE_DIAGRAM, 3))
+      diagrams (latex_export_prepare_v3_source (node))= node;
+    else if (is_compound (node))
+      for (int i=0; i<N(node); ++i) index_diagrams (node[i]);
+  }
 
   std::pair<url, string> image_names (string extension) {
     string postfix= "-" * as_string (++image_serial) * "." * extension;
@@ -1317,17 +1329,31 @@ class html_exporter {
   }
 
   tree picture (tree source) {
-    if (contains_math (source))
+    const bool diagram= head (source, "commutative-diagram");
+    if (!diagram && contains_math (source))
       throw std::runtime_error ("Unsupported XML v3 HTML export: raster fallback would discard native mathematics");
     if (pictures->contains (source)) return pictures[source];
     if (rendering_editor == nullptr)
       throw std::runtime_error (
         "HTML export: graphics require an editor owned by the exporting BufferActor");
-    auto [destination, location]= image_names ("png");
-    array<SI> rendered= rendering_editor->print_snippet (
-      destination, scheme_tree_to_tree (source), true);
+    tree fragment;
+    if (diagram) {
+      // Scheme round-tripping loses v3 script policies and other label
+      // metadata. Only index the native tree when a diagram is requested.
+      if (native_document) {
+        index_diagrams (*native_document);
+        native_document= nullptr;
+      }
+      if (!diagrams->contains (source))
+        throw std::runtime_error ("HTML export: missing native commutative diagram source");
+      fragment= diagrams[source];
+    }
+    else fragment= scheme_tree_to_tree (source);
+    auto [destination, location]= image_names (diagram ? "svg" : "png");
+    array<SI> rendered= rendering_editor->print_snippet (destination, fragment, true);
     if (!exists (destination))
-      throw std::runtime_error ("HTML export: rendered picture was not produced");
+      throw std::runtime_error (diagram ? "HTML export: commutative diagram SVG was not produced" :
+                                          "HTML export: rendered picture was not produced");
     tree extents (TUPLE);
     for (int i=0; i<N(rendered); ++i) extents << tree (as_string (rendered[i]));
     double scale= starts (as_string (tail (url (stylesheet))), "web-") ? 19000.0 : 20625.0;
@@ -1425,7 +1451,8 @@ class html_exporter {
 
 public:
   html_exporter (url destination, const conversion_options& options,
-                 editor_rep* owner): target (destination), rendering_editor (owner) {
+                 editor_rep* owner, const tree* native):
+    target (destination), rendering_editor (owner), native_document (native) {
     const auto mathjax= options.find ("texmacs->html:mathjax");
     mathjax_enabled= mathjax == options.end () || mathjax->second != "off";
     auto css= options.find ("texmacs->html:css-stylesheet");
@@ -1437,6 +1464,11 @@ public:
   }
 
   tree run (tree source, const export_environment& env) {
+    if (head (source, "commutative-diagram")) {
+      tree block= tuple ("h:div", attributes ("class", "athena-diagram"));
+      append_nodes (block, picture (source));
+      return tuple (block);
+    }
     if (head (source, "math-block")) return mathematics (source, true, true, env);
     if (env.at ("math") == tree ("#t"))
       return mathematics (source, env.at ("math-display") == tree ("#t"), false, env);
@@ -1551,17 +1583,16 @@ public:
 }
 
 static scheme_tree html_export_convert (scheme_tree source, const conversion_options& options, url source_url,
-                                 url target, editor_rep* rendering_editor) {
+                                 url target, editor_rep* rendering_editor, const tree* native) {
   source= html_export_prepare_source (source);
   export_environment env= {{"source-url", quoted (as_string (source_url))}, {"math", tree ("#f")},
     {"math-display", tree ("#f")}, {"preformatted", tree ("#f")}, {"mag", quoted ("1")},
     {"left-margin", tree ("0")}, {"right-margin", tree ("0")}};
-  return html_exporter (target, options,
-                        rendering_editor).run (source, env);
+  return html_exporter (target, options, rendering_editor, native).run (source, env);
 }
 
 scheme_tree html_export_document (scheme_tree source, const conversion_options& options, url origin,
-                                  url target, editor_rep* rendering_editor) {
+                                  url target, editor_rep* rendering_editor, const tree* native) {
   source= html_export_prepare_source (source);
   if (head (source, "document")) {
     tree body= tree ("#f"), style= tuple ("tuple"), initial= tuple ("collection");
@@ -1584,6 +1615,6 @@ scheme_tree html_export_document (scheme_tree source, const conversion_options& 
     }
   }
   return html_export_finalize (html_export_convert (
-                                 source, options, origin, target, rendering_editor),
+                                 source, options, origin, target, rendering_editor, native),
                                head (source, "!file"));
 }
