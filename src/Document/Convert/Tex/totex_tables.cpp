@@ -230,6 +230,14 @@ table_apply_native (string key, scheme_tree args, scheme_tree x) {
   bool found= table_props_native (key, before, halign, after, borders);
   bool wide= found && contains_text (halign, "X");
 
+  // A native grid already owns its environment, cell formats and row policy.
+  // The enclosing matrix macro supplies only the visible delimiters.
+  if (head_is (x, "math-grid")) {
+    scheme_tree pieces (TUPLE);
+    pieces << before << tmtex_convert (x) << after;
+    return latex_tex_concat (pieces);
+  }
+
   if (key == "rcl-table") latex_export_add_latex_extra_package ("tabls");
   if (!math_mode () && !wide) x= table_adjust_native (x);
 

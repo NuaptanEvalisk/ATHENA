@@ -2942,7 +2942,7 @@ native_v3_tex_math (string key, scheme_tree args) {
     native_v3_row_policy (args[1], first_cell);
     const int columns= N(args[1])-first_cell;
     if (columns < 1) return preserve_object (original);
-    if ((kind == "eqnarray" && columns != 3) ||
+    if ((kind == "eqnarray" && display && columns > 3) ||
         (kind == "align" && columns % 2 != 0) ||
         (kind == "stack" && columns != 1) ||
         (kind == "cases" && columns != 2)) return preserve_object (original);
@@ -3023,6 +3023,10 @@ native_v3_tex_math (string key, scheme_tree args) {
           }
           row << body;
         }
+        // Native eqnarray grids can end after the first or second column.
+        // Only the display TeX environment needs the full r/c/l template.
+        if (display && kind == "eqnarray")
+          for (int j=columns; j<3; ++j) row << stree_string ("");
         scheme_tree suffix (TUPLE);
         suffix << row[N(row)-1];
         if (tagged) {
@@ -3138,6 +3142,9 @@ core_dispatch (string key, scheme_tree args) {
     return result;
   }
   if (key == "!file") return file_output_native (args);
+  if ((key == "matrix" || key == "bmatrix" || key == "det" || key == "choice") &&
+      N(args) == 1 && head_is (args[0], "math-grid"))
+    return latex_export_table_apply (key, scheme_tree (TUPLE), args[0]);
   if (key == "tformat" || key == "table") {
     scheme_tree source= stree_apply (key);
     for (int i=0; i<N(args); ++i) source << args[i];

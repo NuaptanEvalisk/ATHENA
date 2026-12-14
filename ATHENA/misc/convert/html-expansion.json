@@ -20,6 +20,7 @@
     "mouse-over-balloon", "mouse-over-balloon*", "hover-balloon", "hover-balloon*",
     "popup-balloon", "popup-balloon*", "render-big-figure", "render-small-figure",
     "render-big-table", "render-small-table",
+    "matrix", "bmatrix", "det", "choice",
     "shrink-inline", "binom", "tbinom", "dbinom", "choose", "ontop",
     "tfrac", "dfrac", "cfrac", "bmod", "pmod", "pod"
   ]
