@@ -174,6 +174,7 @@ int run (QCoreApplication& app) {
     });
   if (!server.start (false)) throw std::runtime_error ("Could not start loopback MCP server");
   QProcess tunnel;
+  bool restartTunnel = false;
   if (cli.isSet ("tunnel-id")) {
     auto env=QProcessEnvironment::systemEnvironment ();
 #ifdef __linux__
@@ -195,7 +196,7 @@ int run (QCoreApplication& app) {
     env.insert ("MCP_EXTRA_HEADERS","Authorization: env:ATHENA_MCP_AUTH");
     env.insert ("MCP_DISCOVERY_EXTRA_HEADERS","Authorization: env:ATHENA_MCP_AUTH");
     tunnel.setProcessEnvironment (env);
-    tunnel.setProcessChannelMode (QProcess::ForwardedChannels);
+    tunnel.setProcessChannelMode (QProcess::MergedChannels);
 #ifdef __linux__
     const auto parent=getpid ();
     tunnel.setChildProcessModifier ([parent] {
@@ -207,12 +208,40 @@ int run (QCoreApplication& app) {
     program+=".exe";
 #endif
     if (cli.isSet ("tunnel-client")) program=cli.value ("tunnel-client");
-    tunnel.start (program, {"run"});
-    if (!tunnel.waitForStarted ()) throw std::runtime_error ((program+": "+tunnel.errorString ()).toStdString ());
-    QObject::connect (&tunnel,&QProcess::finished,&app,[&app,program](int code,QProcess::ExitStatus state){
-      std::cerr << program.toStdString () << (state==QProcess::CrashExit?" crashed (":" exited (") << code << ")\n";
-      app.exit(code ? code : 1);
+    tunnel.setProgram (program);
+    tunnel.setArguments ({"run"});
+    QObject::connect (&tunnel,&QProcess::readyRead,&tunnel,[&] {
+      // QProcess retains incomplete lines across reads. Kill only once per child.
+      while (tunnel.canReadLine ()) {
+        const auto line=tunnel.readLine ();
+        std::cerr << line.toStdString ();
+        if (!stopping && !restartTunnel &&
+            (line.contains ("WARN poll timed out") || line.contains ("WARN poll timeout"))) {
+          restartTunnel=true;
+          tunnel.kill ();
+        }
+      }
     });
+    // Restart only after Qt has finished reaping the previous child. Keep
+    // the bridge and its live AUDMAP tickets intact.
+    QObject::connect (&tunnel,&QProcess::finished,&tunnel,[&](int code,QProcess::ExitStatus state){
+      std::cerr << tunnel.readAll ().toStdString ();
+      if (stopping) return;
+      if (restartTunnel) {
+        restartTunnel=false;
+        std::cerr << "OpenAI Tunnel: restarting after poll timeout\n";
+        tunnel.start ();
+        if (!tunnel.waitForStarted ()) {
+          std::cerr << tunnel.program ().toStdString () << ": " << tunnel.errorString ().toStdString () << '\n';
+          app.exit (1);
+        }
+        return;
+      }
+      std::cerr << tunnel.program ().toStdString () << (state==QProcess::CrashExit?" crashed (":" exited (") << code << ")\n";
+      app.exit(code ? code : 1);
+    },Qt::QueuedConnection);
+    tunnel.start ();
+    if (!tunnel.waitForStarted ()) throw std::runtime_error ((program+": "+tunnel.errorString ()).toStdString ());
   }
   std::cerr<<"ATHENA MCP listening at http://127.0.0.1:"<<port<<"/mcp\n";
   std::signal (SIGTERM,stop_signal); std::signal (SIGINT,stop_signal);
