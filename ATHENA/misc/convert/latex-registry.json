@@ -12072,7 +12072,7 @@
     [
       "substack",
       [
-        "mathtools"
+        "amsmath"
       ]
     ],
     [

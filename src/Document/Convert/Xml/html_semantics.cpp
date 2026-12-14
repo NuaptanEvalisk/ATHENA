@@ -823,7 +823,9 @@ scheme_tree html_export_document_plan (scheme_tree source, scheme_tree styles,
   if (mathjax) {
     resources << tuple ("h:script", quoted (
       "window.MathJax = window.MathJax || {}; window.MathJax.tex = "
-      "window.MathJax.tex || {}; window.MathJax.tex.tags = 'ams';"));
+      "window.MathJax.tex || {}; window.MathJax.tex.tags = 'ams';"
+      "window.MathJax.tex.autoload = Object.assign({mathtools: "
+      "['xhookleftarrow', 'xhookrightarrow']}, window.MathJax.tex.autoload);"));
     resources << tuple ("h:script", attributes ("src",
       "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"));
   }

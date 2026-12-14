@@ -40,6 +40,15 @@ scheme_tree
 mathjax_pre (scheme_tree x) {
   if (!stree_list (x) || N(x) == 0) return x;
   if (func_is (x, "text", 1)) return mathjax_text ("text", x[1]);
+  // Intercept these before LaTeX macro expansion introduces \joinrel,
+  // \relbar and hook fragments that MathJax does not implement.
+  if (func_is (x, "longhookrightarrow", 0) || func_is (x, "longhookleftarrow", 0) ||
+      func_is (x, "longtwoheadrightarrow", 0) || func_is (x, "longtwoheadleftarrow", 0)) {
+    string name= x[0]->label;
+    scheme_tree arrow= stree_apply ("x" * name (4, N(name)));
+    arrow << stree_apply ("quad");
+    return arrow;
+  }
   if (func_is (x, "dotminus", 0)) {
     scheme_tree out= stree_apply ("dot"); out << stree_string ("-"); return out;
   }

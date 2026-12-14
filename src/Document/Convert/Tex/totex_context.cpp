@@ -774,6 +774,10 @@ convert_in_mode (scheme_tree value, string mode) {
 
 scheme_tree
 post_process_math_text_native (string command, scheme_tree arg) {
+  // An explicit math alphabet owns the lettering of a recognized word.
+  // A text command would print the nested math command literally in MathJax.
+  if (func_is (arg, "operatorname", 1) || func_is (arg, "tmop", 1))
+    arg= arg[1];
   if (string_atom (arg) && is_alpha (atom_text (arg))) {
     scheme_tree out= stree_apply (command);
     out << arg;
@@ -2530,6 +2534,10 @@ native_v3_tex_delimiter_command (string role, string glyph, int manual_size) {
     latex_export_add_latex_extra_package ("stmaryrd");
   string latex_glyph;
   if (!native_v3_tex_delimiter (glyph, latex_glyph)) return tree ("#f");
+  // A sized delimiter is serialized as one compound token. Terminate
+  // its final control word before the next identifier (e.g. \left\langle r).
+  if (manual_size != 0 && starts (latex_glyph, "\\") && is_alpha (latex_glyph[1]))
+    latex_glyph << " ";
   if (manual_size < 0) return stree_apply (role * latex_glyph);
   if (manual_size == 0) {
     scheme_tree token= starts (latex_glyph, "\\") ?

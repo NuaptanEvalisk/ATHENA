@@ -23,7 +23,7 @@ namespace {
 constexpr int website_source_manifest_version= 1;
 // Bump when HTML semantics change: unchanged .ath sources must not keep a
 // cached page missing enunciations or containing malformed MathJax tokens.
-constexpr int website_document_export_revision= 7;
+constexpr int website_document_export_revision= 8;
 constexpr const char* website_source_manifest_name=
   ".athena-source-hashes.json";
 
