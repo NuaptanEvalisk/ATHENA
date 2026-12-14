@@ -349,7 +349,7 @@ get_style_environment (tree style, url source_name, bool native_callbacks) {
   edit_env env (contract_state, source_name, lref, gref, latt, gatt);
   env->set_native_callbacks_enabled (native_callbacks);
   if (!busy) {
-    env->exec (tree (USE_PACKAGE, A (style)));
+    env->exec_use_package (style, true);
     env->analyze_contracts ();
   }
   auto checkpoint= std::make_shared<const style_environment> (*env.operator-> ());

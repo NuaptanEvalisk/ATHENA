@@ -1258,13 +1258,24 @@ filter_style (tree t) {
 }
 
 tree
-edit_env_rep::exec_use_package (tree t) {
+edit_env_rep::exec_use_package (tree t, bool document_style) {
   int i, n= N(t);
   for (i=0; i<n; i++) {
     const string requested= as_string (t[i]);
     url name= resolve_package_source (base_file_name, requested);
     if (contract_events)
       contract_events->record (package_source_receipt (requested, name));
+    // Only the first entry of a document style is a base style. Nested
+    // use-package calls and optional packages must not reset the document.
+    if (document_style && i == 0 && is_none (name)) {
+      std_warning << "Main style '" << requested << "' not found for "
+                  << as_string (base_file_name);
+      if (requested == "generic") std_warning << LF;
+      else {
+        std_warning << "; falling back to 'generic'" << LF;
+        exec_use_package (tree (USE_PACKAGE, "generic"));
+      }
+    }
     if (!is_none (name)) {
       tree body= load_style_body (name);
       if (is_func (body, _ERROR)) std_warning << body[0] << LF;
